@@ -360,7 +360,7 @@ async function run() {
       })()
     `);
     assert(videoInteract.ipcCount === 14, `Expected 14 IP Connectivity videos, got ${videoInteract.ipcCount}`);
-    assert(videoInteract.modalOpen && videoInteract.iframeSrcOpen.includes("youtube.com/embed/"), "Video modal failed to lazy-load iframe on play");
+    assert(videoInteract.modalOpen && videoInteract.iframeSrcOpen.includes("youtube-nocookie.com/embed/"), "Video modal failed to lazy-load iframe on play");
     assert(videoInteract.modalCardWidth >= 750, `Expected spacious video modal (>=750px), got ${videoInteract.modalCardWidth}px`);
     assert(videoInteract.watchedAfterPlay.startsWith("1/126"), `Expected 1/126 Watched after play, got ${videoInteract.watchedAfterPlay}`);
     await cdp.captureScreenshot("videos_modal_dark.png");

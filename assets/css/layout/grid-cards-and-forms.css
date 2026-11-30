@@ -470,7 +470,7 @@ input[type="range"]::-moz-range-thumb {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--color-tint);
+  color: var(--color-tint-text);
   margin-bottom: 8px;
 }
 
@@ -491,7 +491,7 @@ input[type="range"]::-moz-range-thumb {
   background: linear-gradient(135deg, var(--color-tint) 0%, #38bdf8 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  color: var(--color-tint);
+  color: var(--color-tint-text);
 }
 
 .home-hero-desc {
@@ -570,7 +570,7 @@ input[type="range"]::-moz-range-thumb {
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 700;
-  color: var(--color-tint);
+  color: var(--color-tint-text);
   opacity: 0.85;
 }
 
@@ -829,7 +829,7 @@ input[type="range"]::-moz-range-thumb {
 .quick-access-btn:hover {
   background: var(--surface-2);
   border-color: var(--color-separator);
-  color: var(--color-tint);
+  color: var(--color-tint-text);
 }
 
 .qa-ico {
@@ -1064,11 +1064,11 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .bp-seg-1 { background: #0071e3; }
-.bp-seg-2 { background: #0284c7; }
-.bp-seg-3 { background: #0d9488; }
-.bp-seg-4 { background: #d97706; }
+.bp-seg-2 { background: #0369a1; }
+.bp-seg-3 { background: #0f766e; }
+.bp-seg-4 { background: #b45309; }
 .bp-seg-5 { background: #dc2626; }
-.bp-seg-6 { background: #6366f1; }
+.bp-seg-6 { background: #4f46e5; }
 
 @media (max-width: 768px) {
   .bp-seg span {
@@ -1170,12 +1170,12 @@ input[type="range"]::-moz-range-thumb {
   min-height: 30px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--color-tint);
+  color: var(--color-tint-text);
   cursor: pointer;
 }
 .bp-drill-link:hover {
   background: rgba(0, 113, 227, 0.10);
-  color: var(--color-tint);
+  color: var(--color-tint-text);
 }
 
 /* ─── Explore Platform Section (Balanced 2x2 Architecture) ─── */
@@ -1248,7 +1248,7 @@ input[type="range"]::-moz-range-thumb {
 .explore-tech-preview code {
   font-family: var(--font-mono);
   font-size: 11px;
-  color: var(--color-tint);
+  color: var(--color-tint-text);
   white-space: nowrap;
 }
 

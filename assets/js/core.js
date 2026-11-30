@@ -27,7 +27,7 @@ export function showToast(message, type = "info", duration = 3500) {
   }
   const toast = document.createElement("div");
   toast.className = `toast toast-${type}`;
-  toast.setAttribute("role", "alert");
+  toast.setAttribute("role", (type === "error" || type === "warn") ? "alert" : "status");
   toast.textContent = message;
   toast.addEventListener("click", () => dismissToast(toast));
   container.appendChild(toast);
@@ -83,14 +83,50 @@ export function byId(id) {
 }
 
 // Bump whenever question ids change meaning (bank rebuild). Stored ids from older versions
-// (state.analytics.missedIds) would otherwise point at unrelated questions.
+// (state.analytics.missedIds) are migrated via deterministic content keys (missedKeys) and validated ids.
 export const BANK_VERSION = 3;
 
-export function migrateBankVersion(a) {
+export function getQuestionKey(q) {
+  if (!q || typeof q !== "object") return "";
+  return `${q.domain || ""}|${q.topic || ""}|${String(q.text || "").trim().slice(0, 64)}`;
+}
+
+export function migrateBankVersion(a, bank = null) {
   if (!a || typeof a !== "object") return a;
   if (!a.chapter || typeof a.chapter !== "object") a.chapter = {};
+  if (!Array.isArray(a.missedIds)) a.missedIds = [];
+  if (!Array.isArray(a.missedKeys)) a.missedKeys = [];
+  const activeBank = Array.isArray(bank) && bank.length > 0
+    ? bank
+    : (typeof state !== "undefined" && Array.isArray(state?.bank) && state.bank.length > 0 ? state.bank : null);
+
   if (a.bankVersion !== BANK_VERSION) {
-    a.missedIds = [];
+    if (activeBank) {
+      const keyToId = new Map();
+      const idToKey = new Map();
+      const validIds = new Set();
+      for (const q of activeBank) {
+        if (!q || q.id == null) continue;
+        validIds.add(q.id);
+        const k = getQuestionKey(q);
+        if (k) {
+          keyToId.set(k, q.id);
+          idToKey.set(q.id, k);
+        }
+      }
+      const migratedIds = new Set();
+      for (const key of a.missedKeys) {
+        const mapped = keyToId.get(key);
+        if (mapped != null) migratedIds.add(mapped);
+      }
+      for (const oldId of a.missedIds) {
+        if (validIds.has(oldId)) migratedIds.add(oldId);
+      }
+      a.missedIds = Array.from(migratedIds);
+      a.missedKeys = a.missedIds.map((id) => idToKey.get(id)).filter(Boolean);
+    } else if (a.missedIds.length > 0 && a.missedKeys.length === 0) {
+      a.missedIds = [];
+    }
     a.bankVersion = BANK_VERSION;
   }
   return a;
@@ -117,6 +153,7 @@ export function createDefaultAnalytics() {
     ach: {},
     simPathsRun: { ospf: false, roas: false },
     missedIds: [],
+    missedKeys: [],
     watchedVideos: []
   };
 }
@@ -130,6 +167,7 @@ export function validateAnalyticsSchema(data) {
   if (data.lastAttemptDate != null && typeof data.lastAttemptDate !== 'string') return false;
   if (!data.simPathsRun || typeof data.simPathsRun !== 'object') return false;
   if (!Array.isArray(data.missedIds)) return false;
+  if (data.missedKeys && !Array.isArray(data.missedKeys)) return false;
   if (data.completedLabIds && !Array.isArray(data.completedLabIds)) return false;
   if (!data.ach || typeof data.ach !== 'object') return false;
   if (!data.domain || typeof data.domain !== 'object') return false;
@@ -153,26 +191,98 @@ export function loadAnalytics() {
   }
 }
 
-export function saveAnalytics(quiet = false) {
-  authReady.then(() => {
-    if (!validateAnalyticsSchema(state.analytics)) {
-      console.error("Analytics schema validation failed! Aborting save.");
-      showToast("Telemetry save failed: schema mismatch.", "error");
-      return;
+let _cloudSaveTimer = null;
+let _pendingCloudSave = null;
+
+export function clearPendingCloudSave() {
+  if (_cloudSaveTimer) {
+    clearTimeout(_cloudSaveTimer);
+    _cloudSaveTimer = null;
+  }
+  _pendingCloudSave = null;
+}
+
+export function flushCloudSave() {
+  if (_cloudSaveTimer) {
+    clearTimeout(_cloudSaveTimer);
+    _cloudSaveTimer = null;
+  }
+  if (!_pendingCloudSave) return Promise.resolve(false);
+  const { uid, snapshot, quiet } = _pendingCloudSave;
+  _pendingCloudSave = null;
+  if (!state.user || state.user.uid !== uid) return Promise.resolve(false);
+  return saveUserProgress(uid, snapshot)
+    .then((synced) => {
+      if (!quiet && synced) showToast("Progress synced to cloud", "ok", 2200);
+      return synced;
+    })
+    .catch((err) => {
+      console.error("Cloud sync failed:", err);
+      if (!quiet) showToast("Saved locally (cloud offline)", "warn");
+      return false;
+    });
+}
+
+function scheduleCloudSave(uid, data, quiet = true, delayMs = 4000) {
+  let snapshot;
+  try {
+    snapshot = JSON.parse(JSON.stringify(data));
+  } catch {
+    snapshot = data;
+  }
+  _pendingCloudSave = { uid, snapshot, quiet };
+  if (_cloudSaveTimer) clearTimeout(_cloudSaveTimer);
+  _cloudSaveTimer = setTimeout(() => {
+    flushCloudSave();
+  }, delayMs);
+}
+
+if (typeof document !== "undefined") {
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+      flushCloudSave();
     }
-    const key = state.user ? `${STORE}_${state.user.uid}` : STORE;
-    safeSetStorage(localStorage, key, JSON.stringify(state.analytics));
+  });
+}
+if (typeof window !== "undefined") {
+  window.addEventListener("pagehide", () => {
+    flushCloudSave();
+  });
+}
+
+export function saveAnalytics(quiet = false, { immediateCloud = false } = {}) {
+  if (!validateAnalyticsSchema(state.analytics)) {
+    console.error("Analytics schema validation failed! Aborting save.");
+    showToast("Telemetry save failed: schema mismatch.", "error");
+    return;
+  }
+
+  // Persist immediately to localStorage without waiting on async Firebase auth
+  const syncKey = state.user ? `${STORE}_${state.user.uid}` : STORE;
+  safeSetStorage(localStorage, syncKey, JSON.stringify(state.analytics));
+
+  let payloadSnapshot;
+  try {
+    payloadSnapshot = JSON.parse(JSON.stringify(state.analytics));
+  } catch {
+    payloadSnapshot = state.analytics;
+  }
+
+  authReady.then(() => {
+    if (!validateAnalyticsSchema(state.analytics)) return;
+    const settledKey = state.user ? `${STORE}_${state.user.uid}` : STORE;
+    if (settledKey !== syncKey) {
+      safeSetStorage(localStorage, settledKey, JSON.stringify(payloadSnapshot));
+    }
     if (state.user) {
-      saveUserProgress(state.user.uid, state.analytics)
-        .then((synced) => {
-          if (!quiet) showToast(synced ? "Telemetry synced to Cloud" : "Telemetry saved locally", synced ? "ok" : "info");
-        })
-        .catch(err => {
-          console.error("Cloud sync failed:", err);
-          if (!quiet) showToast("Local save complete (offline)", "warn");
-        });
-    } else {
-      if (!quiet) showToast("Telemetry saved locally", "info");
+      if (immediateCloud) {
+        _pendingCloudSave = { uid: state.user.uid, snapshot: payloadSnapshot, quiet };
+        flushCloudSave();
+      } else {
+        scheduleCloudSave(state.user.uid, payloadSnapshot, quiet);
+      }
+    } else if (!quiet && immediateCloud) {
+      showToast("Progress saved locally", "info");
     }
   });
 }

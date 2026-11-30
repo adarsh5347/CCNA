@@ -133,7 +133,7 @@ export function openReview() {
       <div class="exam-review-top">
         <div>
           <span class="exam-sub-kicker">${isExam ? "FINAL CONFIRMATION // PRE-SUBMISSION" : "SESSION OVERVIEW // QUESTION ROSTER"}</span>
-          <h3>${isExam ? "Review & Confirm Submission" : "Review Screen"}</h3>
+          <h2>${isExam ? "Review & Confirm Submission" : "Review Screen"}</h2>
           <p class="exam-review-sub">Inspect answered, pending, or flagged items below before submitting.</p>
         </div>
         <button type="button" class="secondary" id="backToQuizFromReview">⬅️ Back to Quiz</button>
@@ -380,7 +380,7 @@ export function buildFinishReviewHTML(session, { answerEqualsFn } = {}) {
       <div class="finish-review-header">
         <div>
           <span class="exam-sub-kicker">DETAILED BREAKDOWN // ${totalCount} ITEMS</span>
-          <h3>Answer Review</h3>
+          <h2>Answer Review</h2>
           <p class="finish-review-sub">Filter by correctness or flagged status, or open any question card directly.</p>
         </div>
         <div class="review-filters" role="group" aria-label="Filter reviewed questions">

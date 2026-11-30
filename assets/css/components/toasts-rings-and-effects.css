@@ -262,11 +262,12 @@ body[data-active-page="engine"] #toastContainer {
   padding: var(--sp-5) var(--sp-6);
   margin-bottom: var(--sp-5);
 }
+.analytics-narrative h2,
 .analytics-narrative h3 {
   font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: 1.2px;
-  color: var(--color-tint);
+  color: var(--color-tint-text);
   font-weight: 700;
   margin-bottom: var(--sp-2);
 }

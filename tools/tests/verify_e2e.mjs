@@ -25,11 +25,14 @@ function startServer() {
       const urlObj = new URL(req.url, "http://127.0.0.1");
       let relPath = decodeURIComponent(urlObj.pathname);
       if (relPath === "/") relPath = "/index.html";
-      const filePath = path.join(ROOT, relPath);
+      let filePath = path.join(ROOT, relPath);
       if (!filePath.startsWith(ROOT)) {
         res.writeHead(403);
         res.end("Forbidden");
         return;
+      }
+      if (!fs.existsSync(filePath) && !path.extname(relPath)) {
+        filePath = path.join(ROOT, "index.html");
       }
       fs.readFile(filePath, (err, data) => {
         if (err) {
@@ -229,7 +232,8 @@ async function runVerification() {
           if (navBtn) navBtn.click();
           else window.setPage(p, true);
           const isActive = document.getElementById(p)?.classList.contains("active") && document.body.dataset.activePage === p;
-          const urlMatches = window.location.search.includes("page=" + p);
+          const expectedPath = p === "home" ? "/" : "/" + p;
+          const urlMatches = window.location.pathname === expectedPath;
           visited.push({ page: p, isActive, urlMatches });
         }
         // Unknown route fallback to home
@@ -259,7 +263,7 @@ async function runVerification() {
     assert(navAndRoutingCheck.adminBlockedToHome, "Expected unauthenticated admin route to redirect to home");
     assert(navAndRoutingCheck.moreOpen && navAndRoutingCheck.moreNavigatedToVideos, "Expected mobile More sheet to open and route to videos");
     record("1. Application navigation", "PASS", "Topbar [data-page], mobile bottom nav [data-mobile-nav], and More sheet [data-more-action] verified");
-    record("2. SPA page routing", "PASS", "All 9 public pages, unknown route fallback, unauthenticated admin guard, and URL ?page= pushState verified");
+    record("2. SPA page routing", "PASS", "All 9 public pages, unknown route fallback, unauthenticated admin guard, and clean-path pushState verified");
 
     // ─── FEATURE 22: Theme Switching & Reload Persistence ───
     const initialTheme = await cdp.evaluate(`document.documentElement.getAttribute("data-theme")`);

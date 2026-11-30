@@ -273,7 +273,7 @@ export function renderChapterDetail() {
     ? `
       <section class="guide-section">
         <div class="guide-section-header">
-          <h4 class="guide-section-title">Cisco IOS CLI Commands &amp; Verification</h4>
+          <h3 class="guide-section-title">Cisco IOS CLI Commands &amp; Verification</h3>
           <span class="guide-section-count">${ch.commands.length} command${ch.commands.length === 1 ? "" : "s"}</span>
         </div>
         <div class="guide-cmd-table-wrap">
@@ -337,7 +337,7 @@ export function renderChapterDetail() {
             <span class="guide-meta-pill">Pages ${safeHTML(ch.pages)}</span>
             ${masteryBadge}
           </div>
-          <h3 class="guide-chapter-title">${safeHTML(ch.title)}</h3>
+          <h2 class="guide-chapter-title">${safeHTML(ch.title)}</h2>
           <p class="guide-chapter-summary">${formatInlineCode(ch.summary)}</p>
         </div>
         <div class="guide-chapter-cta-col">
@@ -348,13 +348,13 @@ export function renderChapterDetail() {
       </header>
 
       <section class="guide-section">
-        <h4 class="guide-section-eyebrow">Cisco 200-301 Exam Blueprint Objectives</h4>
+        <h3 class="guide-section-eyebrow">Cisco 200-301 Exam Blueprint Objectives</h3>
         <div class="guide-topics-row">${examTopicsHtml}</div>
       </section>
 
       <section class="guide-section">
         <div class="guide-section-header">
-          <h4 class="guide-section-title">Core Concepts &amp; Technical Deep Dive</h4>
+          <h3 class="guide-section-title">Core Concepts &amp; Technical Deep Dive</h3>
           <span class="guide-section-count">${(ch.keyPoints || []).length} key points</span>
         </div>
         <div class="guide-kp-list">${keyPointsHtml}</div>
@@ -364,7 +364,7 @@ export function renderChapterDetail() {
 
       <section class="guide-section">
         <div class="guide-section-header">
-          <h4 class="guide-section-title">Exam Tips, Traps &amp; Rapid Mnemonics</h4>
+          <h3 class="guide-section-title">Exam Tips, Traps &amp; Rapid Mnemonics</h3>
           <span class="guide-section-count">${(ch.tips || []).length} exam callouts</span>
         </div>
         <div class="guide-tips-list">${tipsHtml}</div>
@@ -372,7 +372,7 @@ export function renderChapterDetail() {
 
       <section class="guide-section" id="guideChapterTermsSection">
         <div class="guide-section-header">
-          <h4 class="guide-section-title">Chapter Key Terms Glossary (${(ch.keyTerms || []).length})</h4>
+          <h3 class="guide-section-title">Chapter Key Terms Glossary (${(ch.keyTerms || []).length})</h3>
           <div class="guide-term-mode-switch" role="group" aria-label="Key term study view">
             <button type="button" class="guide-mini-tab${chapterTermViewMode === "grid" ? " active" : ""}" data-term-view="grid">Glossary Grid</button>
             <button type="button" class="guide-mini-tab${chapterTermViewMode === "flashcards" ? " active" : ""}" data-term-view="flashcards">Flashcard Drill</button>
@@ -502,7 +502,7 @@ export function renderGlobalCommandsExplorer() {
   container.innerHTML = `
     <div class="guide-explorer-header">
       <div>
-        <h3 class="guide-explorer-title">Global Cisco IOS Command Reference</h3>
+        <h2 class="guide-explorer-title">Global Cisco IOS Command Reference</h2>
         <p class="guide-explorer-sub">Showing ${rows.length} CLI commands. Select any chapter badge to open its full study guide.</p>
       </div>
       <div class="guide-mode-chips" role="group" aria-label="Filter commands by IOS mode">
@@ -593,7 +593,7 @@ export function renderGlobalGlossaryExplorer() {
   container.innerHTML = `
     <div class="guide-explorer-header">
       <div>
-        <h3 class="guide-explorer-title">Official Cert Guide Key Terms (A–Z)</h3>
+        <h2 class="guide-explorer-title">Official Cert Guide Key Terms (A–Z)</h2>
         <p class="guide-explorer-sub">Showing ${terms.length} terminology definitions. Select any chapter badge to read full context.</p>
       </div>
     </div>

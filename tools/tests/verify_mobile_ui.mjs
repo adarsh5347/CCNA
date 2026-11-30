@@ -179,8 +179,8 @@ async function run() {
             }
           }
 
-          const brandH1 = document.querySelector("header.topbar .brand h1");
-          const h1Ok = !brandH1 || (brandH1.getBoundingClientRect().width >= 80 && brandH1.scrollWidth <= brandH1.clientWidth + 2);
+          const brandTitle = document.querySelector("header.topbar .brand .brand-title, header.topbar .brand h1");
+          const h1Ok = !brandTitle || (brandTitle.getBoundingClientRect().width >= 80 && brandTitle.scrollWidth <= brandTitle.clientWidth + 2);
           return { docOverflow, overlaps, outOfParent, emptyGaps, h1Ok };
         })()`);
 
@@ -188,7 +188,7 @@ async function run() {
         assert.equal(res.overlaps.length, 0, `${vp.name} #${pg} overlaps: ${JSON.stringify(res.overlaps)}`);
         assert.equal(res.outOfParent.length, 0, `${vp.name} #${pg} outOfParent: ${JSON.stringify(res.outOfParent)}`);
         assert.equal(res.emptyGaps.length, 0, `${vp.name} #${pg} emptyGaps: ${JSON.stringify(res.emptyGaps)}`);
-        assert(res.h1Ok, `${vp.name} #${pg} topbar brand h1 crushed or clipped`);
+        assert(res.h1Ok, `${vp.name} #${pg} topbar brand title crushed or clipped`);
       }
     }
 

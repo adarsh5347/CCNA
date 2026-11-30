@@ -32,7 +32,9 @@ html {
   --primitive-neutral-200:  #d2d2d7;
   --primitive-neutral-300:  #a1a1a6;
   --primitive-neutral-400:  #86868b;
+  --primitive-neutral-450:  #8e8e93;
   --primitive-neutral-500:  #6e6e73;
+  --primitive-neutral-550:  #5c5c61;
   --primitive-neutral-600:  #515154;
   --primitive-neutral-700:  #3a3a3c;
   --primitive-neutral-800:  #2c2c2e;
@@ -138,7 +140,7 @@ html {
   /* ─── Labels & Hierarchy ───────────────────────────── */
   --color-label:           var(--primitive-neutral-50);
   --color-secondary-label: var(--primitive-neutral-300);
-  --color-tertiary-label:  var(--primitive-neutral-500);
+  --color-tertiary-label:  var(--primitive-neutral-450);
 
   /* ─── System Backgrounds & Separators ──────────────── */
   --color-system-background:           var(--primitive-neutral-1000);
@@ -148,6 +150,7 @@ html {
   --color-separator-strong:            rgba(255, 255, 255, 0.14);
   --color-fill:                        rgba(255, 255, 255, 0.05);
   --color-tint:                        var(--primitive-blue-500);
+  --color-tint-text:                   var(--primitive-blue-400);
 
   /* ─── Semantic Status Colours ──────────────────────── */
   --color-success: var(--primitive-green-500);

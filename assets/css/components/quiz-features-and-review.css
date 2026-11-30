@@ -24,7 +24,7 @@ select:focus-visible,
 textarea:focus-visible,
 [tabindex]:focus-visible,
 label.opt:has(input:focus-visible) {
-  outline: 2px solid var(--color-tint, #0ea5e9) !important;
+  outline: 2px solid var(--color-tint-text, #2997ff) !important;
   outline-offset: 2px !important;
 }
 
@@ -188,6 +188,7 @@ label.opt:has(input:focus-visible) {
   margin-bottom: 8px;
 }
 
+.quiz-paused-card h3,
 .quiz-paused-card h4 {
   margin: 0 0 8px 0;
   font-size: 18px;

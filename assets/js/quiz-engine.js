@@ -14,6 +14,7 @@ import {
   validateAnalyticsSchema,
   createDefaultAnalytics,
   migrateBankVersion,
+  getQuestionKey,
   getSavedUnfinishedSession,
   clearSavedSessionStorage
 } from "./core.js?v=78";
@@ -864,7 +865,7 @@ export function explanationBlock(q, ok, forceShow = false) {
     return `
       <section class="block expl-panel ${ok ? "correct" : "wrong"}" aria-live="polite">
         <div class="expl-panel-head">
-          <h4>${ok ? "Verified Explanation" : "Detailed Explanation"}</h4>
+          <h3>${ok ? "Verified Explanation" : "Detailed Explanation"}</h3>
         </div>
         <p>${md(e.text)}</p>
         ${e.tip ? `<div class="expl-tip-box"><strong>Exam Tip:</strong> ${md(e.tip)}</div>` : ""}
@@ -877,7 +878,7 @@ export function explanationBlock(q, ok, forceShow = false) {
   return `
     <section class="block expl-panel ${ok ? "correct" : "wrong"}" aria-live="polite">
       <div class="expl-panel-head">
-        <h4>${ok ? "Correct Answer Rationale" : "Detailed Explanation"}</h4>
+        <h3>${ok ? "Correct Answer Rationale" : "Detailed Explanation"}</h3>
         ${e.correct ? `<span class="expl-key-badge">Answer: ${safeHTML(e.correct)}</span>` : ""}
       </div>
       ${e.why ? `<p class="expl-why-lead">${md(e.why)}</p>` : ""}
@@ -944,7 +945,7 @@ export function renderQuestion() {
       </div>
     </div>
     ${q.scenario ? `<section class="block exam-exhibit exam-exhibit-scenario"><div class="exam-exhibit-head">SCENARIO BRIEF</div><div class="exam-exhibit-body">${safeHTML(q.scenario)}</div></section>` : ""}
-    <h3 class="q-prompt-heading">${md(q.text)}</h3>
+    <h2 class="q-prompt-heading">${md(q.text)}</h2>
     <div class="meta">
       <div><strong>Difficulty</strong><span>${safeHTML(q.difficulty || "Standard")}</span></div>
       <div><strong>Exam Weight</strong><span>${safeHTML(q.examWeight || "Weighted")}</span></div>
@@ -1086,7 +1087,7 @@ export function renderQuestion() {
       <div id="quizPausedOverlay" class="quiz-paused-overlay" role="dialog" aria-modal="false" aria-label="Quiz Paused">
         <div class="quiz-paused-card">
           <div class="quiz-paused-icon" aria-hidden="true">⏸️</div>
-          <h4>Examination Timer Paused</h4>
+          <h3>Examination Timer Paused</h3>
           <p class="muted">Countdown halted without drift and inputs are locked. Press <kbd>P</kbd> or select Resume below to continue.</p>
           <button type="button" id="resumeFromOverlayBtn" class="primary" aria-label="Resume quiz timer">▶️ Resume Session</button>
         </div>
@@ -1292,10 +1293,31 @@ export function wireQuestionInputs() {
   }
 }
 
+function syncMissedQuestion(q, shouldQueue) {
+  if (!q || q.id == null) return;
+  if (!Array.isArray(state.analytics.missedIds)) state.analytics.missedIds = [];
+  if (!Array.isArray(state.analytics.missedKeys)) state.analytics.missedKeys = [];
+  const key = getQuestionKey(q);
+  if (shouldQueue) {
+    if (!state.analytics.missedIds.includes(q.id)) {
+      state.analytics.missedIds.push(q.id);
+    }
+    if (key && !state.analytics.missedKeys.includes(key)) {
+      state.analytics.missedKeys.push(key);
+    }
+  } else {
+    state.analytics.missedIds = state.analytics.missedIds.filter((id) => id !== q.id);
+    if (key) {
+      state.analytics.missedKeys = state.analytics.missedKeys.filter((k) => k !== key);
+    }
+  }
+}
+
 export function instantStudyFeedback(e) {
   const s = state.session;
   if (!s || s.mode !== "study") return;
   const q = s.questions[s.idx];
+  if (!q) return;
   const isRevealed = Boolean(s.revealed && s.revealed[s.idx]);
   const ans = s.answers[s.idx];
   const ok = !isRevealed && answerEquals(q, ans);
@@ -1307,9 +1329,8 @@ export function instantStudyFeedback(e) {
     applyStats(q, ok, 35);
   }
 
-  if (!state.analytics.missedIds) state.analytics.missedIds = [];
   if (ok) {
-    state.analytics.missedIds = state.analytics.missedIds.filter(id => id !== q.id);
+    syncMissedQuestion(q, false);
     gainXP(10);
 
     let x = window.innerWidth / 2;
@@ -1326,9 +1347,7 @@ export function instantStudyFeedback(e) {
       window.triggerSuccessExplosion(x, y, "#10b981");
     }
   } else {
-    if (!state.analytics.missedIds.includes(q.id)) {
-      state.analytics.missedIds.push(q.id);
-    }
+    syncMissedQuestion(q, true);
   }
 
   updateStreakOnAttempt();
@@ -1417,14 +1436,12 @@ export function submitSession(force) {
       scoredTotal += 1;
       if (ok) {
         correct += 1;
-        state.analytics.missedIds = state.analytics.missedIds.filter(id => id !== q.id);
+        syncMissedQuestion(q, false);
         if (s.mode !== "study") {
           gainXP(10);
         }
       } else {
-        if (!state.analytics.missedIds.includes(q.id)) {
-          state.analytics.missedIds.push(q.id);
-        }
+        syncMissedQuestion(q, true);
       }
 
       if (!domain[q.domain]) domain[q.domain] = { total: 0, correct: 0 };
@@ -1437,9 +1454,7 @@ export function submitSession(force) {
       }
     } else {
       // Revealed questions are excluded from score & XP, and queued for spaced repetition review
-      if (!state.analytics.missedIds.includes(q.id)) {
-        state.analytics.missedIds.push(q.id);
-      }
+      syncMissedQuestion(q, true);
       if (!domain[q.domain]) domain[q.domain] = { total: 0, correct: 0 };
     }
   });
@@ -1462,7 +1477,7 @@ export function submitSession(force) {
   });
   state.analytics.attempts = state.analytics.attempts.slice(-40);
 
-  saveAnalytics(true);
+  saveAnalytics(true, { immediateCloud: true });
   showToast(`Session submitted! Score: ${pct}%`, "ok", 4000);
   renderHome();
 
@@ -1504,7 +1519,7 @@ export function submitSession(force) {
   `;
 
   if (domainEntries.length > 0) {
-    html += `<div class="card exam-domain-card"><h3>Domain Performance Breakdown</h3>${domainEntries.map(([d, v]) => {
+    html += `<div class="card exam-domain-card"><h2>Domain Performance Breakdown</h2>${domainEntries.map(([d, v]) => {
       const domPct = Math.round((v.correct / v.total) * 100);
       const color = domPct >= 80 ? "#10b981" : domPct >= 50 ? "#f59e0b" : "#ef4444";
       return `
@@ -1563,12 +1578,12 @@ export function submitSession(force) {
     html += `
       <div class="card exam-readiness-panel ${statusClass}">
         <div class="exam-readiness-head">
-          <h3>CCNA 200-301 Readiness Analysis</h3>
+          <h2>CCNA 200-301 Readiness Analysis</h2>
           <span class="exam-readiness-badge ${statusClass}">${statusText}</span>
         </div>
         <p class="exam-readiness-desc">${readinessDesc}</p>
         <div class="exam-readiness-refs">
-          <h4>Recommended Official Cert Guide Review</h4>
+          <h3>Recommended Official Cert Guide Review</h3>
           <ul>${recommendedReadings}</ul>
         </div>
       </div>
@@ -1674,8 +1689,8 @@ export async function importAnalyticsFromFile(file) {
     if (candidate.lastAttemptDate) {
       candidate.lastAttemptDate = normalizeDateStr(candidate.lastAttemptDate);
     }
-    state.analytics = migrateBankVersion(candidate);
-    saveAnalytics(false);
+    state.analytics = migrateBankVersion(candidate, state.bank);
+    saveAnalytics(false, { immediateCloud: true });
     renderHome();
     renderAnalytics();
     if (window.updateHeaderProfile) window.updateHeaderProfile();
@@ -1859,7 +1874,7 @@ export function renderAnalytics() {
       trendEl.innerHTML = `
         <div class="trend-empty-state">
           <div class="trend-empty-icon">📈</div>
-          <h4 style="margin: 0 0 6px 0; font-size: 14px; color: var(--color-label);">No Active Telemetry Trends</h4>
+          <h3 style="margin: 0 0 6px 0; font-size: 14px; color: var(--color-label);">No Active Telemetry Trends</h3>
           <p style="margin: 0 0 16px 0; font-size: 12.5px; color: var(--color-secondary-label);">Complete quizzes or practice sessions to visualize your score trajectory over time.</p>
           <button class="btn btn-primary btn-sm" onclick="window.setPage('home')">Start Practice Session</button>
         </div>
@@ -2030,7 +2045,7 @@ export function renderAchievements() {
     panel.innerHTML = `
       <div class="analytics-section-header">
         <div>
-          <h3 class="analytics-section-title">🏆 Professional Certification Badges & Learner Level</h3>
+          <h2 class="analytics-section-title">🏆 Professional Certification Badges & Learner Level</h2>
           <p class="analytics-section-desc">Unlock milestones as you demonstrate hands-on networking proficiency, domain mastery, and study consistency.</p>
         </div>
       </div>
@@ -2058,7 +2073,7 @@ export function renderAchievements() {
             <div class="badge-card-icon" aria-hidden="true">${b.icon}</div>
             <div class="badge-card-body">
               <div class="badge-card-header">
-                <h4 class="badge-card-title">${safeHTML(b.title)}</h4>
+                <h3 class="badge-card-title">${safeHTML(b.title)}</h3>
                 <span class="badge-status-pill ${b.unlocked ? 'unlocked' : 'locked'}">
                   ${b.unlocked ? '✓ Unlocked' : '🔒 Locked'}
                 </span>

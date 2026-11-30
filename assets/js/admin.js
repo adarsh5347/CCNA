@@ -89,7 +89,7 @@ export async function renderAdminDashboard() {
 
     activityEl.innerHTML = `
       <div class="card admin-controls-card">
-        <h4 class="admin-controls-heading">Station Controls &amp; Utilities</h4>
+        <h3 class="admin-controls-heading">Station Controls &amp; Utilities</h3>
         <p class="admin-controls-meta">
           Active Operator: <strong>${safeHTML(currentName)}</strong> · UID: <code>${safeHTML(currentUid)}</code>
         </p>

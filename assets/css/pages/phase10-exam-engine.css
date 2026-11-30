@@ -377,7 +377,33 @@
   backdrop-filter: none;
   border-right: 1px solid rgba(148, 163, 184, 0.2);
   box-shadow: 12px 0 28px rgba(0, 0, 0, 0.5);
-  transition: left 0.22s ease;
+  visibility: hidden;
+  pointer-events: none;
+  transition: left 0.22s ease, visibility 0s linear 0.22s;
+}
+
+#examNavigator.left.active {
+  visibility: visible;
+  pointer-events: auto;
+  transition: left 0.22s ease, visibility 0s;
+}
+
+.exam-brief-shortcut-optout {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--color-secondary-label);
+  cursor: pointer;
+}
+
+.exam-brief-shortcut-optout input {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  flex-shrink: 0;
 }
 
 #examNavigator .drawer-header {
@@ -388,6 +414,7 @@
   align-items: center;
 }
 
+#examNavigator .drawer-header h2,
 #examNavigator .drawer-header h3 {
   margin: 0;
   font-size: 14px;
@@ -898,6 +925,7 @@ html[data-theme="light"] body:not(.high-contrast) #questionArea .match-left code
   flex-wrap: wrap;
 }
 
+.exam-review-top h2,
 .exam-review-top h3 {
   margin: 0 0 4px 0;
   font-size: 20px;
@@ -1159,6 +1187,7 @@ html[data-theme="light"] body:not(.high-contrast) #questionArea .match-left code
   margin-bottom: 10px;
 }
 
+.exam-readiness-head h2,
 .exam-readiness-head h3 {
   margin: 0;
 }
@@ -1265,6 +1294,7 @@ html[data-theme="light"] body:not(.high-contrast) #engine .exam-footer {
 
 html[data-theme="light"] body:not(.high-contrast) #modeTitle,
 html[data-theme="light"] body:not(.high-contrast) .q-prompt-heading,
+html[data-theme="light"] body:not(.high-contrast) #examNavigator .drawer-header h2,
 html[data-theme="light"] body:not(.high-contrast) #examNavigator .drawer-header h3,
 html[data-theme="light"] body:not(.high-contrast) .erm-cell strong,
 html[data-theme="light"] body:not(.high-contrast) .er-kpi .v,

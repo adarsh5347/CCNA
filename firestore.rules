@@ -37,7 +37,7 @@ service cloud.firestore {
         d.name is string && d.name.size() >= 2 && d.name.size() <= 80 &&
         d.email is string && d.email.size() >= 5 && d.email.size() <= 120 &&
         d.email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$') &&
-        d.priority is string && d.priority.size() >= 3 && d.priority.size() <= 80 &&
+        d.priority in ['Severity 4 - Low', 'Severity 3 - Medium', 'Severity 2 - High', 'Severity 1 - Critical'] &&
         d.desc is string && d.desc.size() >= 10 && d.desc.size() <= 2000 &&
         d.createdAt is string && d.createdAt.size() <= 64 &&
         (!('uid' in d) || d.uid == null || (request.auth != null && d.uid == request.auth.uid));

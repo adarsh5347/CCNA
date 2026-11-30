@@ -34,6 +34,7 @@
   color: #38bdf8;
 }
 
+.flashcard-home-title-group h3,
 .flashcard-home-title-group h4 {
   margin: 0;
   font-size: 16px;
@@ -293,6 +294,7 @@
   border-bottom: 1px solid var(--border-color);
 }
 
+.subnet-panel-head h2,
 .subnet-panel-head h3 {
   margin: 0;
   font-size: 17px;
@@ -869,6 +871,7 @@ html[data-theme="light"] body:not(.high-contrast) .legend-chip.legend-bcast { co
   border-bottom: 1px solid var(--border-color);
 }
 
+.subnet-vlsm-head h2,
 .subnet-vlsm-head h4 {
   margin: 0 0 4px 0;
   font-size: clamp(1.25rem, 2.2vw, 1.55rem);
@@ -1421,6 +1424,7 @@ html[data-theme="light"] body:not(.high-contrast) .legend-chip.legend-bcast { co
   border-bottom: 1px solid var(--border-color);
 }
 
+.subnet-recall-head h2,
 .subnet-recall-head h3 {
   margin: 0 0 4px 0;
   font-size: 18px;

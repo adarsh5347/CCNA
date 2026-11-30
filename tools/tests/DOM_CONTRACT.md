@@ -87,8 +87,6 @@ These 36 IDs **do not exist in static `index.html`** — they are injected dynam
 | `#nextQ` | `app.js` (optional) | `app.js` | Fallback next question button |
 | `#pauseTimerBtn` | `quiz-engine.js` | `quiz-engine.js` | Question action bar "Pause/Resume Timer" button |
 | `#pricingFreeCtaText` | `app.js` | `app.js` | Pricing card status text |
-| `#pricingLifetimeBtn` | `app.js` | `app.js` | Pricing card button |
-| `#pricingMonthlyBtn` | `app.js` | `app.js` | Pricing card button |
 | `#quizPausedOverlay` | `quiz-engine.js` | `quiz-engine.js` | Full-card pause overlay (`#resumeFromOverlayBtn` inside) |
 | `#resumeFromOverlayBtn` | `quiz-engine.js` | `quiz-engine.js` | "Resume Quiz" button inside `#quizPausedOverlay` |
 | `#showAnswerBtn` | `quiz-engine.js` | `quiz-engine.js` | Question action bar "Show Answer" button |
@@ -186,5 +184,6 @@ The following places assign `el.className = ...` directly instead of `classList.
 
 ## 8. Build Pipeline Contract (`tools/build.mjs`)
 
-- `tools/build.mjs` minifies `assets/css/styles.css` with esbuild and inlines it into `dist/index.html` by matching the `<style id="critical-css">...</style>` + `<link rel="preload" href="assets/css/styles.css..." ...>` block in `index.html`.
+- `tools/build.mjs` minifies `assets/css/styles.css` with esbuild, inlines it into `dist/index.html` by matching the `<style id="critical-css">...</style>` + `<link rel="preload" href="assets/css/styles.css..." ...>` block in `index.html`, and prerenders `dist/<slug>/index.html` for indexable clean routes defined in `assets/js/routes.js`.
+- **Single Per-Page `<h1>` Contract:** `header.topbar .brand .brand-title` is a `<span>` (not `<h1>`), and each visible page section renders a single visible `<h1>` with sequential headings (`h1 -> h2 -> h3`).
 - **CLS Zero-Shift Contract:** `index.html` pre-populates `#heroStreak` (`🔥 0 Days`), `#headerXPBadge` (`Lvl 1 (Cadet) - 0 XP`), `#domainChecks` (6 domain pills), `#homeStats` (6 `.stat` cards), and `#simPacketType` so initial unhydrated DOM height equals post-JS hydrated height (`CLS = 0.0000` at both `982×731` and `1440×900`).

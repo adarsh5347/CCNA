@@ -36,7 +36,7 @@
   border: 1px solid rgba(0, 113, 227, 0.28);
   border-radius: 8px;
   padding: 5px;
-  color: var(--color-tint);
+  color: var(--color-tint-text);
   box-shadow: none;
   transition: border-color var(--dur-fast) var(--ease-std), background-color var(--dur-fast) var(--ease-std);
   overflow: hidden;
@@ -60,7 +60,8 @@
   box-shadow: none;
 }
 
-.brand h1 {
+.brand h1,
+.brand .brand-title {
   font-family: var(--font-sans);
   font-size: 15px;
   font-weight: 600;
@@ -74,7 +75,7 @@
   margin: 0;
 }
 
-.brand p {
+.brand p:not(.brand-title) {
   font-size: 11px;
   color: var(--color-tertiary-label);
   letter-spacing: 0;
@@ -257,10 +258,10 @@ button.primary:hover,
 button.btn-primary:hover,
 a.btn-primary:hover,
 .btn-primary:hover {
-  background: #0077ed;
+  background: #0066cc;
   border-color: transparent;
   color: #ffffff;
-  box-shadow: 0 4px 14px rgba(0, 113, 227, 0.36);
+  box-shadow: 0 4px 14px rgba(0, 102, 204, 0.36);
 }
 button.primary:active,
 button.btn-primary:active,

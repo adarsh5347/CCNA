@@ -121,10 +121,31 @@ export function onAuthChange(callback) {
   }
 
   const restoreSessionAfterPaint = async () => {
-    const unsub = await ensureAuthListenerAttached();
-    if (!unsub && _registeredAuthCallback) {
-      // Offline or CDN blocked: fall back to local guest state without console errors
-      _registeredAuthCallback(null);
+    const AUTH_BOOT_TIMEOUT_MS = 2500;
+    let settled = false;
+    const timeoutId = setTimeout(() => {
+      if (!settled && _registeredAuthCallback) {
+        settled = true;
+        console.warn("Firebase Auth restore timed out; continuing in local guest mode.");
+        _registeredAuthCallback(null);
+      }
+    }, AUTH_BOOT_TIMEOUT_MS);
+
+    try {
+      const unsub = await ensureAuthListenerAttached();
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeoutId);
+      if (!unsub && _registeredAuthCallback) {
+        // Offline or CDN blocked: fall back to local guest state cleanly
+        _registeredAuthCallback(null);
+      }
+    } catch {
+      if (!settled && _registeredAuthCallback) {
+        settled = true;
+        clearTimeout(timeoutId);
+        _registeredAuthCallback(null);
+      }
     }
   };
 

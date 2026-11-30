@@ -34,11 +34,16 @@ function startServer(rootDir) {
       const urlObj = new URL(req.url, "http://127.0.0.1");
       let relPath = decodeURIComponent(urlObj.pathname);
       if (relPath === "/") relPath = "/index.html";
-      const filePath = path.join(rootDir, relPath);
+      let filePath = path.join(rootDir, relPath);
       if (!filePath.startsWith(rootDir)) {
         res.writeHead(403);
         res.end("Forbidden");
         return;
+      }
+      if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
+        filePath = path.join(filePath, "index.html");
+      } else if (!fs.existsSync(filePath) && !path.extname(relPath)) {
+        filePath = path.join(rootDir, "index.html");
       }
       fs.readFile(filePath, (err, data) => {
         if (err) {
@@ -256,7 +261,7 @@ async function runPhase11Suite() {
   assert(distManifest.theme_color === "#060913", `Expected manifest theme_color #060913, got ${distManifest.theme_color}`);
   assert(distManifest.background_color === "#060913", `Expected manifest background_color #060913`);
   const swText = fs.readFileSync(path.join(DIST_DIR, "sw.js"), "utf8");
-  assert(swText.includes("ccna-prep-v88"), "Expected dist/sw.js to use cache version ccna-prep-v88");
+  assert(swText.includes("ccna-prep-v89"), "Expected dist/sw.js to use cache version ccna-prep-v89");
   const swAssetMatch = swText.match(/\[(["'\/][^\]]+)\]/);
   const rootSwText = fs.readFileSync(path.join(ROOT_DIR, "sw.js"), "utf8");
   const assetsBlock = rootSwText.slice(rootSwText.indexOf("const ASSETS"), rootSwText.indexOf("];") + 2);
@@ -265,7 +270,10 @@ async function runPhase11Suite() {
   assert(assetUrls.includes("/assets/js/guide-ui.js"), "sw.js ASSETS must precache /assets/js/guide-ui.js");
   for (const u of assetUrls) {
     if (u === "/") continue;
-    const target = path.join(DIST_DIR, u.replace(/^\//, ""));
+    let target = path.join(DIST_DIR, u.replace(/^\//, ""));
+    if (fs.existsSync(target) && fs.statSync(target).isDirectory()) {
+      target = path.join(target, "index.html");
+    }
     assert(fs.existsSync(target), `sw.js ASSETS path missing in dist/: ${u}`);
   }
   pass("Check 3 (Manifest & SW Asset Integrity)", `Verified ${assetUrls.length} sw.js precache entries resolve cleanly in dist/`);
@@ -318,21 +326,23 @@ async function runPhase11Suite() {
         const ogDesc = document.querySelector('meta[property="og:description"]')?.content || "";
         const canonical = document.querySelector('link[rel="canonical"]')?.href || "";
         const twCard = document.querySelector('meta[name="twitter:card"]')?.content || "";
+        const ogImg = document.querySelector('meta[property="og:image"]')?.content || "";
         const metaLeaks = [title, desc, ogTitle, ogDesc].some(s => /Packet Tracer|Pearson VUE/i.test(s));
         const uiLeaks = /Pearson VUE/i.test(document.body.textContent || "");
         const hasMain = Boolean(document.querySelector("main#mainContent"));
         const hasSkip = Boolean(document.querySelector("a.skip-link[href='#mainContent']"));
-        const h1Count = document.querySelectorAll("h1").length;
-        return { title, desc, ogTitle, ogDesc, canonical, twCard, metaLeaks, uiLeaks, hasMain, hasSkip, h1Count };
+        const visibleH1Count = [...document.querySelectorAll("h1")].filter(el => el.offsetParent !== null && !el.closest("header.topbar") && !el.closest("noscript")).length;
+        const brandIsHeading = Boolean(document.querySelector("header.topbar .brand h1"));
+        return { title, desc, ogTitle, ogDesc, canonical, twCard, ogImg, metaLeaks, uiLeaks, hasMain, hasSkip, visibleH1Count, brandIsHeading };
       })()
     `);
     assert(seo.title.includes("NetOps Command"), "Missing title");
     assert(seo.desc.includes("635") && seo.desc.includes("48"), "Description missing verified counts");
     assert(seo.canonical.includes("https://ccna-prep-platform.vercel.app"), "Canonical link missing");
-    assert(seo.twCard === "summary" && seo.ogTitle && seo.ogDesc, "Missing OG/Twitter tags");
+    assert(seo.twCard === "summary_large_image" && seo.ogTitle && seo.ogDesc && seo.ogImg.includes("og-image.png"), `Missing OG/Twitter tags: ${JSON.stringify(seo)}`);
     assert(!seo.metaLeaks && !seo.uiLeaks, `Proprietary term leaked: ${JSON.stringify(seo)}`);
-    assert(seo.hasMain && seo.hasSkip && seo.h1Count === 1, `Landmark/skip/h1 check failed: ${JSON.stringify(seo)}`);
-    pass("Check 4 (SEO, Landmarks & Skip Link)", "Canonical, meta tags, zero proprietary leaks, single H1, #mainContent, and .skip-link verified");
+    assert(seo.hasMain && seo.hasSkip && seo.visibleH1Count === 1 && !seo.brandIsHeading, `Landmark/skip/h1 check failed: ${JSON.stringify(seo)}`);
+    pass("Check 4 (SEO, Landmarks & Skip Link)", "Canonical, OG/Twitter card, single visible per-page H1, #mainContent, and .skip-link verified");
 
     // ─── Check 5: Skip Link Keyboard Focus Activation ───
     await cdp.evaluate(`document.body.focus()`);
@@ -656,10 +666,10 @@ async function runPhase11Suite() {
           return { ready, keys, regCount: regs.length };
         })()
       `);
-      if (swInfo.ready && swInfo.keys.includes("ccna-prep-v88")) break;
+      if (swInfo.ready && swInfo.keys.includes("ccna-prep-v89")) break;
       await sleep(250);
     }
-    assert(swInfo && swInfo.ready && swInfo.keys.includes("ccna-prep-v88"), `SW failed to activate ccna-prep-v88: ${JSON.stringify(swInfo)}`);
+    assert(swInfo && swInfo.ready && swInfo.keys.includes("ccna-prep-v89"), `SW failed to activate ccna-prep-v89: ${JSON.stringify(swInfo)}`);
     pass("Check 12 (Service Worker Registration & Precache)", `SW activated with cache ${JSON.stringify(swInfo.keys)}`);
 
     // Perform first online reload so document controller is attached cleanly

@@ -32,11 +32,16 @@ function startServer(rootDir) {
       const urlObj = new URL(req.url, "http://127.0.0.1");
       let relPath = decodeURIComponent(urlObj.pathname);
       if (relPath === "/") relPath = "/index.html";
-      const filePath = path.join(rootDir, relPath);
+      let filePath = path.join(rootDir, relPath);
       if (!filePath.startsWith(rootDir)) {
         res.writeHead(403);
         res.end("Forbidden");
         return;
+      }
+      if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
+        filePath = path.join(filePath, "index.html");
+      } else if (!fs.existsSync(filePath) && !path.extname(relPath)) {
+        filePath = path.join(rootDir, "index.html");
       }
       fs.readFile(filePath, (err, data) => {
         if (err) {
@@ -259,7 +264,7 @@ async function run() {
         return {
           mode: s.mode,
           hasShowAnswerBtn: Boolean(document.getElementById("showAnswerBtn")),
-          hasPrompt: Boolean(document.querySelector("#questionArea h3.q-prompt-heading")),
+          hasPrompt: Boolean(document.querySelector("#questionArea h2.q-prompt-heading")),
           shellHasStudyClass: document.querySelector("#engine .exam-shell")?.classList.contains("mode-study")
         };
       })()

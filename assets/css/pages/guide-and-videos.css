@@ -50,7 +50,7 @@
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--color-tint);
+  color: var(--color-tint-text);
   margin-bottom: 8px;
 }
 
@@ -268,6 +268,7 @@
   border-bottom: 1px solid var(--color-separator);
 }
 
+.guide-sidebar-header h2,
 .guide-sidebar-header h3 {
   margin: 0;
   font-size: 12px;
@@ -281,7 +282,7 @@
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 600;
-  color: var(--color-tint);
+  color: var(--color-tint-text);
   background: rgba(0, 113, 227, 0.12);
   padding: 2px 8px;
   border-radius: 999px;
@@ -480,7 +481,7 @@
 }
 
 .guide-meta-vol {
-  color: var(--color-tint);
+  color: var(--color-tint-text);
   border-color: rgba(0, 113, 227, 0.35);
   background: rgba(0, 113, 227, 0.12);
 }
@@ -601,7 +602,7 @@
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;
-  color: var(--color-tint);
+  color: var(--color-tint-text);
   background: rgba(0, 113, 227, 0.12);
   padding: 3px 8px;
   border-radius: 6px;
@@ -937,7 +938,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--color-tint);
+  color: var(--color-tint-text);
 }
 
 .guide-flashcard-content {
@@ -1083,7 +1084,7 @@
 }
 
 .guide-term-card .guide-ch-jump-btn {
-  color: var(--color-tint);
+  color: var(--color-tint-text);
   border-color: rgba(0, 113, 227, 0.3);
   background: rgba(0, 113, 227, 0.08);
 }
@@ -1205,7 +1206,7 @@ h4.videos-sidebar-heading {
 .videos-sidebar-sub {
   font-family: var(--font-mono);
   font-size: 11px;
-  color: var(--color-tint);
+  color: var(--color-tint-text);
   font-weight: 600;
 }
 

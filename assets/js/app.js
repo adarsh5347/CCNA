@@ -94,9 +94,50 @@ import {
 import { generateBank, blueprint } from "./data.js?v=77";
 import { labs } from "./labs.js?v=77";
 import { ccnaVideos } from "./videos.js?v=77";
-import { checkPremiumGate, isPremium, showUpgradeModal, initiateCheckout } from "./subscription.js?v=78";
+import { isPremium } from "./subscription.js?v=78";
 import { renderAccountPage } from "./account.js?v=78";
 import { renderAdminDashboard, checkAdminStatus, setupAdminGrantForm, isAdmin } from "./admin.js?v=78";
+import { ORIGIN, ROUTE_META, NOINDEX_ROUTES } from "./routes.js?v=89";
+
+function setHeadAttr(selector, attr, value) {
+  const el = document.querySelector(selector);
+  if (el) el.setAttribute(attr, value);
+}
+
+export function applyRouteMeta(page) {
+  const meta = ROUTE_META[page] || ROUTE_META.home;
+  const canonicalUrl = ORIGIN + meta.path;
+  document.title = meta.title;
+  setHeadAttr('meta[name="description"]', "content", meta.description);
+  setHeadAttr('link[rel="canonical"]', "href", canonicalUrl);
+  setHeadAttr('meta[property="og:title"]', "content", meta.title);
+  setHeadAttr('meta[property="og:description"]', "content", meta.description);
+  setHeadAttr('meta[property="og:url"]', "content", canonicalUrl);
+  setHeadAttr('meta[name="twitter:title"]', "content", meta.title);
+  setHeadAttr('meta[name="twitter:description"]', "content", meta.description);
+  setHeadAttr('meta[name="robots"]', "content", NOINDEX_ROUTES.has(page) ? "noindex, nofollow" : "index, follow");
+}
+
+function focusMainForRoute(isFirstLoad, title) {
+  if (isFirstLoad) return;
+  const live = byId("routeLiveRegion");
+  if (live && title) {
+    live.textContent = `Navigated to ${title}`;
+  }
+  const main = byId("mainContent");
+  if (!main) return;
+  main.setAttribute("tabindex", "-1");
+  main.focus({ preventScroll: true });
+}
+
+function getRouteFromLocation() {
+  const params = new URLSearchParams(window.location.search);
+  const queryPage = params.get("page");
+  if (queryPage) return queryPage;
+  const slug = window.location.pathname.replace(/^\/+|\/+$/g, "");
+  if (!slug || slug === "index.html") return "home";
+  return slug;
+}
 
 let _guideUiPromise = null;
 function ensureStudyGuideInit() {
@@ -116,8 +157,6 @@ window.renderAnalytics = renderAnalytics;
 window.renderAchievements = renderAchievements;
 window.showOsiLayerDetail = showOsiLayerDetail;
 window.updateOsiLabels = updateOsiLabels;
-window.showUpgradeModal = showUpgradeModal;
-window.initiateCheckout = initiateCheckout;
 window.toggleTimerPause = toggleTimerPause;
 window.exportAnalyticsProgress = exportAnalyticsProgress;
 window.importAnalyticsFromFile = importAnalyticsFromFile;
@@ -179,13 +218,81 @@ export function toggleTheme() {
 window.applyTheme = applyTheme;
 window.toggleTheme = toggleTheme;
 
+const SHORTCUTS_STORAGE_KEY = "ccna_shortcuts";
+
+function areShortcutsEnabled() {
+  try {
+    return localStorage.getItem(SHORTCUTS_STORAGE_KEY) !== "off";
+  } catch {
+    return true;
+  }
+}
+
+function syncShortcutControls() {
+  const enabled = areShortcutsEnabled();
+  const btn = byId("btnToggleShortcuts");
+  if (btn) {
+    btn.textContent = enabled ? "Shortcuts: On" : "Shortcuts: Off";
+    btn.setAttribute("aria-pressed", enabled ? "true" : "false");
+    btn.setAttribute(
+      "title",
+      enabled
+        ? "Single-key exam shortcuts (A-D, N, F, P) enabled — click to disable"
+        : "Single-key exam shortcuts disabled — click to enable"
+    );
+  }
+  const chk = byId("chkBriefEnableShortcuts");
+  if (chk) chk.checked = enabled;
+}
+
+function setShortcutsEnabled(enabled) {
+  safeSetStorage(localStorage, SHORTCUTS_STORAGE_KEY, enabled ? "on" : "off");
+  syncShortcutControls();
+  showToast(
+    enabled
+      ? "Single-key exam shortcuts (A–D, N, F, P) enabled"
+      : "Single-key exam shortcuts disabled (Escape remains active)",
+    "info",
+    2200
+  );
+}
+
+function openExamNavigator() {
+  const sidebarNav = byId("examNavigator");
+  const backdrop = byId("examNavBackdrop");
+  const btnToggleNav = byId("btnToggleSidebar");
+  const btnCloseNav = byId("btnCloseSidebar");
+  if (!sidebarNav) return;
+  sidebarNav.classList.add("active");
+  sidebarNav.setAttribute("aria-hidden", "false");
+  sidebarNav.inert = false;
+  if (backdrop) backdrop.classList.add("active");
+  if (btnToggleNav) btnToggleNav.setAttribute("aria-expanded", "true");
+  activateModalFocus(sidebarNav, btnCloseNav || sidebarNav.querySelector("button"), () => closeExamNavigator(true));
+}
+
+function closeExamNavigator(restoreFocus = false) {
+  const sidebarNav = byId("examNavigator");
+  const backdrop = byId("examNavBackdrop");
+  const btnToggleNav = byId("btnToggleSidebar");
+  if (!sidebarNav) return;
+  const wasOpen = sidebarNav.classList.contains("active");
+  sidebarNav.classList.remove("active");
+  sidebarNav.setAttribute("aria-hidden", "true");
+  sidebarNav.inert = true;
+  if (backdrop) backdrop.classList.remove("active");
+  if (btnToggleNav) btnToggleNav.setAttribute("aria-expanded", "false");
+  if (wasOpen) {
+    deactivateModalFocus(sidebarNav, restoreFocus, btnToggleNav);
+  }
+}
+
 function handleEngineKeyDown(e) {
   const briefModal = byId("examBriefModal");
   if (briefModal && !briefModal.classList.contains("hidden")) {
     if (e.code === "Escape") {
       e.preventDefault();
-      briefModal.classList.add("hidden");
-      byId("startExam")?.focus();
+      closeExamBriefingModal(true);
     }
     return;
   }
@@ -199,13 +306,13 @@ function handleEngineKeyDown(e) {
     const navEl = byId("examNavigator");
     if (navEl && navEl.classList.contains("active")) {
       e.preventDefault();
-      navEl.classList.remove("active");
-      byId("examNavBackdrop")?.classList.remove("active");
-      byId("btnToggleSidebar")?.setAttribute("aria-expanded", "false");
-      byId("btnToggleSidebar")?.focus();
+      closeExamNavigator(true);
       return;
     }
   }
+
+  // WCAG 2.1.4: honor user opt-out for single-key shortcuts cleanly (Escape stays active)
+  if (!areShortcutsEnabled()) return;
 
   // KeyP toggles timer pause/resume
   if (e.code === "KeyP") {
@@ -299,7 +406,7 @@ export function ensureTraversalInit() {
   setupTraversalSimulator();
 }
 
-export function setPage(page, push = true) {
+export function setPage(page, push = true, { isInitial = false } = {}) {
   // Unknown page ids (bad deep links) fall back to home instead of a blank screen
   if (!byId(page) || !document.getElementById(page).classList.contains("page")) {
     page = "home";
@@ -310,7 +417,8 @@ export function setPage(page, push = true) {
     page = "home";
   }
   if (push) {
-    history.pushState({ page }, "", "?page=" + page);
+    const cleanUrl = page === "home" ? "/" : `/${page}`;
+    history.pushState({ page }, "", cleanUrl);
   }
 
   // Clear active subnetting challenge timer unconditionally
@@ -340,8 +448,7 @@ export function setPage(page, push = true) {
   closeMobileMoreSheet();
   syncMobileBottomNav(page);
   if (page !== "engine") {
-    byId("examNavigator")?.classList.remove("active");
-    byId("examNavBackdrop")?.classList.remove("active");
+    closeExamNavigator(false);
   }
 
   // Update nav buttons active highlight
@@ -363,6 +470,9 @@ export function setPage(page, push = true) {
   if (page === "pricing") renderPricingPage();
   if (page === "account") renderAccountPage();
   if (page === "admin") renderAdminDashboard();
+
+  applyRouteMeta(page);
+  focusMainForRoute(isInitial, (ROUTE_META[page] || ROUTE_META.home).title);
   window.scrollTo(0, 0);
 }
 
@@ -373,8 +483,8 @@ function restoreSession() {
     state.session = saved;
     renderResumeQuizBanner();
 
-    const initialPage = new URLSearchParams(window.location.search).get("page");
-    const shouldAutoOpenEngine = initialPage === "engine" || (!initialPage && Boolean(sessionStorage.getItem("ccna_session")));
+    const initialPage = getRouteFromLocation();
+    const shouldAutoOpenEngine = initialPage === "engine" || (initialPage === "home" && Boolean(sessionStorage.getItem("ccna_session")));
 
     if (shouldAutoOpenEngine) {
       const modeTitleEl = byId("modeTitle");
@@ -383,7 +493,7 @@ function restoreSession() {
       if (modeDescEl) modeDescEl.textContent = saved.desc || "";
 
       byId("timer")?.classList.remove("hidden");
-      setPage("engine", false);
+      setPage("engine", false, { isInitial: true });
       byId("reviewArea")?.classList.add("hidden");
       byId("resultArea")?.classList.add("hidden");
       byId("questionArea")?.classList.remove("hidden");
@@ -463,9 +573,16 @@ function activateModalFocus(modal, initialFocusEl, onEscapeClose) {
   _modalFocusState.set(modal, { previousFocus, onKeyDown });
   document.addEventListener("keydown", onKeyDown);
 
-  requestAnimationFrame(() => {
+  const focusTarget = () => {
+    if (!modal || modal.classList.contains("hidden")) return;
     const target = (initialFocusEl && !initialFocusEl.disabled) ? initialFocusEl : getModalFocusableElements(modal)[0];
-    if (target && typeof target.focus === "function") target.focus();
+    if (target && typeof target.focus === "function") target.focus({ preventScroll: true });
+  };
+  focusTarget();
+  requestAnimationFrame(() => {
+    if (modal && !modal.classList.contains("hidden") && !modal.contains(document.activeElement)) {
+      focusTarget();
+    }
   });
 }
 
@@ -834,37 +951,52 @@ function wireEvents() {
     btnMissed.addEventListener("click", () => startSession("missed"));
   }
 
+  const btnToggleShortcuts = byId("btnToggleShortcuts");
+  if (btnToggleShortcuts) {
+    btnToggleShortcuts.addEventListener("click", () => {
+      playNetSound("click");
+      setShortcutsEnabled(!areShortcutsEnabled());
+    });
+  }
+  const chkBriefShortcuts = byId("chkBriefEnableShortcuts");
+  if (chkBriefShortcuts) {
+    chkBriefShortcuts.addEventListener("change", () => {
+      playNetSound("click");
+      setShortcutsEnabled(Boolean(chkBriefShortcuts.checked));
+    });
+  }
+
   const sidebarNav = byId("examNavigator");
   const btnToggleNav = byId("btnToggleSidebar");
   const btnCloseNav = byId("btnCloseSidebar");
+  if (sidebarNav) {
+    sidebarNav.setAttribute("aria-hidden", "true");
+    sidebarNav.inert = true;
+  }
   if (sidebarNav && btnToggleNav && btnCloseNav) {
     btnToggleNav.addEventListener("click", () => {
-      const isOpen = sidebarNav.classList.toggle("active");
-      byId("examNavBackdrop")?.classList.toggle("active", isOpen);
-      btnToggleNav.setAttribute("aria-expanded", String(isOpen));
+      if (sidebarNav.classList.contains("active")) {
+        closeExamNavigator(true);
+      } else {
+        openExamNavigator();
+      }
     });
     btnCloseNav.addEventListener("click", () => {
-      sidebarNav.classList.remove("active");
-      byId("examNavBackdrop")?.classList.remove("active");
-      btnToggleNav.setAttribute("aria-expanded", "false");
+      closeExamNavigator(true);
     });
   }
 
   const examNavBackdrop = byId("examNavBackdrop");
   if (examNavBackdrop && sidebarNav) {
     examNavBackdrop.addEventListener("click", () => {
-      sidebarNav.classList.remove("active");
-      examNavBackdrop.classList.remove("active");
-      btnToggleNav?.setAttribute("aria-expanded", "false");
+      closeExamNavigator(true);
     });
   }
   const qNavEl = byId("qNav");
   if (qNavEl && sidebarNav) {
     qNavEl.addEventListener("click", (e) => {
       if (e.target.closest("button")) {
-        sidebarNav.classList.remove("active");
-        byId("examNavBackdrop")?.classList.remove("active");
-        btnToggleNav?.setAttribute("aria-expanded", "false");
+        closeExamNavigator(false);
       }
     });
   }
@@ -1174,11 +1306,12 @@ function wireEvents() {
       outBox.style.display = "block";
 
       let planHtml = `
-        <h4 class="study-plan-title">Generated Study Route</h4>
+        <h3 class="study-plan-title">Generated Study Route</h3>
         <div class="study-plan-meta">
           <span>Days Remaining: ${diffDays}</span>
           <span>Estimated Hours Needed: ${remainingHours}h</span>
         </div>
+        <p class="study-plan-disclaimer">Note: Study hours and practice volume are illustrative planning estimates derived from your logged XP, not a fixed Cisco guarantee.</p>
       `;
 
       if (dailyHours < requiredHoursPerDay) {
@@ -1322,7 +1455,7 @@ function renderLabCatalogue() {
     return `
       <div class="lab-cat-group">
         <div class="lab-cat-group-head">
-          <h4>${safeHTML(group.title)}</h4>
+          <h3>${safeHTML(group.title)}</h3>
           <span>${safeHTML(group.subtitle)}</span>
         </div>
         <div class="lab-cat-cards">
@@ -1591,7 +1724,7 @@ function renderLabCompletionBanner(lab, detailText) {
   banner.innerHTML = `
     <div class="lab-complete-head">
       <span class="lab-complete-badge">LAB COMPLETED · +50 XP EARNED</span>
-      <h4>${safeHTML(lab.title)}</h4>
+      <h3>${safeHTML(lab.title)}</h3>
       <p class="lab-complete-meta">${safeHTML(detailText)}</p>
     </div>
     <div class="lab-complete-concept">
@@ -1838,7 +1971,7 @@ function renderExamMatchInterface(lab) {
     <div class="lab-exam-prompt">Match each configuration objective to its exact Cisco IOS command. Select an objective, then select its command.</div>
     <div class="lab-exam-grid">
       <div>
-        <h5 class="lab-exam-col-title">Objectives / Steps</h5>
+        <h3 class="lab-exam-col-title">Objectives / Steps</h3>
         <div id="examObjColumn" class="lab-exam-col">
           ${lab.commands.map((c, i) => `
             <button type="button" class="exam-item exam-obj-item" data-obj-idx="${i}">
@@ -1849,7 +1982,7 @@ function renderExamMatchInterface(lab) {
         </div>
       </div>
       <div>
-        <h5 class="lab-exam-col-title">IOS Commands</h5>
+        <h3 class="lab-exam-col-title">IOS Commands</h3>
         <div id="examCmdColumn" class="lab-exam-col">
           ${shuffledCmds.map((c) => `
             <button type="button" class="exam-item exam-cmd-item" data-cmd-text="${safeHTML(c.text)}">
@@ -2051,18 +2184,7 @@ function setupScrollCollapseHeader() {
 
 function renderPricingPage() {
   const freePlanCta = byId("pricingFreeCtaText");
-  const monthlyPlanCta = byId("pricingMonthlyBtn");
-  const lifetimePlanCta = byId("pricingLifetimeBtn");
-
-  if (freePlanCta) freePlanCta.textContent = "✅ Active — 100% Free";
-  if (monthlyPlanCta) {
-    monthlyPlanCta.textContent = "Full Access Unlocked";
-    monthlyPlanCta.disabled = true;
-  }
-  if (lifetimePlanCta) {
-    lifetimePlanCta.textContent = "Full Access Unlocked";
-    lifetimePlanCta.disabled = true;
-  }
+  if (freePlanCta) freePlanCta.textContent = "Active — 100% Free";
 }
 
 window.renderPricingPage = renderPricingPage;
@@ -2084,33 +2206,28 @@ function init() {
   updateMuteButton();
   updateContrastButton();
   updateThemeButton();
+  syncShortcutControls();
 
   // Restore active quiz session if user refreshed mid-exam
   const sessionRestored = restoreSession();
   if (!sessionRestored) {
-    // Handle URL parameter deep linking e.g. ?page=account or ?page=admin
-    const initialPage = new URLSearchParams(window.location.search).get("page");
+    const initialPage = getRouteFromLocation();
     if (initialPage === "admin") {
-      authReady.then(() => setPage("admin", false));
-    } else if (initialPage) {
-      setPage(initialPage, false);
+      authReady.then(() => setPage("admin", false, { isInitial: true }));
+    } else if (initialPage && initialPage !== "home") {
+      setPage(initialPage, false, { isInitial: true });
+    } else {
+      applyRouteMeta("home");
     }
   }
 
-  // Defer all non-critical page initializations until idle microtask after landing page paint
+  // Defer lightweight home helpers until idle after paint; full heavy modules init lazily per route
   const initNonCritical = () => {
     setupCanvasConstellation();
     watchHeaderHeight();
     ensureTraversalInit();
     setupSupportDesk();
-    ensureVideosInit();
-    ensureSubnetInit();
-    ensureLabsInit();
-
-    if (!state.bank || state.bank.length === 0) {
-      state.bank = generateBank(rand);
-      renderHome();
-    }
+    setupFlashcards();
   };
 
   if ('requestIdleCallback' in window) {
@@ -2139,7 +2256,7 @@ function init() {
       stopSessionTimer();
       persistSession();
     }
-    const page = (e.state && e.state.page) ? e.state.page : "home";
+    const page = (e.state && e.state.page) ? e.state.page : getRouteFromLocation();
     setPage(page, false);
   });
 }
@@ -2255,7 +2372,9 @@ function setupSupportDesk() {
     btn.setAttribute("aria-busy", "true");
     btn.textContent = "Submitting...";
 
-    const ticketId = `INC-${Math.floor(100000 + Math.random() * 900000)}`;
+    const rndArr = new Uint32Array(1);
+    (window.crypto || self.crypto).getRandomValues(rndArr);
+    const localRef = `INC-${String(100000 + (rndArr[0] % 900000))}`;
     const ticketPayload = {
       name,
       email,
@@ -2274,6 +2393,8 @@ function setupSupportDesk() {
           cloudDocId = null;
         }
       }
+
+      const ticketId = cloudDocId || localRef;
 
       lastSubmitTs = now;
       lastPayloadSig = payloadSig;
@@ -2604,7 +2725,7 @@ function renderVideos() {
             </label>
           </div>
           <div class="video-card-domain-label">${safeDomain}</div>
-          <h4 class="video-card-title">${safeTitle}</h4>
+          <h3 class="video-card-title">${safeTitle}</h3>
           <p class="video-card-desc">${safeDesc}</p>
         </div>
         <button type="button" class="primary btn-watch-video" data-youtube-id="${safeYid}" data-video-title="${safeTitle}" data-video-id="${v.id}">
@@ -2721,9 +2842,13 @@ function playVideo(youtubeId, title, vidId) {
   const wasOpen = !modal.classList.contains("hidden");
   activeModalVideoId = vidId || null;
   modalTitle.textContent = title;
-  iframe.src = `https://www.youtube.com/embed/${youtubeId}?autoplay=1`;
+  iframe.title = `${title || "CCNA Lesson"} — Video Player`;
+  iframe.src = `https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1`;
   document.body.classList.add("modal-open");
   modal.classList.remove("hidden");
+  if (!wasOpen) {
+    activateModalFocus(modal, byId("btnCloseVideoModal"), closeVideoPlayer);
+  }
   playNetSound("success");
 
   if (vidId) {
@@ -2735,9 +2860,6 @@ function playVideo(youtubeId, title, vidId) {
     }
   }
   syncModalControls();
-  if (!wasOpen) {
-    activateModalFocus(modal, byId("btnCloseVideoModal"), closeVideoPlayer);
-  }
 }
 
 function closeVideoPlayer() {
@@ -2747,6 +2869,7 @@ function closeVideoPlayer() {
 
   const closedVidId = activeModalVideoId;
   iframe.src = "";
+  iframe.title = "YouTube video player";
   activeModalVideoId = null;
   modal.classList.add("hidden");
   document.body.classList.remove("modal-open");
@@ -2757,19 +2880,43 @@ function closeVideoPlayer() {
   playNetSound("click");
 }
 
-// ─── Global Error Boundary ────────────────────────────────────────────────
+// ─── Global Error Boundary & Local Diagnostic Buffer ──────────────────────
+let _lastErrorToastAt = 0;
+
+function recordClientError(payload) {
+  try {
+    const existing = JSON.parse(localStorage.getItem("ccna_client_errors") || "[]");
+    const entry = {
+      ...payload,
+      ts: new Date().toISOString(),
+      path: window.location.pathname + window.location.search
+    };
+    safeSetStorage(localStorage, "ccna_client_errors", JSON.stringify([...existing, entry].slice(-20)));
+  } catch {}
+}
+
 window.addEventListener("error", (event) => {
-  console.error("Global uncaught error trapped:", event.error || event.message);
-  // Show non-fatal toast instead of letting the application freeze
-  if (typeof showToast === "function") {
-    showToast("Interface updated in background. Everything is running smoothly.", "info", 3000);
+  console.error("Uncaught application error:", event.error || event.message);
+  recordClientError({
+    type: "error",
+    msg: String(event.message || "Unknown error").slice(0, 300),
+    src: String(event.filename || "").slice(0, 200),
+    line: Number(event.lineno) || 0
+  });
+  const now = Date.now();
+  if (typeof showToast === "function" && now - _lastErrorToastAt > 10000) {
+    _lastErrorToastAt = now;
+    showToast("Something went wrong. Your local progress is safe; open Support if this repeats.", "warn", 5000);
   }
 });
 
 window.addEventListener("unhandledrejection", (event) => {
-  console.warn("Global unhandled promise rejection:", event.reason);
-  // Prevent unhandled promise rejections from bubbling up to console crashes
-  event.preventDefault();
+  const reasonMsg = event.reason && event.reason.message ? event.reason.message : String(event.reason || "Rejection");
+  console.warn("Unhandled promise rejection:", event.reason);
+  recordClientError({
+    type: "rejection",
+    msg: String(reasonMsg).slice(0, 300)
+  });
 });
 
 window.renderVideos = renderVideos;

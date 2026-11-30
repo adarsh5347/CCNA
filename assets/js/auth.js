@@ -1,5 +1,5 @@
 import { loginWithGoogle, logout, onAuthChange, saveUserProgress, loadUserProgress, mergeProgress } from "./firebase.js?v=78";
-import { state, STORE, authResolve, safeSetStorage, showToast, createDefaultAnalytics, byId, getLevelInfo, migrateBankVersion, clearSavedSessionStorage } from "./core.js?v=78";
+import { state, STORE, authResolve, safeSetStorage, showToast, createDefaultAnalytics, byId, getLevelInfo, migrateBankVersion, clearSavedSessionStorage, clearPendingCloudSave } from "./core.js?v=78";
 import { loadSubscription, renderSubscriptionBadge, createDefaultSubscription } from "./subscription.js?v=78";
 import { normalizeDateStr } from "./streak.js?v=78";
 
@@ -145,11 +145,12 @@ export function setupAuth() {
           merged.lastAttemptDate = normalizeDateStr(merged.lastAttemptDate) || null;
           merged.ach = merged.ach || {};
           merged.missedIds = merged.missedIds || [];
+          merged.missedKeys = merged.missedKeys || [];
           merged.simPathsRun = merged.simPathsRun || { ospf: false, roas: false };
           merged.watchedVideos = merged.watchedVideos || [];
         }
 
-        state.analytics = migrateBankVersion(merged);
+        state.analytics = migrateBankVersion(merged, state.bank);
 
         // Clear guest progress so it isn't merged again on next login or leaked on logout
         if (didMergeGuest) {
@@ -189,6 +190,7 @@ export function setupAuth() {
         if (wasSignedIn) {
           // User explicitly signed out: clear active quiz session and reset in-memory telemetry
           // so account data never leaks into the logged-out guest view on shared browsers
+          clearPendingCloudSave();
           previousUid = null;
           localStorage.removeItem(`${STORE}_backup`);
           localStorage.removeItem(STORE);
@@ -213,13 +215,14 @@ export function setupAuth() {
             }
           }
           const base = createDefaultAnalytics();
-          state.analytics = migrateBankVersion(parsedGuest ? { ...base, ...parsedGuest, bankVersion: parsedGuest.bankVersion } : base);
+          state.analytics = migrateBankVersion(parsedGuest ? { ...base, ...parsedGuest, bankVersion: parsedGuest.bankVersion } : base, state.bank);
           if (state.analytics.lastAttemptDate) {
             state.analytics.lastAttemptDate = normalizeDateStr(state.analytics.lastAttemptDate);
           }
         }
 
         state.analytics.missedIds = state.analytics.missedIds || [];
+        state.analytics.missedKeys = state.analytics.missedKeys || [];
         state.analytics.simPathsRun = state.analytics.simPathsRun || { ospf: false, roas: false };
         state.analytics.watchedVideos = state.analytics.watchedVideos || [];
 

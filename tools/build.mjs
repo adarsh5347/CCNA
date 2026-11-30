@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build as esbuildBuild, transform } from "esbuild";
+import { ORIGIN, INDEXABLE_SLUGS, ROUTE_META } from "../assets/js/routes.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -79,6 +80,47 @@ export function inlineCssIntoHtml(html, minifiedStylesCss) {
   }
 
   return result;
+}
+
+function escapeAttr(val) {
+  return String(val)
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function prerenderRoutes(inlinedHomeHtml) {
+  const setMeta = (html, regex, val) =>
+    html.replace(regex, (_, prefix, suffix) => `${prefix}${escapeAttr(val)}${suffix}`);
+
+  for (const slug of INDEXABLE_SLUGS) {
+    const meta = ROUTE_META[slug];
+    if (!meta) continue;
+    const canonicalUrl = ORIGIN + meta.path;
+
+    let h = inlinedHomeHtml.replace(/<head>/, '<head>\n  <base href="/" />');
+    h = h.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeAttr(meta.title)}</title>`);
+    h = setMeta(h, /(<meta name="description" content=")[^"]*(")/, meta.description);
+    h = setMeta(h, /(<link rel="canonical" href=")[^"]*(")/, canonicalUrl);
+    h = setMeta(h, /(<meta property="og:title" content=")[^"]*(")/, meta.title);
+    h = setMeta(h, /(<meta property="og:description" content=")[^"]*(")/, meta.description);
+    h = setMeta(h, /(<meta property="og:url" content=")[^"]*(")/, canonicalUrl);
+    h = setMeta(h, /(<meta name="twitter:title" content=")[^"]*(")/, meta.title);
+    h = setMeta(h, /(<meta name="twitter:description" content=")[^"]*(")/, meta.description);
+
+    // Pre-activate target route section & topbar nav button cleanly in static HTML
+    h = h.replace('<section id="home" class="page active">', '<section id="home" class="page">');
+    h = h.replace(`<section id="${slug}" class="page">`, `<section id="${slug}" class="page active">`);
+    h = h.replace('<body>', `<body data-active-page="${slug}">`);
+    h = h.replace('<button data-page="home" class="nav-btn ghost active"', '<button data-page="home" class="nav-btn ghost"');
+    h = h.replace(`<button data-page="${slug}" class="nav-btn ghost"`, `<button data-page="${slug}" class="nav-btn ghost active"`);
+
+    const routeDir = path.join(DIST, slug);
+    ensureDir(routeDir);
+    fs.writeFileSync(path.join(routeDir, "index.html"), h, "utf8");
+  }
+  console.log(`[prerender] Generated ${INDEXABLE_SLUGS.length} static route documents in dist/<slug>/index.html`);
 }
 
 async function build() {
@@ -181,6 +223,7 @@ async function build() {
       console.log(
         `[inline-css] dist/index.html: inlined ${(Buffer.byteLength(minifiedStylesCss, "utf8") / 1024).toFixed(1)} KiB minified CSS (0 render-blocking CSS, 0 CLS)`
       );
+      prerenderRoutes(inlinedHtml);
     } else {
       fs.copyFileSync(srcPath, destPath);
     }

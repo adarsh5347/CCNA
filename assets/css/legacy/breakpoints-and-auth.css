@@ -46,6 +46,7 @@
     border-bottom: 1px solid var(--border-color);
     padding-bottom: 10px;
   }
+  .left .drawer-header h2,
   .left .drawer-header h3 {
     font-size: 17px;
     font-weight: 600;
@@ -72,7 +73,8 @@
   .brand p {
     display: none;
   }
-  .brand h1 {
+  .brand h1,
+  .brand .brand-title {
     font-size: 15px;
   }
   .topbar-utils {
@@ -116,7 +118,8 @@
     min-width: 0 !important;
     flex-shrink: 0 !important;
   }
-  .brand h1 {
+  .brand h1,
+  .brand .brand-title {
     font-size: 14px !important;
     letter-spacing: -0.015em !important;
     white-space: nowrap !important;

@@ -1,10 +1,17 @@
-const CACHE_NAME = 'ccna-prep-v88';
+const CACHE_NAME = 'ccna-prep-v89';
 const ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
+  '/guide',
+  '/labs',
+  '/subnet',
+  '/videos',
+  '/analytics',
+  '/support',
   '/assets/css/styles.css',
   '/assets/js/app.js',
+  '/assets/js/routes.js',
   '/assets/js/core.js',
   '/assets/js/auth.js',
   '/assets/js/quiz-engine.js',
@@ -37,13 +44,26 @@ const ASSETS = [
   '/assets/js/subscription.js',
   '/assets/js/account.js',
   '/assets/js/admin.js',
-  '/assets/icon.svg'
+  '/assets/icon.svg',
+  '/assets/og-image.png',
+  '/assets/icons/icon-180.png',
+  '/assets/icons/icon-192.png',
+  '/assets/icons/icon-512.png',
+  '/assets/icons/icon-maskable-512.png'
 ];
 
 self.addEventListener('install', e => {
   self.skipWaiting();
   e.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then(cache =>
+      Promise.allSettled(
+        ASSETS.map(url =>
+          cache.add(url).catch(err => {
+            console.warn('Precache skip:', url, err?.message || err);
+          })
+        )
+      )
+    )
   );
 });
 
@@ -63,9 +83,13 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // Never cache Firebase Auth handler paths or sensitive admin query routes
+  // Never cache Firebase Auth handler paths or sensitive admin/engine routes
   const reqUrl = new URL(e.request.url);
-  if (reqUrl.pathname.startsWith('/__/auth/') || reqUrl.searchParams.get('page') === 'admin') {
+  if (
+    reqUrl.pathname.startsWith('/__/auth/') ||
+    reqUrl.pathname === '/admin' ||
+    reqUrl.searchParams.get('page') === 'admin'
+  ) {
     return;
   }
 

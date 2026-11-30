@@ -234,6 +234,7 @@ body.high-contrast {
   --color-separator-strong:            var(--primitive-neutral-0);
   --color-fill:                        var(--primitive-neutral-1000);
   --color-tint:                        var(--primitive-neutral-0);
+  --color-tint-text:                   var(--primitive-neutral-0);
   --color-success:                     var(--primitive-green-hc);
   --color-warning:                     var(--primitive-yellow-hc);
   --color-danger:                      var(--primitive-red-hc);
@@ -352,8 +353,33 @@ body.high-contrast svg line {
 
 /* Focus and accessibility outlines */
 button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible {
-  outline: 2px solid var(--color-tint, #0a84ff) !important;
+  outline: 2px solid var(--color-tint-text, #2997ff) !important;
   outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  .card,
+  .hero,
+  .exam-shell,
+  .opt,
+  button,
+  input,
+  select,
+  textarea,
+  .badge,
+  .toast,
+  .modal-overlay .card {
+    border: 1px solid ButtonText !important;
+  }
+  button.primary,
+  .opt.selected,
+  .nav-btn.active {
+    outline: 2px solid Highlight !important;
+  }
+  :focus-visible {
+    outline: 3px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
 }
 
 /* reduced-motion handled in the consolidated block below */

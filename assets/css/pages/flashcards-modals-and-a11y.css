@@ -157,7 +157,7 @@
     margin: 0 !important;
     background: var(--surface-2) !important;
     border: 1px solid var(--border-color) !important;
-    color: var(--color-tint) !important;
+    color: var(--color-tint-text) !important;
   }
   .meta strong {
     display: inline !important;

@@ -1,0 +1,78 @@
+/**
+ * Shared route metadata configuration used both by runtime SPA navigation (app.js)
+ * and build-time static route prerendering (tools/build.mjs).
+ */
+export const ORIGIN = "https://ccna-prep-platform.vercel.app";
+export const SITE_NAME = "NetOps Command";
+export const OG_IMAGE_URL = `${ORIGIN}/assets/og-image.png`;
+
+export const INDEXABLE_SLUGS = ["guide", "labs", "subnet", "videos", "analytics", "support"];
+export const NOINDEX_ROUTES = new Set(["engine", "account", "admin", "pricing"]);
+
+export const ROUTE_META = {
+  home: {
+    path: "/",
+    title: "NetOps Command | Cisco CCNA 200-301 Engine",
+    description:
+      "NetOps Command — Independent Cisco CCNA 200-301 study platform featuring 635 blueprint questions across 48 chapters, 126 video lectures, 10 virtual IOS CLI labs, packet simulator, and timed exam mode."
+  },
+  guide: {
+    path: "/guide",
+    title: `CCNA 200-301 Study Guide: 48 Chapters | ${SITE_NAME}`,
+    description:
+      "Chapter-by-chapter CCNA 200-301 study notes for Odom Volume 1 and Volume 2, with 324+ Cisco IOS commands and key terms flashcards."
+  },
+  labs: {
+    path: "/labs",
+    title: `CCNA Virtual IOS Labs: VLAN, OSPF, ACL, NAT | ${SITE_NAME}`,
+    description:
+      "10 interactive Cisco IOS CLI labs across switching, routing, IP services, security, and wireless with Step-by-Step, Challenge, and Exam verification modes."
+  },
+  subnet: {
+    path: "/subnet",
+    title: `CCNA Subnetting Trainer & VLSM Calculator | ${SITE_NAME}`,
+    description:
+      "Practise IPv4 CIDR calculations, 32-bit binary boundaries, VLSM address allocation, timed arcade drills, and core CCNA protocol recall."
+  },
+  videos: {
+    path: "/videos",
+    title: `CCNA Video Library: 126 Lessons by Domain | ${SITE_NAME}`,
+    description:
+      "126 curated Jeremy's IT Lab CCNA 200-301 video lessons organized by the six exam blueprint domains with persistent watch tracking."
+  },
+  analytics: {
+    path: "/analytics",
+    title: `CCNA Readiness Dashboard & Study Planner | ${SITE_NAME}`,
+    description:
+      "Track accuracy across all six Cisco CCNA 200-301 blueprint domains, inspect score trajectories, and build a daily pacing plan."
+  },
+  support: {
+    path: "/support",
+    title: `Support Desk | ${SITE_NAME}`,
+    description:
+      "Report defects, syllabus errata, or offline synchronization issues to the NetOps Command operations desk."
+  },
+  engine: {
+    path: "/engine",
+    title: `Practice & Certification Simulator | ${SITE_NAME}`,
+    description:
+      "Timed CCNA 200-301 quiz and examination workspace with flagging, navigator drawer, and post-submission answer review."
+  },
+  account: {
+    path: "/account",
+    title: `Engineer Account & Telemetry Backup | ${SITE_NAME}`,
+    description:
+      "Manage Google cloud sync, export or import JSON progress backups, and verify platform access status."
+  },
+  pricing: {
+    path: "/pricing",
+    title: `Full Access — 100% Free | ${SITE_NAME}`,
+    description:
+      "All 635 questions, 48 chapters, 10 virtual IOS labs, and 126 video lessons are permanently unlocked and 100% free."
+  },
+  admin: {
+    path: "/admin",
+    title: `NOC Command Station | ${SITE_NAME}`,
+    description: "Administrator diagnostics and platform telemetry."
+  }
+};

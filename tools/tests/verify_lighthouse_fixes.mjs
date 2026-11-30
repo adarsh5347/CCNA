@@ -343,13 +343,13 @@ async function runAudit() {
         return { levels, skippedHeading, mismatches, modeTitleTag, hasInlinedCss, hasGstaticPreconnect };
       })()
     `);
-    assert(engineA11y.modeTitleTag === "H2", `Expected #modeTitle to be H2, got ${engineA11y.modeTitleTag}`);
+    assert(engineA11y.modeTitleTag === "H1", `Expected #modeTitle to be H1, got ${engineA11y.modeTitleTag}`);
     assert(!engineA11y.skippedHeading, `Heading order skip detected on /?page=engine: ${JSON.stringify(engineA11y.skippedHeading)}`);
     assert(engineA11y.mismatches.length === 0, `Label-content-name mismatches detected: ${JSON.stringify(engineA11y.mismatches)}`);
     assert(engineA11y.hasInlinedCss, "Expected inlined CSS in <head> of dist/index.html");
     assert(engineA11y.hasGstaticPreconnect, "Expected <link rel=preconnect href=https://www.gstatic.com>");
     console.log(
-      `2. /?page=engine verified: CLS=${engineMetrics.clsTotal.toFixed(4)}, FCP=${engineMetrics.fcpMs}ms, Render-Blocking=${engineMetrics.renderBlocking.length}, 0 redirects, 0 Firebase requests, sequential heading order (h1 -> h2#modeTitle), 0 label-content-name mismatches.`
+      `2. /?page=engine verified: CLS=${engineMetrics.clsTotal.toFixed(4)}, FCP=${engineMetrics.fcpMs}ms, Render-Blocking=${engineMetrics.renderBlocking.length}, 0 redirects, 0 Firebase requests, sequential heading order (h1#modeTitle -> h2), 0 label-content-name mismatches.`
     );
 
     // ─── 3. Verify on-demand loading of firebase-auth.js and firebase-firestore.js ───
