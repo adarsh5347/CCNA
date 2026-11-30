@@ -227,10 +227,37 @@
               <path d="M 250 156 L 380 110" stroke="#f59e0b" stroke-opacity="0.65" stroke-width="1.8" stroke-dasharray="4, 3" stroke-linecap="round" />
 
               <!-- Packet Hop Indicators -->
-              <circle cx="104" cy="110" r="4" fill="#38bdf8" class="pkt-anim" />
-              <circle cx="202" cy="89" r="4" fill="#10b981" class="pkt-anim" />
-              <circle cx="202" cy="133" r="3.2" fill="#f59e0b" />
-              <circle cx="315" cy="89" r="4" fill="#10b981" class="pkt-anim" />
+              <!-- Animated packets: each travels along its own link (Host → SW-1 → R-1 → WAN, return traffic WAN → FW-1 → SW-1) -->
+              <g class="pkt-flow" aria-hidden="true">
+                <circle r="4" fill="#38bdf8" opacity="0">
+                  <animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M 80 110 L 127 110" />
+                  <animate attributeName="opacity" dur="2.4s" begin="0s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.06;0.27;0.33;1" />
+                </circle>
+                <circle r="4" fill="#38bdf8" opacity="0">
+                  <animateMotion dur="2.4s" begin="0.8s" repeatCount="indefinite" path="M 183 97.6 L 222 80.4" />
+                  <animate attributeName="opacity" dur="2.4s" begin="0.8s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.06;0.27;0.33;1" />
+                </circle>
+                <circle r="4" fill="#10b981" opacity="0">
+                  <animateMotion dur="2.4s" begin="1.6s" repeatCount="indefinite" path="M 278 77 L 348 99.7" />
+                  <animate attributeName="opacity" dur="2.4s" begin="1.6s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.06;0.27;0.33;1" />
+                </circle>
+                <circle r="3.2" fill="#f59e0b" opacity="0">
+                  <animateMotion dur="3s" begin="0.4s" repeatCount="indefinite" path="M 348 121.3 L 278 146.1" />
+                  <animate attributeName="opacity" dur="3s" begin="0.4s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.05;0.42;0.47;1" />
+                </circle>
+                <circle r="3.2" fill="#f59e0b" opacity="0">
+                  <animateMotion dur="3s" begin="1.9s" repeatCount="indefinite" path="M 222 142.4 L 183 123.6" />
+                  <animate attributeName="opacity" dur="3s" begin="1.9s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.05;0.42;0.47;1" />
+                </circle>
+              </g>
+              <!-- Static packet markers shown only when the user prefers reduced motion -->
+              <g class="pkt-static" aria-hidden="true">
+                <circle cx="104" cy="110" r="4" fill="#38bdf8" />
+                <circle cx="202" cy="89" r="4" fill="#38bdf8" />
+                <circle cx="313" cy="88" r="4" fill="#10b981" />
+                <circle cx="313" cy="134" r="3.2" fill="#f59e0b" />
+                <circle cx="202" cy="133" r="3.2" fill="#f59e0b" />
+              </g>
 
               <!-- Interface Telemetry Labels -->
               <text x="104" y="99" font-family="var(--font-mono)" font-size="7.5" fill="#94a3b8" text-anchor="middle">1 Gbps</text>

@@ -654,18 +654,21 @@ input[type="range"]::-moz-range-thumb {
   display: block;
 }
 
-.pkt-anim {
-  animation: pktPulse 2.4s ease-in-out infinite;
-}
-
-@keyframes pktPulse {
-  0%, 100% { opacity: 0.7; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.28); }
+/* Hero packets travel along their own link via SVG <animateMotion>.
+   (The old CSS scale() pulse used the SVG origin as transform-origin,
+   so every dot drifted diagonally in the same direction.) */
+.home-hero-svg .pkt-static {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .home-hero-svg .pkt-flow {
+    display: none;
+  }
+  .home-hero-svg .pkt-static {
+    display: inline;
+  }
   .noc-status-dot,
-  .pkt-anim,
   .pulse-green,
   .cable-link,
   .secondary-link {
