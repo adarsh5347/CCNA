@@ -557,3 +557,78 @@
     padding: 18px 16px;
   }
 }
+
+/* ─── Signed-in topbar: keep account controls inside the header ───
+   When signed in, avatar + full name + "My Account" + "Sign Out" added ~340px
+   to the topbar, which (with overflow: hidden) pushed the name off-screen on
+   every desktop width below ~1650px. The utils cluster may now shrink, the
+   name truncates with an ellipsis, and lower-priority controls collapse
+   progressively (Sign Out stays available on the Account page). */
+@media (min-width: 769px) {
+  header.topbar .topbar-utils,
+  header.topbar #authContainer,
+  header.topbar #userProfile {
+    min-width: 0;
+  }
+  header.topbar .topbar-utils {
+    flex-shrink: 1;
+  }
+  header.topbar #headerXPBadge {
+    min-width: 0;
+    flex-shrink: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  header.topbar #userName {
+    display: inline-block;
+    min-width: 0;
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-shrink: 1;
+  }
+  header.topbar #userProfile button[data-page="account"] {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1679px) {
+  header.topbar #userName,
+  header.topbar #btnSignOut {
+    display: none !important;
+  }
+  header.topbar #headerXPBadge {
+    max-width: 170px;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1439px) {
+  header.topbar #headerXPBadge {
+    max-width: 120px;
+  }
+}
+
+/* 921–1180px: the full-label nav barely fits even when signed out, so tighten
+   the chrome slightly so the right-hand auth control is never clipped. */
+@media (min-width: 921px) and (max-width: 1180px) {
+  header.topbar {
+    gap: 10px;
+    padding-left: calc(16px + var(--safe-left));
+    padding-right: calc(16px + var(--safe-right));
+  }
+  header.topbar .nav-btn {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+  header.topbar nav .nav-btn svg {
+    display: none;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1180px) {
+  header.topbar:has(#userProfile:not(.hidden)) #headerXPBadge {
+    display: none !important;
+  }
+}

@@ -89,6 +89,7 @@ export function setupAuth() {
           }
         }
         userName.textContent = user.displayName || user.email;
+        userName.title = user.displayName || user.email || "";
 
         showToast(`Welcome back, ${user.displayName || "Engineer"}!`, "ok");
         
@@ -183,6 +184,7 @@ export function setupAuth() {
           userPhoto.style.display = "none";
         }
         userName.textContent = "";
+        userName.removeAttribute("title");
 
         state.subscription = createDefaultSubscription();
         renderSubscriptionBadge();
