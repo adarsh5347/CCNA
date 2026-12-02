@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ccna-prep-platform.vercel.app/sitemap.xml
+Sitemap: https://netops-command.pages.dev/sitemap.xml

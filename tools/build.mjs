@@ -229,6 +229,39 @@ async function build() {
     }
   }
 
+  // 3. Emit Cloudflare Pages _headers and _redirects into dist/
+  const cfHeaders = [
+    "/*",
+    "  Cross-Origin-Opener-Policy: same-origin-allow-popups",
+    "  X-Content-Type-Options: nosniff",
+    "  X-Frame-Options: SAMEORIGIN",
+    "  Referrer-Policy: strict-origin-when-cross-origin",
+    "  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload",
+    "  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()",
+    "  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https://img.youtube.com https://i.ytimg.com https://*.googleusercontent.com https://*.gstatic.com; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://*.firebaseapp.com https://accounts.google.com; connect-src 'self' https://www.gstatic.com https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com; object-src 'none'; base-uri 'self'; frame-ancestors 'self';",
+    "",
+    "/assets/*",
+    "  Cache-Control: public, max-age=0, must-revalidate",
+    "",
+    "/sw.js",
+    "  Cache-Control: public, max-age=0, must-revalidate",
+    "",
+    "/manifest.json",
+    "  Cache-Control: public, max-age=0, must-revalidate",
+    ""
+  ].join("\n");
+  fs.writeFileSync(path.join(DIST, "_headers"), cfHeaders, "utf8");
+
+  const cfRedirects = [
+    "/engine /index.html 200",
+    "/account /index.html 200",
+    "/pricing /index.html 200",
+    "/admin /index.html 200",
+    ""
+  ].join("\n");
+  fs.writeFileSync(path.join(DIST, "_redirects"), cfRedirects, "utf8");
+  console.log("[cloudflare] Generated dist/_headers and dist/_redirects");
+
   console.log(
     `Build complete: ${(totalRawBytes / 1024).toFixed(1)} KiB -> ${(totalMinBytes / 1024).toFixed(1)} KiB (saved ${((totalRawBytes - totalMinBytes) / 1024).toFixed(1)} KiB raw)`
   );

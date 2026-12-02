@@ -9,6 +9,8 @@ const ASSETS = [
   '/videos',
   '/analytics',
   '/support',
+  '/privacy',
+  '/terms',
   '/assets/css/styles.css',
   '/assets/js/app.js',
   '/assets/js/routes.js',

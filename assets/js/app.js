@@ -26,6 +26,7 @@ import {
   updateHeaderProfile 
 } from "./auth.js?v=78";
 import { saveSupportTicket } from "./firebase.js?v=78";
+import { MONETIZATION_CONFIG } from "./config.js?v=78";
 
 import { 
   submitSubnet, 
@@ -2227,6 +2228,7 @@ function init() {
     watchHeaderHeight();
     ensureTraversalInit();
     setupSupportDesk();
+    setupCreatorSupport();
     setupFlashcards();
   };
 
@@ -2261,6 +2263,39 @@ function init() {
   });
 }
 
+
+function setupCreatorSupport() {
+  const tipBtn = byId("btnTipCreator");
+  const footerTipBtn = byId("btnSupportCreatorFooter");
+  const hintEl = byId("supportSponsorHint");
+  const rawUrl = (MONETIZATION_CONFIG?.tipUrl || "").trim();
+  const validTipUrl = /^https:\/\//i.test(rawUrl) ? rawUrl : "";
+
+  if (hintEl && MONETIZATION_CONFIG?.tipProvider) {
+    hintEl.textContent = validTipUrl
+      ? `Voluntary support via ${MONETIZATION_CONFIG.tipProvider}`
+      : `Voluntary support · ${MONETIZATION_CONFIG.tipProvider}`;
+  }
+
+  const openTipOrSupport = (fromFooter = false) => {
+    playNetSound("click");
+    if (validTipUrl) {
+      window.open(validTipUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
+    if (fromFooter) {
+      setPage("support");
+      const sponsorCard = document.querySelector(".support-sponsor-card");
+      if (sponsorCard) sponsorCard.scrollIntoView({ behavior: "smooth", block: "center" });
+      showToast("Add your Buy Me a Coffee, Ko-fi, or Razorpay link in assets/js/config.js to activate tipping.", "info");
+    } else {
+      showToast("Add your Buy Me a Coffee, Ko-fi, or Razorpay URL in assets/js/config.js to enable one-click tipping.", "info");
+    }
+  };
+
+  if (tipBtn) tipBtn.addEventListener("click", () => openTipOrSupport(false));
+  if (footerTipBtn) footerTipBtn.addEventListener("click", () => openTipOrSupport(true));
+}
 
 function setupSupportDesk() {
   const form = byId("supportForm");

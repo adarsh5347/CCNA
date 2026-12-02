@@ -4,7 +4,7 @@
   "cleanUrls": true,
   "rewrites": [
     {
-      "source": "/:page(guide|labs|subnet|videos|analytics|support|account|pricing|engine|admin)",
+      "source": "/:page(guide|labs|subnet|videos|analytics|support|privacy|terms|account|pricing|engine|admin)",
       "destination": "/index.html"
     }
   ],

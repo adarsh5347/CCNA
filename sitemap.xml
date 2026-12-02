@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://ccna-prep-platform.vercel.app/</loc><lastmod>2026-11-30</lastmod></url>
-  <url><loc>https://ccna-prep-platform.vercel.app/guide</loc><lastmod>2026-11-30</lastmod></url>
-  <url><loc>https://ccna-prep-platform.vercel.app/labs</loc><lastmod>2026-11-30</lastmod></url>
-  <url><loc>https://ccna-prep-platform.vercel.app/subnet</loc><lastmod>2026-11-30</lastmod></url>
-  <url><loc>https://ccna-prep-platform.vercel.app/videos</loc><lastmod>2026-11-30</lastmod></url>
-  <url><loc>https://ccna-prep-platform.vercel.app/analytics</loc><lastmod>2026-11-30</lastmod></url>
-  <url><loc>https://ccna-prep-platform.vercel.app/support</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://netops-command.pages.dev/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://netops-command.pages.dev/guide</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://netops-command.pages.dev/labs</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://netops-command.pages.dev/subnet</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://netops-command.pages.dev/videos</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://netops-command.pages.dev/analytics</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://netops-command.pages.dev/support</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://netops-command.pages.dev/privacy</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://netops-command.pages.dev/terms</loc><lastmod>2026-12-02</lastmod></url>
 </urlset>

@@ -2,11 +2,11 @@
  * Shared route metadata configuration used both by runtime SPA navigation (app.js)
  * and build-time static route prerendering (tools/build.mjs).
  */
-export const ORIGIN = "https://ccna-prep-platform.vercel.app";
+export const ORIGIN = "https://netops-command.pages.dev";
 export const SITE_NAME = "NetOps Command";
 export const OG_IMAGE_URL = `${ORIGIN}/assets/og-image.png`;
 
-export const INDEXABLE_SLUGS = ["guide", "labs", "subnet", "videos", "analytics", "support"];
+export const INDEXABLE_SLUGS = ["guide", "labs", "subnet", "videos", "analytics", "support", "privacy", "terms"];
 export const NOINDEX_ROUTES = new Set(["engine", "account", "admin", "pricing"]);
 
 export const ROUTE_META = {
@@ -74,5 +74,17 @@ export const ROUTE_META = {
     path: "/admin",
     title: `NOC Command Station | ${SITE_NAME}`,
     description: "Administrator diagnostics and platform telemetry."
+  },
+  privacy: {
+    path: "/privacy",
+    title: `Privacy Policy | ${SITE_NAME}`,
+    description:
+      "How NetOps Command handles local browser storage, optional Google Sign-In cloud sync, support tickets, and embedded video players."
+  },
+  terms: {
+    path: "/terms",
+    title: `Terms of Use | ${SITE_NAME}`,
+    description:
+      "Terms of use, independent CCNA 200-301 educational disclaimers, acceptable use, and voluntary creator support terms for NetOps Command."
   }
 };

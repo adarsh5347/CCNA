@@ -13,3 +13,11 @@ export const firebaseConfig = {
 // Cloud Functions Metadata
 export const CLOUD_FUNCTIONS_REGION = "us-central1";
 export const FIREBASE_PROJECT_ID = "ccna-prep-platform";
+
+// Voluntary Creator Support / Tip Configuration
+// Paste your Buy Me a Coffee, Ko-fi, or Razorpay Payment Page URL below (must start with https://)
+export const MONETIZATION_CONFIG = {
+  tipUrl: "",
+  tipLabel: "Support NetOps Command",
+  tipProvider: "Buy Me a Coffee / Ko-fi / UPI"
+};
