@@ -302,6 +302,13 @@ export function initAudio() {
 export function playNetSound(type) {
   if (state.muted) return;
   try {
+    if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+      try {
+        if (type === "success") navigator.vibrate([12, 28, 16]);
+        else if (type === "block" || type === "error") navigator.vibrate([30, 24, 30]);
+        else if (type === "click") navigator.vibrate(8);
+      } catch {}
+    }
     initAudio();
     if (!audioCtx) return;
     const now = audioCtx.currentTime;

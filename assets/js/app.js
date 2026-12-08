@@ -1059,7 +1059,11 @@ function wireEvents() {
       playNetSound("click");
       const action = btn.dataset.moreAction;
       closeMobileMoreSheet();
-      if (action === "simulator") {
+      if (action === "search") {
+        toggleOrOpenCommandPalette();
+      } else if (action === "install") {
+        triggerPwaInstallPrompt();
+      } else if (action === "simulator") {
         setPage("home");
         setTimeout(() => byId("simulatorHeading")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
       } else if (action === "flashcards") {
@@ -2240,6 +2244,7 @@ function init() {
     setupCreatorSupport();
     setupCommandPaletteTrigger();
     setupDailyAndShareActions();
+    setupMobileErgonomics();
     setupFlashcards();
   };
 
@@ -2392,6 +2397,109 @@ function setupDailyAndShareActions() {
       calcDomainAccuracy
     });
   });
+}
+
+let _deferredPwaPrompt = null;
+async function triggerPwaInstallPrompt() {
+  if (!_deferredPwaPrompt) {
+    showToast("Use your browser menu → Add to Home Screen to install NetOps Command.", "info", 3800);
+    return;
+  }
+  const promptEvt = _deferredPwaPrompt;
+  _deferredPwaPrompt = null;
+  try {
+    promptEvt.prompt();
+    const { outcome } = await promptEvt.userChoice;
+    if (outcome === "accepted") {
+      playNetSound("success");
+      showToast("NetOps Command installed for offline study!", "ok", 3500);
+      const installBtn = byId("btnMobileInstallPwa");
+      if (installBtn) {
+        installBtn.hidden = true;
+        installBtn.style.display = "none";
+      }
+    }
+  } catch (err) {
+    console.warn("PWA install prompt error:", err);
+  }
+}
+
+function setupMobileErgonomics() {
+  // 1. PWA 1-Tap Install Prompt capture
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    _deferredPwaPrompt = e;
+    const installBtn = byId("btnMobileInstallPwa");
+    if (installBtn) {
+      installBtn.hidden = false;
+      installBtn.style.display = "";
+    }
+  });
+  window.addEventListener("appinstalled", () => {
+    _deferredPwaPrompt = null;
+    const installBtn = byId("btnMobileInstallPwa");
+    if (installBtn) {
+      installBtn.hidden = true;
+      installBtn.style.display = "none";
+    }
+  });
+
+  // 2. IOS Quick-Keys toolbar for Virtual Labs
+  document.querySelectorAll(".ios-quick-keys .ios-qkey").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const input = byId("labManualCliInput");
+      if (!input) return;
+      const token = btn.dataset.iosInsert || "";
+      const cur = input.value || "";
+      const needsSpace = cur.length > 0 && !cur.endsWith(" ") && !token.startsWith(" ");
+      input.value = cur + (needsSpace ? " " : "") + token;
+      playNetSound("click");
+      input.focus();
+      try {
+        input.setSelectionRange(input.value.length, input.value.length);
+      } catch {}
+    });
+  });
+
+  // 3. One-handed horizontal swipe Next / Prev inside #questionArea
+  const qArea = byId("questionArea");
+  if (qArea) {
+    let startX = 0;
+    let startY = 0;
+    let tracking = false;
+
+    qArea.addEventListener("touchstart", (e) => {
+      if (!e.touches || e.touches.length !== 1) return;
+      const target = e.target;
+      if (target && target.closest("input, select, textarea, pre, code, .cli-box, .dd-item")) {
+        tracking = false;
+        return;
+      }
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      tracking = true;
+    }, { passive: true });
+
+    qArea.addEventListener("touchend", (e) => {
+      if (!tracking || !e.changedTouches || e.changedTouches.length !== 1) return;
+      tracking = false;
+      if (document.body.dataset.activePage !== "engine") return;
+      const s = state.session;
+      if (!s || s.submitted || s.isPaused) return;
+
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) < 68 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+
+      if (dx < 0 && s.idx < s.questions.length - 1) {
+        playNetSound("click");
+        nextQuestion();
+      } else if (dx > 0 && s.idx > 0) {
+        playNetSound("click");
+        prevQuestion();
+      }
+    }, { passive: true });
+  }
 }
 
 function setupSupportDesk() {

@@ -150,6 +150,16 @@ export async function copyDailyShareResult(record = getTodayDailyRecord()) {
     return;
   }
   const text = formatDailyShareText(record);
+  const isTouchMobile = window.matchMedia?.("(pointer: coarse)")?.matches || window.innerWidth <= 768;
+  if (isTouchMobile && typeof navigator.share === "function") {
+    try {
+      await navigator.share({ title: "NetOps Command — CCNA Daily 5", text });
+      playNetSound("success");
+      return;
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+    }
+  }
   try {
     if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(text);
@@ -363,8 +373,38 @@ export function downloadReadinessCardPNG({ readinessScore, passProbability, read
   ctx.font = "500 14px ui-monospace, SFMono-Regular, Consolas, monospace";
   ctx.fillText(`${ORIGIN.replace(/^https?:\/\//, "")}  ·  100% Free CCNA 200-301 Prep Engine`, 64, 578);
 
+  const fileName = `netops-ccna-readiness-${today}.png`;
+  const isTouchMobile = window.matchMedia?.("(pointer: coarse)")?.matches || window.innerWidth <= 768;
+  if (isTouchMobile && typeof navigator.share === "function" && typeof canvas.toBlob === "function") {
+    canvas.toBlob(async (blob) => {
+      if (blob) {
+        try {
+          const file = new File([blob], fileName, { type: "image/png" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              title: "NetOps Command — CCNA Readiness Card",
+              text: `My CCNA 200-301 Readiness is ${score}% (${tier}) on NetOps Command! ${ORIGIN}`,
+              files: [file]
+            });
+            playNetSound("success");
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      const a = document.createElement("a");
+      a.download = fileName;
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+      playNetSound("success");
+      showToast("Readiness score card PNG downloaded!", "ok", 3200);
+    }, "image/png");
+    return;
+  }
+
   const a = document.createElement("a");
-  a.download = `netops-ccna-readiness-${today}.png`;
+  a.download = fileName;
   a.href = canvas.toDataURL("image/png");
   a.click();
   playNetSound("success");
@@ -380,16 +420,27 @@ export async function copyReadinessSummaryText({ readinessScore, passProbability
   const solved = state.analytics.totalQ || 0;
   const labsDone = state.analytics.labsCompleted || 0;
 
-  const lines = [
+  const text = [
     `NetOps Command · CCNA 200-301 Readiness: ${score}% (${tier})`,
     `Est. Pass Probability: ${prob}% · ${solved} Qs Solved · ${labsDone}/10 IOS Labs · 🔥 ${streak}d Streak`,
     ...blueprint.map((b) => `• ${b.name}: ${domAcc[b.name] || 0}%`),
     `Practice free: ${ORIGIN}`
-  ];
+  ].join("\n");
+
+  const isTouchMobile = window.matchMedia?.("(pointer: coarse)")?.matches || window.innerWidth <= 768;
+  if (isTouchMobile && typeof navigator.share === "function") {
+    try {
+      await navigator.share({ title: "NetOps Command — CCNA Readiness", text });
+      playNetSound("success");
+      return;
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+    }
+  }
 
   try {
     if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(lines.join("\n"));
+      await navigator.clipboard.writeText(text);
       playNetSound("success");
       showToast("Readiness summary copied to clipboard!", "ok", 3000);
       return;

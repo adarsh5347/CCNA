@@ -1290,7 +1290,7 @@
         <div class="vlsm-control-deck">
           <div class="vlsm-input-col">
             <label for="calcIp" class="subnet-field-label">IPv4 Address</label>
-            <input id="calcIp" type="text" value="192.168.1.50" autocomplete="off" spellcheck="false" placeholder="e.g. 192.168.10.75" />
+            <input id="calcIp" type="text" inputmode="decimal" value="192.168.1.50" autocomplete="off" spellcheck="false" placeholder="e.g. 192.168.10.75" />
           </div>
 
           <div class="vlsm-prefix-col">
@@ -1298,7 +1298,7 @@
               <label for="calcCidr" class="subnet-field-label">Prefix Length (CIDR)</label>
               <div class="vlsm-prefix-readouts">
                 <label for="calcCidrNum" class="sr-only">Numeric CIDR prefix length 0 to 32</label>
-                <input id="calcCidrNum" type="number" min="0" max="32" value="24" class="vlsm-cidr-num-input" />
+                <input id="calcCidrNum" type="number" inputmode="numeric" min="0" max="32" value="24" class="vlsm-cidr-num-input" />
                 <span id="calcCidrVal" class="vlsm-cidr-badge">/24</span>
               </div>
             </div>
@@ -1593,6 +1593,18 @@
 
             <div id="labFeedbackBox" class="lab-feedback-box" style="display: none;"></div>
 
+            <div class="ios-quick-keys" role="toolbar" aria-label="Cisco IOS quick-insert keywords">
+              <button type="button" class="ios-qkey" data-ios-insert="vlan ">vlan</button>
+              <button type="button" class="ios-qkey" data-ios-insert="interface ">int</button>
+              <button type="button" class="ios-qkey" data-ios-insert="FastEthernet0/1">Fa0/1</button>
+              <button type="button" class="ios-qkey" data-ios-insert="GigabitEthernet0/1">Gi0/1</button>
+              <button type="button" class="ios-qkey" data-ios-insert="switchport mode ">sw mode</button>
+              <button type="button" class="ios-qkey" data-ios-insert="switchport access vlan ">sw access</button>
+              <button type="button" class="ios-qkey" data-ios-insert="ip address ">ip addr</button>
+              <button type="button" class="ios-qkey" data-ios-insert="no shutdown">no shut</button>
+              <button type="button" class="ios-qkey" data-ios-insert="router ospf 1">ospf 1</button>
+              <button type="button" class="ios-qkey" data-ios-insert="show ">show</button>
+            </div>
             <div class="mobile-lab-cli-bar">
               <input id="labManualCliInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type IOS command (supports int gi0/0, no shut, Up/Down history)..." aria-label="Cisco IOS command input" />
               <div class="mobile-lab-cli-actions">
@@ -2502,6 +2514,24 @@
     <button type="button" id="btnCloseMobileMore" class="ghost" aria-label="Close More menu">✕</button>
   </div>
   <div class="mobile-more-grid">
+    <button type="button" class="mobile-more-card" data-more-action="search">
+      <span class="mobile-more-icon" aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><path d="M13.5 13.5L17 17"/></svg>
+      </span>
+      <div class="mobile-more-text">
+        <strong>Quick Search</strong>
+        <span>Chapters, CLI, glossary &amp; labs</span>
+      </div>
+    </button>
+    <button type="button" id="btnMobileInstallPwa" class="mobile-more-card" data-more-action="install" hidden style="display:none;">
+      <span class="mobile-more-icon" aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v9m0 0l-3.5-3.5M10 12l3.5-3.5M4 16h12"/></svg>
+      </span>
+      <div class="mobile-more-text">
+        <strong>Install App</strong>
+        <span>Add offline PWA to home screen</span>
+      </div>
+    </button>
     <button type="button" class="mobile-more-card" data-more-action="simulator">
       <span class="mobile-more-icon" aria-hidden="true">
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="4.5" r="2"/><circle cx="4.5" cy="15" r="2"/><circle cx="15.5" cy="15" r="2"/><path d="M8.8 6.2L5.7 13.3M11.2 6.2l3.1 7.1M6.5 15h7"/></svg>
