@@ -2500,6 +2500,125 @@ function setupMobileErgonomics() {
       }
     }, { passive: true });
   }
+
+  // 4. Swipe-down to dismiss #mobileMoreSheet and #cmdPaletteModal on mobile
+  const bindSwipeDownDismiss = (el, onDismiss) => {
+    if (!el) return;
+    let startY = 0;
+    let dy = 0;
+    let dragging = false;
+
+    el.addEventListener("touchstart", (e) => {
+      if (!e.touches || e.touches.length !== 1) return;
+      if (el.scrollTop > 4) return;
+      const t = e.target;
+      if (t && t.closest(".cmd-palette-results") && t.closest(".cmd-palette-results").scrollTop > 4) return;
+      startY = e.touches[0].clientY;
+      dy = 0;
+      dragging = true;
+      el.style.transition = "none";
+    }, { passive: true });
+
+    el.addEventListener("touchmove", (e) => {
+      if (!dragging || !e.touches || e.touches.length !== 1) return;
+      const delta = e.touches[0].clientY - startY;
+      if (delta > 0) {
+        dy = delta;
+        el.style.transform = `translateY(${Math.min(delta, 260)}px)`;
+      }
+    }, { passive: true });
+
+    el.addEventListener("touchend", () => {
+      if (!dragging) return;
+      dragging = false;
+      el.style.transition = "";
+      el.style.transform = "";
+      if (dy >= 80) {
+        playNetSound("click");
+        onDismiss();
+      }
+      dy = 0;
+    }, { passive: true });
+  };
+
+  bindSwipeDownDismiss(byId("mobileMoreSheet"), () => closeMobileMoreSheet(true));
+  bindSwipeDownDismiss(document.querySelector("#cmdPaletteModal .cmd-palette-card"), () => {
+    toggleOrOpenCommandPalette();
+  });
+
+  // 5. Scroll-to-Top FAB + Study Guide Reading Progress Bar
+  const scrollTopBtn = byId("btnScrollTop");
+  const readingBar = byId("readingProgressBar");
+  let scrollRaf = 0;
+  const syncScrollUI = () => {
+    scrollRaf = 0;
+    const y = window.scrollY || document.documentElement.scrollTop || 0;
+    const activePage = document.body.dataset.activePage || "home";
+    if (scrollTopBtn) {
+      const show = y > 450 && activePage !== "engine";
+      scrollTopBtn.classList.toggle("hidden", !show);
+    }
+    if (readingBar) {
+      if (activePage === "guide") {
+        const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const pct = Math.min(100, Math.max(0, (y / docH) * 100));
+        readingBar.style.width = `${pct.toFixed(1)}%`;
+        readingBar.classList.add("is-active");
+      } else {
+        readingBar.style.width = "0%";
+        readingBar.classList.remove("is-active");
+      }
+    }
+  };
+  window.addEventListener("scroll", () => {
+    if (!scrollRaf) scrollRaf = requestAnimationFrame(syncScrollUI);
+  }, { passive: true });
+  scrollTopBtn?.addEventListener("click", () => {
+    playNetSound("click");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  // 6. Live Offline / Online Status Banner
+  const offlineBanner = byId("offlineStatusBanner");
+  const syncOfflineBanner = (announceOnline = false) => {
+    if (!offlineBanner) return;
+    const isOffline = navigator.onLine === false;
+    offlineBanner.classList.toggle("hidden", !isOffline);
+    if (!isOffline && announceOnline) {
+      showToast("Back online · Cloud sync ready", "ok", 2800);
+    }
+  };
+  syncOfflineBanner(false);
+  window.addEventListener("offline", () => syncOfflineBanner(false));
+  window.addEventListener("online", () => syncOfflineBanner(true));
+
+  // 7. One-handed horizontal swipe Next / Prev Chapter in Study Guide
+  const guidePage = byId("guide");
+  if (guidePage) {
+    let gStartX = 0;
+    let gStartY = 0;
+    let gTrack = false;
+    guidePage.addEventListener("touchstart", (e) => {
+      if (!e.touches || e.touches.length !== 1) return;
+      const t = e.target;
+      if (t && t.closest("input, select, table, pre, code, .guide-flashcard-stage, .guide-toc-drawer")) {
+        gTrack = false;
+        return;
+      }
+      gStartX = e.touches[0].clientX;
+      gStartY = e.touches[0].clientY;
+      gTrack = true;
+    }, { passive: true });
+    guidePage.addEventListener("touchend", (e) => {
+      if (!gTrack || !e.changedTouches || e.changedTouches.length !== 1) return;
+      gTrack = false;
+      const dx = e.changedTouches[0].clientX - gStartX;
+      const dy = e.changedTouches[0].clientY - gStartY;
+      if (Math.abs(dx) < 80 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
+      if (dx < 0) byId("btnNextCh")?.click();
+      else byId("btnPrevCh")?.click();
+    }, { passive: true });
+  }
 }
 
 function setupSupportDesk() {

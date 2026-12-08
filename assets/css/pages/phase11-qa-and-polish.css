@@ -1149,3 +1149,70 @@ html[data-theme="light"] body:not(.high-contrast) .daily-challenge-card {
     display: none;
   }
 }
+
+/* ─── Reading Progress Bar, Offline Banner & Scroll-to-Top FAB ─── */
+.reading-progress-bar {
+  position: fixed;
+  top: var(--header-height, 52px);
+  left: 0;
+  width: 0%;
+  height: 3px;
+  background: linear-gradient(90deg, var(--color-tint), #10b981);
+  z-index: calc(var(--z-sticky, 100) + 1);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.reading-progress-bar.is-active {
+  opacity: 1;
+}
+
+.offline-status-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  background: rgba(245, 158, 11, 0.16);
+  color: var(--color-label);
+  border-bottom: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.offline-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f59e0b;
+  flex-shrink: 0;
+}
+
+.scroll-top-fab {
+  position: fixed;
+  right: max(16px, var(--safe-right));
+  bottom: 24px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-elevated, #1c1c1e);
+  color: var(--color-label);
+  border: 1px solid var(--color-separator-strong);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  z-index: 90;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .scroll-top-fab {
+    bottom: calc(82px + var(--safe-bottom));
+    right: max(14px, var(--safe-right));
+  }
+}
