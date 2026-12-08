@@ -2,12 +2,15 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Helper: Platform Admin check (Owner UID or custom admin claim)
+    // Helper: Platform Admin check (strictly verified owner email + UID or custom admin claim defense-in-depth)
     function isPlatformAdmin() {
-      return request.auth != null && (
-        request.auth.uid == 'NjVurGH5w4TPl8qoJklLyage7UX2' ||
-        request.auth.token.admin == true
-      );
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'adarshpoojari8630@gmail.com'
+        && (
+          request.auth.uid == 'NjVurGH5w4TPl8qoJklLyage7UX2' ||
+          request.auth.token.admin == true
+        );
     }
 
     // Helper: Validate user telemetry write schema and prevent privilege escalation

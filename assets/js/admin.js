@@ -15,9 +15,15 @@ export function isAdmin() {
 // Show or hide every admin entry point depending on who is signed in
 export async function checkAdminStatus() {
   const allowed = isAdmin();
-  document.querySelectorAll('[data-page="admin"]').forEach((el) => {
+  document.querySelectorAll('[data-page="admin"], [data-more-action="admin"]').forEach((el) => {
+    el.hidden = !allowed;
     el.style.display = allowed ? "" : "none";
+    el.setAttribute("aria-hidden", allowed ? "false" : "true");
+    el.classList.toggle("admin-visible", allowed);
   });
+  if (!allowed && document.body?.dataset?.activePage === "admin" && typeof window.setPage === "function") {
+    window.setPage("home", false);
+  }
   return allowed;
 }
 

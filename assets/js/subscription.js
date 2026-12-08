@@ -6,14 +6,22 @@
 import { state, byId } from "./core.js?v=78";
 import { isFirebaseEnabled, getCachedFirebaseAuth } from "./firebase.js?v=78";
 
-export const OWNER_UIDS = ["NjVurGH5w4TPl8qoJklLyage7UX2"];
+export const OWNER_EMAIL = "adarshpoojari8630@gmail.com";
 
 export function isOwnerUser(user) {
-  if (!user || typeof user.uid !== "string" || !OWNER_UIDS.includes(user.uid)) return false;
+  if (!user || typeof user.email !== "string") return false;
+  const normalized = user.email.trim().toLowerCase();
+  if (normalized !== OWNER_EMAIL || user.emailVerified !== true) return false;
   if (isFirebaseEnabled()) {
     const auth = getCachedFirebaseAuth();
     const liveUser = auth && auth.currentUser;
     if (!liveUser || liveUser.uid !== user.uid) return false;
+    if (
+      String(liveUser.email || "").trim().toLowerCase() !== OWNER_EMAIL ||
+      liveUser.emailVerified !== true
+    ) {
+      return false;
+    }
   }
   return true;
 }

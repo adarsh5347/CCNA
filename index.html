@@ -125,8 +125,8 @@
         <svg viewBox="0 0 20 20" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 11v-1c0-.6.4-1 .9-1.2.5-.2.9-.8.9-1.4C11.8 8 11 7.3 10 7.3c-.9 0-1.5.6-1.7 1.3" stroke-linecap="round"/><circle cx="10" cy="13.5" r="0.5" fill="currentColor" stroke="none"/></svg>
         <span class="nav-label">Support</span>
       </button>
-      <!-- Admin nav -->
-      <button id="btnNavAdmin" data-page="admin" class="nav-btn ghost" aria-label="Admin Panel" style="display:none;color:var(--color-danger);">
+      <!-- Admin nav (strictly hidden unless verified owner is signed in) -->
+      <button id="btnNavAdmin" data-page="admin" class="nav-btn ghost" aria-label="Admin Panel" hidden aria-hidden="true" style="display:none;color:var(--color-danger);">
         <svg viewBox="0 0 20 20" stroke-width="1.5" aria-hidden="true"><path d="M10 2l2.4 4.9 5.4.8-3.9 3.8.9 5.3L10 14.1l-4.8 2.7.9-5.3-3.9-3.8 5.4-.8z" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span class="nav-label">Admin</span>
       </button>
@@ -146,7 +146,7 @@
           <img id="userPhoto" class="user-photo" src="" alt="User Photo" />
           <span id="userName" class="user-name"></span>
           <button data-page="account" class="ghost" style="font-size:12px;padding:4px 10px;">My Account</button>
-          <button data-page="admin" class="ghost" style="display:none;font-size:12px;padding:4px 10px;color:var(--color-danger);">Admin</button>
+          <button data-page="admin" class="ghost" hidden aria-hidden="true" style="display:none;font-size:12px;padding:4px 10px;color:var(--color-danger);">Admin</button>
           <button id="btnSignOut" class="ghost">Sign Out</button>
         </div>
       </div>
@@ -183,7 +183,6 @@
               <button id="btnLaunchLabs" class="btn btn-secondary btn-sm"><span class="pathway-step">02</span> Virtual Labs</button>
               <button id="btnLaunchExam" class="btn btn-secondary btn-sm"><span class="pathway-step">03</span> Take Exam</button>
               <button id="btnHomeExportProgress" class="btn btn-secondary btn-sm" aria-label="Download Progress JSON"><span class="pathway-step">04</span> Download Progress</button>
-              <button data-page="admin" class="btn btn-secondary btn-sm" style="display:none; color: var(--color-danger);">Admin Panel</button>
             </div>
           </div>
           <div class="home-hero-visual noc-dark-console" aria-hidden="true">
@@ -2584,7 +2583,7 @@
         <span>Profile &amp; cloud sync</span>
       </div>
     </button>
-    <button type="button" class="mobile-more-card" data-more-action="admin" data-page="admin" style="display:none;">
+    <button type="button" class="mobile-more-card" data-more-action="admin" data-page="admin" hidden aria-hidden="true" style="display:none;">
       <span class="mobile-more-icon" aria-hidden="true">
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5l6 2.5v4.5c0 4.2-2.5 6.9-6 8-3.5-1.1-6-3.8-6-8V5l6-2.5z"/><path d="M7.5 10l1.8 1.8 3.2-3.5"/></svg>
       </span>
