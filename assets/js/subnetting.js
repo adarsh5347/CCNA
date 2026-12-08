@@ -1,4 +1,5 @@
 import { state, byId, playNetSound, gainXP, safeSetStorage, saveAnalytics, pick, rand, safeHTML } from "./core.js?v=78";
+import { updateStreakOnAttempt } from "./streak.js?v=78";
 
 // IP Address Conversion Helpers
 export function ipToNum(ip) {
@@ -572,6 +573,7 @@ export function submitSubnet() {
     gainedXP = baseXP * mult;
 
     gainXP(gainedXP);
+    updateStreakOnAttempt();
 
     if (window.triggerSuccessExplosion) {
       let x = window.innerWidth / 2;

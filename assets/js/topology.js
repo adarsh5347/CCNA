@@ -1,4 +1,5 @@
 import { state, byId, playNetSound, gainXP, saveAnalytics, safeHTML } from "./core.js?v=78";
+import { updateStreakOnAttempt } from "./streak.js?v=78";
 import { bugsData, cliOutputs } from "./cli.js?v=77";
 
 // Global active topology state
@@ -345,6 +346,7 @@ Bug resolved. +30 XP awarded.`;
           }
 
           gainXP(30);
+          updateStreakOnAttempt();
 
           setTimeout(() => {
             renderCLI(nodeName);
@@ -410,6 +412,7 @@ ${nodeName.toUpperCase()}# write memory
 Bug resolved. +30 XP awarded.`;
           }
           gainXP(30);
+          updateStreakOnAttempt();
           setTimeout(() => { renderCLI(nodeName); }, 2500);
         } else {
           playNetSound("block");

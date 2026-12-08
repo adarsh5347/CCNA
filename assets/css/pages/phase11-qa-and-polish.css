@@ -1069,3 +1069,15 @@ html[data-theme="light"] body:not(.high-contrast) .daily-challenge-card {
     display: none;
   }
 }
+
+.achievements-level-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.achievements-level-hint {
+  font-size: 12px;
+  color: var(--color-tertiary-label);
+  font-weight: 500;
+}

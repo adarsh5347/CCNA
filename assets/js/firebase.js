@@ -229,29 +229,43 @@ export function mergeProgress(local, cloud) {
   merged.labsCompleted = Math.max(local.labsCompleted || 0, cloud.labsCompleted || 0);
   merged.subnetMaxStreak = Math.max(local.subnetMaxStreak || 0, cloud.subnetMaxStreak || 0);
 
-  // Merge streak + lastAttemptDate: normalize both dates to YYYY-MM-DD local and keep the newer one
+  // Merge streak + lastAttemptDate: normalize both dates to YYYY-MM-DD local and preserve consecutive-day increments
   const localDate = normalizeLocalDate(local.lastAttemptDate);
   const cloudDate = normalizeLocalDate(cloud.lastAttemptDate);
+  const localStreak = Math.max(0, Math.floor(Number(local.streak) || 0));
+  const cloudStreak = Math.max(0, Math.floor(Number(cloud.streak) || 0));
+  const ymdDiff = (fromYmd, toYmd) => {
+    const [fy, fm, fd] = fromYmd.split("-").map(Number);
+    const [ty, tm, td] = toYmd.split("-").map(Number);
+    return Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)) / 86400000);
+  };
   if (localDate && cloudDate) {
-    if (localDate > cloudDate) {
+    const diff = ymdDiff(cloudDate, localDate);
+    if (diff === 1) {
       merged.lastAttemptDate = localDate;
-      merged.streak = Math.max(0, Number(local.streak) || 0);
-    } else if (cloudDate > localDate) {
+      merged.streak = Math.max(localStreak, cloudStreak + 1);
+    } else if (diff === -1) {
       merged.lastAttemptDate = cloudDate;
-      merged.streak = Math.max(0, Number(cloud.streak) || 0);
+      merged.streak = Math.max(cloudStreak, localStreak + 1);
+    } else if (diff > 1) {
+      merged.lastAttemptDate = localDate;
+      merged.streak = localStreak;
+    } else if (diff < -1) {
+      merged.lastAttemptDate = cloudDate;
+      merged.streak = cloudStreak;
     } else {
       merged.lastAttemptDate = localDate;
-      merged.streak = Math.max(Number(local.streak) || 0, Number(cloud.streak) || 0);
+      merged.streak = Math.max(localStreak, cloudStreak);
     }
   } else if (localDate) {
     merged.lastAttemptDate = localDate;
-    merged.streak = Math.max(0, Number(local.streak) || 0);
+    merged.streak = localStreak;
   } else if (cloudDate) {
     merged.lastAttemptDate = cloudDate;
-    merged.streak = Math.max(0, Number(cloud.streak) || 0);
+    merged.streak = cloudStreak;
   } else {
     merged.lastAttemptDate = null;
-    merged.streak = Math.max(Number(local.streak) || 0, Number(cloud.streak) || 0);
+    merged.streak = Math.max(localStreak, cloudStreak);
   }
 
   // Merge simPathsRun

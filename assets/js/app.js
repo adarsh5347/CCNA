@@ -1933,6 +1933,7 @@ function handleLabCommandClick(cmd, lab) {
         feedback.textContent = "Lab Completed. +50 XP Awarded.";
       }
       gainXP(50);
+      updateStreakOnAttempt();
       state.analytics.completedLabIds = Array.isArray(state.analytics.completedLabIds) ? state.analytics.completedLabIds : [];
       if (!state.analytics.completedLabIds.includes(lab.id)) {
         state.analytics.completedLabIds.push(lab.id);
@@ -2072,6 +2073,7 @@ function renderExamMatchInterface(lab) {
           feedback.textContent = `Exam passed: ${correctCount}/${total} correct matches. +50 XP Awarded.`;
         }
         gainXP(50);
+      updateStreakOnAttempt();
 
         lab.objectives.forEach((_, i) => {
           state.lab.completedSteps[i] = true;

@@ -360,20 +360,64 @@ export function playNetSound(type) {
   }
 }
 
-export function getLevelInfo(xp) {
-  const level = Math.floor((xp || 0) / 100) + 1;
-  const labels = {
-    1: "Cable Puller",
-    2: "Jr. Network Administrator",
-    3: "Network Security Associate",
-    4: "Senior Infrastructure Engineer",
-    5: "Lead Network Architect"
-  };
-  const labelKey = Math.min(5, level);
+function computeReadinessPct(analytics = state.analytics) {
+  if (!analytics || !analytics.totalQ) return 0;
+  const overallAcc = ((analytics.correct || 0) / analytics.totalQ) * 100;
+  const domObj = analytics.domain || {};
+  const attempted = Object.values(domObj).filter((s) => s && s.total > 0);
+  let domainAcc = overallAcc;
+  if (attempted.length > 0) {
+    const sum = attempted.reduce((acc, s) => acc + ((s.correct || 0) / s.total) * 100, 0);
+    domainAcc = sum / attempted.length;
+  }
+  const baseScore = overallAcc * 0.8 + domainAcc * 0.2;
+  const volumeFactor = Math.min(1, Math.max(0.2, analytics.totalQ / 50));
+  return Math.round(baseScore * volumeFactor);
+}
+
+const RANK_TIERS = [
+  { tier: 1, label: "Cadet", minLevel: 1, minReadiness: 0 },
+  { tier: 2, label: "Jr. Network Administrator", minLevel: 2, minReadiness: 25 },
+  { tier: 3, label: "Network Operations Specialist", minLevel: 3, minReadiness: 50 },
+  { tier: 4, label: "Senior Infrastructure Engineer", minLevel: 4, minReadiness: 70 },
+  { tier: 5, label: "Lead Network Architect", minLevel: 5, minReadiness: 85 }
+];
+
+export function getLevelInfo(xp, readinessPct = null) {
+  const safeXp = Math.max(0, Number(xp) || 0);
+  const level = Math.floor(safeXp / 100) + 1;
+  const readiness = typeof readinessPct === "number" && !isNaN(readinessPct)
+    ? readinessPct
+    : computeReadinessPct(state.analytics);
+
+  let current = RANK_TIERS[0];
+  for (const r of RANK_TIERS) {
+    if (level >= r.minLevel && readiness >= r.minReadiness) {
+      current = r;
+    }
+  }
+
+  const next = RANK_TIERS.find((r) => r.tier === current.tier + 1) || null;
+  let nextRankHint = "Top engineering rank achieved";
+  if (next) {
+    const needsReadiness = readiness < next.minReadiness;
+    const needsLevel = level < next.minLevel;
+    if (needsReadiness && needsLevel) {
+      nextRankHint = `Next: ${next.label} (Lvl ${next.minLevel} & ${next.minReadiness}% readiness)`;
+    } else if (needsReadiness) {
+      nextRankHint = `Next: ${next.label} (reach ${next.minReadiness}% readiness)`;
+    } else {
+      nextRankHint = `Next: ${next.label} (reach Level ${next.minLevel})`;
+    }
+  }
+
   return {
     level,
-    label: labels[labelKey] || "Lead Network Architect",
-    currentXP: (xp || 0) % 100,
+    tier: current.tier,
+    label: current.label,
+    readiness,
+    nextRankHint,
+    currentXP: safeXp % 100,
     nextXP: 100
   };
 }

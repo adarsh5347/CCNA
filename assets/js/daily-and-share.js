@@ -228,9 +228,9 @@ export function downloadReadinessCardPNG({ readinessScore, passProbability, read
   const tier = readinessLabel(score);
   const domAcc = calcDomainAccuracy();
   const streak = getDisplayStreak();
-  const lvl = getLevelInfo(state.analytics.xp || 0);
-  const solved = state.analytics.totalAnswered || 0;
-  const labsDone = (state.analytics.completedLabs || []).length;
+  const lvl = getLevelInfo(state.analytics.xp || 0, score);
+  const solved = state.analytics.totalQ || 0;
+  const labsDone = state.analytics.labsCompleted || 0;
   const today = getLocalDateStr();
 
   // Background gradient
@@ -377,8 +377,8 @@ export async function copyReadinessSummaryText({ readinessScore, passProbability
   const tier = readinessLabel(score);
   const domAcc = calcDomainAccuracy();
   const streak = getDisplayStreak();
-  const solved = state.analytics.totalAnswered || 0;
-  const labsDone = (state.analytics.completedLabs || []).length;
+  const solved = state.analytics.totalQ || 0;
+  const labsDone = state.analytics.labsCompleted || 0;
 
   const lines = [
     `NetOps Command · CCNA 200-301 Readiness: ${score}% (${tier})`,

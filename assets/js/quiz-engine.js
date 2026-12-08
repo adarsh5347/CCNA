@@ -370,6 +370,7 @@ export function renderHome() {
   }
 
   renderDailyChallengeCard();
+  if (window.updateHeaderProfile) window.updateHeaderProfile();
 }
 
 export function renderDomainChecks() {
@@ -2004,7 +2005,7 @@ export function renderAchievements() {
   const da = calcDomainAccuracy();
   const displayStreak = getDisplayStreak(a);
   const xp = a.xp || 0;
-  const info = getLevelInfo(xp);
+  const info = getLevelInfo(xp, rs);
 
   const badges = [
     {
@@ -2081,7 +2082,10 @@ export function renderAchievements() {
       <div class="achievements-level-banner">
         <div class="achievements-level-info">
           <span class="achievements-level-badge">Level ${info.level}</span>
-          <span class="achievements-level-name">${safeHTML(info.label)}</span>
+          <div class="achievements-level-title-wrap">
+            <span class="achievements-level-name">${safeHTML(info.label)}</span>
+            <span class="achievements-level-hint">${safeHTML(info.nextRankHint)}</span>
+          </div>
         </div>
         <div class="achievements-xp-bar-wrap">
           <div class="achievements-xp-meta">
@@ -2092,7 +2096,7 @@ export function renderAchievements() {
             <div class="achievements-xp-fill" style="width: ${Math.min(100, info.currentXP)}%;"></div>
           </div>
         </div>
-        <span class="achievements-streak-pill">🔥 ${displayStreak} Day Streak</span>
+        <span class="achievements-streak-pill">🔥 ${displayStreak} ${displayStreak === 1 ? "Day" : "Days"} Streak</span>
       </div>
 
       <div class="badges-grid">
