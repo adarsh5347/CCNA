@@ -696,6 +696,25 @@ export function openGuideChapter(chapterId) {
   updateGuideViewVisibility();
 }
 
+export function openGuideTabWithSearch(tab = "commands", query = "") {
+  currentHubTab = tab === "glossary" ? "glossary" : "commands";
+  currentSearchQuery = query || "";
+  currentVolumeFilter = "all";
+  currentDomainFilter = "all";
+  currentCommandModeFilter = "all";
+  currentGlossaryLetter = "all";
+
+  const searchInput = byId("guideSearchInput");
+  if (searchInput) searchInput.value = currentSearchQuery;
+  const volSelect = byId("guideVolumeFilter");
+  if (volSelect) volSelect.value = "all";
+  const domSelect = byId("guideDomainFilter");
+  if (domSelect) domSelect.value = "all";
+
+  if (window.setPage) window.setPage("guide");
+  updateGuideViewVisibility();
+}
+
 let _guideBound = false;
 export function initStudyGuide() {
   renderGuideSummaryBanner();
@@ -755,3 +774,4 @@ export function initStudyGuide() {
 }
 
 window.openGuideChapter = openGuideChapter;
+window.openGuideTabWithSearch = openGuideTabWithSearch;

@@ -14,6 +14,8 @@ const ASSETS = [
   '/assets/css/styles.css',
   '/assets/js/app.js',
   '/assets/js/routes.js',
+  '/assets/js/command-palette.js',
+  '/assets/js/daily-and-share.js',
   '/assets/js/core.js',
   '/assets/js/auth.js',
   '/assets/js/quiz-engine.js',

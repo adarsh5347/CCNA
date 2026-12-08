@@ -27,6 +27,12 @@ import {
 } from "./auth.js?v=78";
 import { saveSupportTicket } from "./firebase.js?v=78";
 import { MONETIZATION_CONFIG } from "./config.js?v=78";
+import {
+  copyDailyShareResult,
+  downloadReadinessCardPNG,
+  copyReadinessSummaryText,
+  renderDailyChallengeCard
+} from "./daily-and-share.js?v=84";
 
 import { 
   submitSubnet, 
@@ -77,6 +83,7 @@ import {
   renderStatsCards, 
   renderHome, 
   readinessScore, 
+  readinessLabel,
   passProbability, 
   renderAchievements,
   toMMSS,
@@ -2229,6 +2236,8 @@ function init() {
     ensureTraversalInit();
     setupSupportDesk();
     setupCreatorSupport();
+    setupCommandPaletteTrigger();
+    setupDailyAndShareActions();
     setupFlashcards();
   };
 
@@ -2295,6 +2304,92 @@ function setupCreatorSupport() {
 
   if (tipBtn) tipBtn.addEventListener("click", () => openTipOrSupport(false));
   if (footerTipBtn) footerTipBtn.addEventListener("click", () => openTipOrSupport(true));
+}
+
+let _cmdPalettePromise = null;
+async function toggleOrOpenCommandPalette() {
+  // Preserve locked real-exam integrity
+  if (document.body.dataset.activePage === "engine" && state.session?.mode === "exam" && !state.session?.submitted) {
+    showToast("Quick Search is locked during a timed Certification Exam.", "warn", 2800);
+    return;
+  }
+  if (!_cmdPalettePromise) {
+    _cmdPalettePromise = import("./command-palette.js?v=84").then((mod) => {
+      mod.registerCommandPaletteHandlers({
+        setPage,
+        startSession,
+        startDailyChallenge: () => startSession("daily"),
+        openLab: (labId) => {
+          ensureLabsInit();
+          loadLab(labId);
+        },
+        playVideo: (yid, title, vidId) => {
+          ensureVideosInit();
+          playVideo(yid, title, vidId);
+        },
+        openGuideChapter: async (chapterId) => {
+          await ensureStudyGuideInit();
+          if (typeof window.openGuideChapter === "function") {
+            window.openGuideChapter(chapterId);
+          }
+        },
+        openGuideTabWithSearch: async (tab, query) => {
+          await ensureStudyGuideInit();
+          if (typeof window.openGuideTabWithSearch === "function") {
+            window.openGuideTabWithSearch(tab, query);
+          }
+        }
+      });
+      return mod;
+    });
+  }
+  try {
+    const mod = await _cmdPalettePromise;
+    if (mod.isCommandPaletteOpen()) {
+      mod.closeCommandPalette(true);
+    } else {
+      await mod.openCommandPalette();
+    }
+  } catch (err) {
+    console.warn("Command palette failed to load:", err);
+  }
+}
+
+function setupCommandPaletteTrigger() {
+  byId("btnOpenCmdPaletteHome")?.addEventListener("click", () => toggleOrOpenCommandPalette());
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === "k") {
+      e.preventDefault();
+      toggleOrOpenCommandPalette();
+    }
+  });
+}
+
+function setupDailyAndShareActions() {
+  renderDailyChallengeCard();
+  byId("btnStartDailyChallenge")?.addEventListener("click", () => {
+    playNetSound("click");
+    startSession("daily");
+  });
+  byId("btnShareDailyResult")?.addEventListener("click", () => {
+    copyDailyShareResult();
+  });
+  byId("btnShareReadinessCard")?.addEventListener("click", () => {
+    downloadReadinessCardPNG({
+      readinessScore,
+      passProbability,
+      readinessLabel,
+      calcDomainAccuracy
+    });
+  });
+  byId("btnCopyReadinessText")?.addEventListener("click", () => {
+    copyReadinessSummaryText({
+      readinessScore,
+      passProbability,
+      readinessLabel,
+      calcDomainAccuracy
+    });
+  });
 }
 
 function setupSupportDesk() {

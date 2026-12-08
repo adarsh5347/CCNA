@@ -45,6 +45,12 @@ import {
   registerReviewHandlers,
   isQuestionAnswered
 } from "./review.js?v=83";
+import {
+  selectDailyChallengeQuestions,
+  recordDailyChallengeResult,
+  copyDailyShareResult,
+  renderDailyChallengeCard
+} from "./daily-and-share.js?v=84";
 
 export {
   toMMSS,
@@ -362,6 +368,8 @@ export function renderHome() {
       }
     }
   }
+
+  renderDailyChallengeCard();
 }
 
 export function renderDomainChecks() {
@@ -564,6 +572,16 @@ export function startSession(mode) {
       hideScoreUntilEnd: false,
       minutes: count * 2,
       questions: weightedSelection(count, isFallback ? [] : weakDomains)
+    };
+  } else if (mode === "daily") {
+    const dailyQuestions = selectDailyChallengeQuestions(state.bank);
+    conf = {
+      title: "Daily 5-Question CCNA Challenge",
+      desc: "Today's deterministic 5-question cross-domain sprint with instant explanations.",
+      showFeedback: true,
+      hideScoreUntilEnd: false,
+      minutes: 8,
+      questions: dailyQuestions
     };
   } else if (mode === "missed") {
     let count = Number(byId("missedQuizCount").value);
@@ -1590,10 +1608,19 @@ export function submitSession(force) {
     `;
   }
 
+  let dailyRecord = null;
+  if (s.mode === "daily") {
+    const marks = s.questions.map((q, i) => !s.revealed[i] && answerEquals(q, s.answers[i]));
+    dailyRecord = recordDailyChallengeResult(marks, elapsedSec);
+  }
+
   // Full Answer Review screen with All / Incorrect / Flagged filters and Jump to question links
   html += buildFinishReviewHTML(s, { answerEqualsFn: answerEquals });
 
-  html += `<div class="exam-results-actions"><button id="backHome" class="primary">Return to Command Center</button><button id="goAnalytics" class="secondary">Open Analytics</button></div>`;
+  const dailyShareBtnHtml = dailyRecord
+    ? `<button id="btnCopyDailyResultEnd" type="button" class="primary">📋 Share Daily Score Grid</button>`
+    : "";
+  html += `<div class="exam-results-actions">${dailyShareBtnHtml}<button id="backHome" class="${dailyRecord ? "secondary" : "primary"}">Return to Command Center</button><button id="goAnalytics" class="secondary">Open Analytics</button></div>`;
 
   const resultAreaEl = byId("resultArea");
   if (resultAreaEl) {
@@ -1611,6 +1638,7 @@ export function submitSession(force) {
 
   window.scrollTo(0, 0);
 
+  byId("btnCopyDailyResultEnd")?.addEventListener("click", () => copyDailyShareResult(dailyRecord));
   byId("backHome")?.addEventListener("click", () => setPage("home"));
   byId("goAnalytics")?.addEventListener("click", () => setPage("analytics"));
 }
