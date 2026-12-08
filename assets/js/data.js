@@ -9,8 +9,9 @@ import v1p2 from "./qb/chapters/v1p2.js?v=78";
 import v1p3 from "./qb/chapters/v1p3.js?v=78";
 import v2p1 from "./qb/chapters/v2p1.js?v=78";
 import v2p2 from "./qb/chapters/v2p2.js?v=78";
+import v11Elite from "./qb/chapters/v11_elite.js?v=84";
 
-const rawBank = [...v1p1, ...v1p2, ...v1p3, ...v2p1, ...v2p2];
+const rawBank = [...v1p1, ...v1p2, ...v1p3, ...v2p1, ...v2p2, ...v11Elite];
 
 export const blueprint = blueprintDef.map((d) => {
   const count = rawBank.filter((q) => q.domain === d.name).length;

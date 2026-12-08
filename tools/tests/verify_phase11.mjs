@@ -337,7 +337,7 @@ async function runPhase11Suite() {
       })()
     `);
     assert(seo.title.includes("NetOps Command"), "Missing title");
-    assert(seo.desc.includes("635") && seo.desc.includes("48"), "Description missing verified counts");
+    assert(seo.desc.includes("680") && seo.desc.includes("48"), "Description missing verified counts");
     assert(seo.canonical.includes("https://netops-command.pages.dev"), "Canonical link missing");
     assert(seo.twCard === "summary_large_image" && seo.ogTitle && seo.ogDesc && seo.ogImg.includes("og-image.png"), `Missing OG/Twitter tags: ${JSON.stringify(seo)}`);
     assert(!seo.metaLeaks && !seo.uiLeaks, `Proprietary term leaked: ${JSON.stringify(seo)}`);

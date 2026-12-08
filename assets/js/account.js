@@ -156,7 +156,7 @@ function renderCurrentPlan() {
 
   if (planDetailsEl) {
     planDetailsEl.innerHTML = `
-      <p class="account-access-ok">All Features Unlocked — 635 blueprint questions, 48 chapters, 10 virtual IOS CLI labs, and 126 video lessons require no subscription.</p>
+      <p class="account-access-ok">All Features Unlocked — 680 blueprint questions, 48 chapters, 10 virtual IOS CLI labs, and 126 video lessons require no subscription.</p>
       <p class="account-access-note">Status: Permanent Unrestricted Access</p>
     `;
   }

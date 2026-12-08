@@ -14,7 +14,7 @@ export const ROUTE_META = {
     path: "/",
     title: "NetOps Command | Cisco CCNA 200-301 Engine",
     description:
-      "NetOps Command — Independent Cisco CCNA 200-301 study platform featuring 635 blueprint questions across 48 chapters, 126 video lectures, 10 virtual IOS CLI labs, packet simulator, and timed exam mode."
+      "NetOps Command — Independent Cisco CCNA 200-301 study platform featuring 680 blueprint questions across 48 chapters, 126 video lectures, 10 virtual IOS CLI labs, packet simulator, and timed exam mode."
   },
   guide: {
     path: "/guide",
@@ -68,7 +68,7 @@ export const ROUTE_META = {
     path: "/pricing",
     title: `Full Access — 100% Free | ${SITE_NAME}`,
     description:
-      "All 635 questions, 48 chapters, 10 virtual IOS labs, and 126 video lessons are permanently unlocked and 100% free."
+      "All 680 questions, 48 chapters, 10 virtual IOS labs, and 126 video lessons are permanently unlocked and 100% free."
   },
   admin: {
     path: "/admin",

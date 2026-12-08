@@ -244,12 +244,12 @@ async function run() {
       modeAudit.checkedDomains === 6 &&
       modeAudit.summary.includes("20 Qs") &&
       modeAudit.summary.includes("15 mins") &&
-      modeAudit.bankSize === 635 &&
+      modeAudit.bankSize === 680 &&
       !modeAudit.proprietaryLeak,
       `Practice mode audit failed: ${JSON.stringify(modeAudit)}`
     );
     await cdp.captureScreenshot("02_section_quiz_config.png");
-    console.log("PASS [1. Five Practice Modes, 635 Questions, 6 Domain Filters & Section Config]: Verified");
+    console.log("PASS [1. Five Practice Modes, 680 Questions, 6 Domain Filters & Section Config]: Verified");
 
     // ─── CHECK 2: Study Mode Prompt & Explanation Flow ───
     await cdp.evaluate(`document.getElementById("startStudy").click();`);

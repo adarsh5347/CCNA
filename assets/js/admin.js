@@ -35,7 +35,7 @@ export async function renderAdminDashboard() {
     return;
   }
 
-  const totalQuestions = (state.bank && state.bank.length) || 635;
+  const totalQuestions = (state.bank && state.bank.length) || 680;
   const labsCount = 10;
   const videosCount = 126;
   const userXp = state.analytics ? (state.analytics.xp || 0) : 0;
