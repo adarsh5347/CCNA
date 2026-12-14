@@ -305,14 +305,14 @@
   }
 
   header.topbar .nav-util-btn {
-    width: 34px !important;
-    min-width: 34px !important;
-    height: 38px !important;
-    min-height: 38px !important;
-    padding: 0 !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 
   #headerXPBadge {
@@ -320,9 +320,9 @@
   }
 
   #btnSignIn {
-    min-height: 38px !important;
-    padding: 6px 10px !important;
-    font-size: 12px !important;
+    min-height: 44px;
+    padding: 6px 10px;
+    font-size: 12px;
   }
 
   #userProfile button[data-page="account"],
@@ -1239,16 +1239,16 @@
     gap: 2px !important;
   }
   header.topbar .nav-util-btn {
-    width: 29px !important;
-    min-width: 29px !important;
-    height: 36px !important;
-    min-height: 36px !important;
-    font-size: 13px !important;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    font-size: 13px;
   }
   #btnSignIn {
-    padding: 4px 8px !important;
-    min-height: 36px !important;
-    font-size: 11px !important;
+    padding: 4px 8px;
+    min-height: 44px;
+    font-size: 11px;
   }
 }
 

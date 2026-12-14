@@ -277,35 +277,35 @@
               <!-- Node 1: Host Endpoint -->
               <g transform="translate(52, 110)">
                 <rect x="-28" y="-22" width="56" height="44" rx="9" fill="#111827" stroke="#475569" stroke-width="1.5" />
-                <text y="-3" font-family="var(--font-sans)" font-size="10" font-weight="700" fill="#f8fafc" text-anchor="middle">💻 Host</text>
+                <text y="-3" font-family="var(--font-sans)" font-size="10" font-weight="700" fill="#f8fafc" text-anchor="middle">Host</text>
                 <text y="11" font-family="var(--font-mono)" font-size="7" fill="#94a3b8" text-anchor="middle">192.168.1.10</text>
               </g>
 
               <!-- Node 2: L2 Access Switch -->
               <g transform="translate(155, 110)">
                 <rect x="-28" y="-22" width="56" height="44" rx="9" fill="#0f172a" stroke="#0071e3" stroke-width="1.8" />
-                <text y="-3" font-family="var(--font-sans)" font-size="10" font-weight="700" fill="#f8fafc" text-anchor="middle">🎛️ SW-1</text>
+                <text y="-3" font-family="var(--font-sans)" font-size="10" font-weight="700" fill="#f8fafc" text-anchor="middle">SW-1</text>
                 <text y="11" font-family="var(--font-mono)" font-size="7" fill="#38bdf8" text-anchor="middle">VLAN 10 • STP</text>
               </g>
 
               <!-- Node 3: Core OSPF Router -->
               <g transform="translate(250, 68)">
                 <rect x="-28" y="-21" width="56" height="42" rx="9" fill="#0f172a" stroke="#10b981" stroke-width="1.8" />
-                <text y="-3" font-family="var(--font-sans)" font-size="10" font-weight="700" fill="#f8fafc" text-anchor="middle">🌐 R-1</text>
+                <text y="-3" font-family="var(--font-sans)" font-size="10" font-weight="700" fill="#f8fafc" text-anchor="middle">R-1</text>
                 <text y="11" font-family="var(--font-mono)" font-size="7" fill="#34d399" text-anchor="middle">OSPF Area 0</text>
               </g>
 
               <!-- Node 4: Security Appliance -->
               <g transform="translate(250, 156)">
                 <rect x="-28" y="-21" width="56" height="42" rx="9" fill="#0f172a" stroke="#f59e0b" stroke-width="1.6" />
-                <text y="-3" font-family="var(--font-sans)" font-size="10" font-weight="700" fill="#f8fafc" text-anchor="middle">🔒 FW-1</text>
+                <text y="-3" font-family="var(--font-sans)" font-size="10" font-weight="700" fill="#f8fafc" text-anchor="middle">FW-1</text>
                 <text y="11" font-family="var(--font-mono)" font-size="7" fill="#fbbf24" text-anchor="middle">PAT / ACL 101</text>
               </g>
 
               <!-- Node 5: Edge WAN Cloud -->
               <g transform="translate(380, 110)">
                 <rect x="-32" y="-23" width="64" height="46" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8" />
-                <text y="-3" font-family="var(--font-sans)" font-size="10" font-weight="700" fill="#f8fafc" text-anchor="middle">☁️ WAN</text>
+                <text y="-3" font-family="var(--font-sans)" font-size="10" font-weight="700" fill="#f8fafc" text-anchor="middle">WAN</text>
                 <text y="11" font-family="var(--font-mono)" font-size="7" fill="#38bdf8" text-anchor="middle">203.0.113.1/30</text>
               </g>
             </svg>
@@ -404,84 +404,92 @@
           <!-- 1. Study Mode -->
           <article class="card mode-card mode-card-study">
             <div class="mode-card-header">
-              <div class="mode-card-icon" aria-hidden="true">⚡</div>
+              <div class="mode-card-icon icon-badge" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
               <span class="badge badge-accent">Guided Learning</span>
             </div>
-            <h3 class="mode-card-title">Study Mode</h3>
-            <p class="mode-card-desc">Learn with instant answer verification, detailed explanations, IOS command syntax, and OCG chapter references.</p>
-            <ul class="mode-spec-list">
-              <li><span class="spec-dot spec-dot-blue"></span>40 adaptive questions · 45 min pacing</li>
-              <li><span class="spec-dot spec-dot-cyan"></span>Immediate distractor rationales &amp; exam tips</li>
-              <li><span class="spec-dot spec-dot-green"></span>Show Answer reveal &amp; video lesson links</li>
-            </ul>
+            <div class="mode-card-body">
+              <h3 class="mode-card-title">Study Mode</h3>
+              <p class="mode-card-desc">Learn with instant answer verification, detailed explanations, IOS command syntax, and OCG chapter references.</p>
+              <ul class="mode-spec-list">
+                <li><span class="spec-dot spec-dot-blue"></span>40 adaptive questions · 45 min pacing</li>
+                <li><span class="spec-dot spec-dot-cyan"></span>Immediate distractor rationales &amp; exam tips</li>
+                <li><span class="spec-dot spec-dot-green"></span>Show Answer reveal &amp; video lesson links</li>
+              </ul>
+            </div>
             <button id="startStudy" class="btn btn-primary" style="width: 100%;">Start Study Mode →</button>
           </article>
 
           <!-- 2. Section Quiz Mode -->
           <article class="card mode-card mode-card-custom">
             <div class="mode-card-header">
-              <div class="mode-card-icon" aria-hidden="true">📝</div>
+              <div class="mode-card-icon icon-badge" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg></div>
               <span class="badge">Configurable Drill</span>
             </div>
-            <h3 class="mode-card-title">Section Quiz</h3>
-            <p class="mode-card-desc">Select exact question count, time limit, and one or more official CCNA 200-301 blueprint domains.</p>
-            <div class="row row-compact" style="margin-bottom: 10px;">
-              <label>Duration
-                <select id="quizDuration">
-                  <option value="10">10 mins</option>
-                  <option value="15">15 mins</option>
-                  <option value="20">20 mins</option>
-                </select>
-              </label>
-              <label>Questions
-                <select id="quizCount">
-                  <option value="10">10 questions</option>
-                  <option value="15">15 questions</option>
-                  <option value="20">20 questions</option>
-                </select>
-              </label>
+            <div class="mode-card-body">
+              <h3 class="mode-card-title">Section Quiz</h3>
+              <p class="mode-card-desc">Select exact question count, time limit, and one or more official CCNA 200-301 blueprint domains.</p>
+              <div class="row row-compact" style="margin-bottom: 10px;">
+                <label>Duration
+                  <select id="quizDuration">
+                    <option value="10">10 mins</option>
+                    <option value="15">15 mins</option>
+                    <option value="20">20 mins</option>
+                  </select>
+                </label>
+                <label>Questions
+                  <select id="quizCount">
+                    <option value="10">10 questions</option>
+                    <option value="15">15 questions</option>
+                    <option value="20">20 questions</option>
+                  </select>
+                </label>
+              </div>
+              <div class="section-domain-toolbar">
+                <span id="sectionQuizSummary" class="section-quiz-summary">10 Qs · 10 mins · 1 domain</span>
+                <button type="button" id="btnSelectAllDomains" class="btn-domain-toggle">Select All</button>
+              </div>
+              <div id="domainChecks" class="checks checks-compact-grid" style="margin-bottom: 14px;"><label><input class="qdomain" type="checkbox" value="Network Fundamentals" checked /> Network Fundamentals (20%)</label><label><input class="qdomain" type="checkbox" value="Network Access" /> Network Access (20%)</label><label><input class="qdomain" type="checkbox" value="IP Connectivity" /> IP Connectivity (25%)</label><label><input class="qdomain" type="checkbox" value="IP Services" /> IP Services (10%)</label><label><input class="qdomain" type="checkbox" value="Security Fundamentals" /> Security Fundamentals (15%)</label><label><input class="qdomain" type="checkbox" value="Automation and Programmability" /> Automation and Programmability (10%)</label></div>
             </div>
-            <div class="section-domain-toolbar">
-              <span id="sectionQuizSummary" class="section-quiz-summary">10 Qs · 10 mins · 1 domain</span>
-              <button type="button" id="btnSelectAllDomains" class="btn-domain-toggle">Select All</button>
-            </div>
-            <div id="domainChecks" class="checks checks-compact-grid" style="margin-bottom: 14px;"><label><input class="qdomain" type="checkbox" value="Network Fundamentals" checked /> Network Fundamentals (20%)</label><label><input class="qdomain" type="checkbox" value="Network Access" /> Network Access (20%)</label><label><input class="qdomain" type="checkbox" value="IP Connectivity" /> IP Connectivity (25%)</label><label><input class="qdomain" type="checkbox" value="IP Services" /> IP Services (10%)</label><label><input class="qdomain" type="checkbox" value="Security Fundamentals" /> Security Fundamentals (15%)</label><label><input class="qdomain" type="checkbox" value="Automation and Programmability" /> Automation and Programmability (10%)</label></div>
             <button id="startQuiz" class="btn btn-secondary" style="width: 100%;">Start Section Quiz →</button>
           </article>
 
           <!-- 3. Real Exam Mode -->
           <article class="card mode-card mode-card-featured">
             <div class="mode-card-header">
-              <div class="mode-card-icon" aria-hidden="true">🏛️</div>
+              <div class="mode-card-icon icon-badge" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg></div>
               <span class="badge badge-accent">120 Questions · 120 Mins</span>
             </div>
-            <h3 class="mode-card-title">Real Exam Mode</h3>
-            <p class="mode-card-desc">Full computer-based CCNA 200-301 certification simulation with weighted domain allocation and locked answer keys.</p>
-            <ul class="mode-spec-list">
-              <li><span class="spec-dot spec-dot-amber"></span>Strict 120-minute countdown timer</li>
-              <li><span class="spec-dot spec-dot-blue"></span>Official 6-domain exam weighting (120 Qs)</li>
-              <li><span class="spec-dot spec-dot-green"></span>Flagging, review screen &amp; post-exam breakdown</li>
-            </ul>
+            <div class="mode-card-body">
+              <h3 class="mode-card-title">Real Exam Mode</h3>
+              <p class="mode-card-desc">Full computer-based CCNA 200-301 certification simulation with weighted domain allocation and locked answer keys.</p>
+              <ul class="mode-spec-list">
+                <li><span class="spec-dot spec-dot-amber"></span>Strict 120-minute countdown timer</li>
+                <li><span class="spec-dot spec-dot-blue"></span>Official 6-domain exam weighting (120 Qs)</li>
+                <li><span class="spec-dot spec-dot-green"></span>Flagging, review screen &amp; post-exam breakdown</li>
+              </ul>
+            </div>
             <button id="startExam" class="btn btn-primary" style="width: 100%;">Configure &amp; Start Exam →</button>
           </article>
 
           <!-- 4. Smart Adaptive Quiz -->
           <article class="card mode-card mode-card-adaptive">
             <div class="mode-card-header">
-              <div class="mode-card-icon" aria-hidden="true">🧠</div>
+              <div class="mode-card-icon icon-badge" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg></div>
               <span class="badge">Weakest 2 Domains</span>
             </div>
-            <h3 class="mode-card-title">Smart Adaptive Quiz</h3>
-            <p class="mode-card-desc">Automatically targets your two lowest-accuracy blueprint domains using weighted difficulty scaling.</p>
-            <div id="smartQuizInfo" class="quiz-info-text mode-Status-box" style="margin-bottom: 12px;"><strong>Current Focus Areas:</strong><br />
+            <div class="mode-card-body">
+              <h3 class="mode-card-title">Smart Adaptive Quiz</h3>
+              <p class="mode-card-desc">Automatically targets your two lowest-accuracy blueprint domains using weighted difficulty scaling.</p>
+              <div id="smartQuizInfo" class="quiz-info-text mode-Status-box" style="margin-bottom: 12px;"><strong>Current Focus Areas:</strong><br />
           Cross-domain random fallback (fewer than 2 domains with &ge; 5 attempts)</div>
-            <div class="row row-compact" style="margin-bottom: 14px;">
-              <label>Questions
-                <select id="smartQuizCount">
-                  <option value="15">15 questions</option>
-                  <option value="20">20 questions</option>
-                </select>
-              </label>
+              <div class="row row-compact" style="margin-bottom: 14px;">
+                <label>Questions
+                  <select id="smartQuizCount">
+                    <option value="15">15 questions</option>
+                    <option value="20">20 questions</option>
+                  </select>
+                </label>
+              </div>
             </div>
             <button id="startSmartQuiz" class="btn btn-secondary" style="width: 100%;">Start Smart Quiz →</button>
           </article>
@@ -489,20 +497,22 @@
           <!-- 5. Spaced Repetition Quiz -->
           <article class="card mode-card mode-card-spaced">
             <div class="mode-card-header">
-              <div class="mode-card-icon" aria-hidden="true">🔁</div>
+              <div class="mode-card-icon icon-badge" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></div>
               <span class="badge">Missed Queue</span>
             </div>
-            <h3 class="mode-card-title">Spaced Repetition Quiz</h3>
-            <p class="mode-card-desc">Revisit questions previously answered incorrectly until mastery clears them from your review queue.</p>
-            <div id="missedQuizInfo" class="quiz-info-text mode-Status-box" style="margin-bottom: 12px;"><strong>Status:</strong> Clear!<br />You have 0 incorrect questions to review. Great job!</div>
-            <div class="row row-compact" style="margin-bottom: 14px;">
-              <label>Questions
-                <select id="missedQuizCount">
-                  <option value="10">10 questions</option>
-                  <option value="15">15 questions</option>
-                  <option value="20">20 questions</option>
-                </select>
-              </label>
+            <div class="mode-card-body">
+              <h3 class="mode-card-title">Spaced Repetition Quiz</h3>
+              <p class="mode-card-desc">Revisit questions previously answered incorrectly until mastery clears them from your review queue.</p>
+              <div id="missedQuizInfo" class="quiz-info-text mode-Status-box" style="margin-bottom: 12px;"><strong>Status:</strong> Clear!<br />You have 0 incorrect questions to review. Great job!</div>
+              <div class="row row-compact" style="margin-bottom: 14px;">
+                <label>Questions
+                  <select id="missedQuizCount">
+                    <option value="10">10 questions</option>
+                    <option value="15">15 questions</option>
+                    <option value="20">20 questions</option>
+                  </select>
+                </label>
+              </div>
             </div>
             <button id="startMissedQuiz" class="btn btn-secondary" disabled style="opacity: 0.5; pointer-events: none; width: 100%;">Start Review Quiz</button>
           </article>
@@ -622,7 +632,7 @@
                 <span class="badge badge-accent">48 Chapters</span>
                 <span class="badge">Vol 1 &amp; Vol 2</span>
               </div>
-              <h3 class="explore-card-title">📖 Official Cert Guide Companion</h3>
+              <h3 class="explore-card-title"><span class="icon-badge" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span><span>Official Cert Guide Companion</span></h3>
               <p class="explore-card-desc">Structured chapter-by-chapter summaries, key exam topics, Cisco IOS CLI command tables, and comprehensive glossary terminology.</p>
               <div class="explore-tech-preview">
                 <code>Vol 1 (Ch 1–29) • Vol 2 (Ch 1–19) • IOS Command Index</code>
@@ -637,7 +647,7 @@
                 <span class="badge badge-success">10 Guided Labs</span>
                 <span class="badge">Real Cisco CLI</span>
               </div>
-              <h3 class="explore-card-title">🖥️ Cisco Virtual IOS Lab Center</h3>
+              <h3 class="explore-card-title"><span class="icon-badge" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span><span>Cisco Virtual IOS Lab Center</span></h3>
               <p class="explore-card-desc">Interactive terminal simulations with live command validation. Practice VLANs, Router-on-a-Stick, OSPFv2, and ACLs on authentic Cisco IOS syntax.</p>
               <div class="explore-tech-preview">
                 <code>R1(config-if)# ip ospf 1 area 0 • show ip route ospf</code>
@@ -652,7 +662,7 @@
                 <span class="badge badge-accent">VLSM Calculator</span>
                 <span class="badge">Speed Drills</span>
               </div>
-              <h3 class="explore-card-title">🧮 Subnetting Arcade &amp; Calculator</h3>
+              <h3 class="explore-card-title"><span class="icon-badge" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="14" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="14" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="16" y2="18"/></svg></span><span>Subnetting Arcade &amp; Calculator</span></h3>
               <p class="explore-card-desc">Master IPv4 binary math, CIDR prefix conversions, usable host counts, and variable-length subnet masks with interactive drills.</p>
               <div class="explore-tech-preview">
                 <code>192.168.10.0/26 → 255.255.255.192 • 62 Usable Hosts</code>
@@ -667,7 +677,7 @@
                 <span class="badge">126 Lessons</span>
                 <span class="badge">Jeremy's IT Lab</span>
               </div>
-              <h3 class="explore-card-title">🎬 Curated Video Course Library</h3>
+              <h3 class="explore-card-title"><span class="icon-badge" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><polygon points="10 7.5 15 10 10 12.5 10 7.5"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></span><span>Curated Video Course Library</span></h3>
               <p class="explore-card-desc">The acclaimed Jeremy's IT Lab CCNA video playlist mapped directly to syllabus domains with persistent completion tracking.</p>
               <div class="explore-tech-preview">
                 <code>126 Blueprint-Mapped HD Lectures • Watch Telemetry</code>
@@ -1061,7 +1071,7 @@
         <section class="grid home-flashcard-grid">
           <div class="card" style="margin-bottom: 0;">
             <div class="home-card-header">
-              <h3 class="home-card-title">📊 Question Bank &amp; Distribution</h3>
+              <h3 class="home-card-title"><span class="icon-badge" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span><span>Question Bank &amp; Distribution</span></h3>
               <span class="badge badge-accent">680 Questions</span>
             </div>
             <div id="bankStats" class="grid stats"><div class="stat"><div class="k">Total Questions</div><div class="v">680</div></div><div class="stat"><div class="k">Blueprint Coverage</div><div class="v">100%</div></div><div class="stat"><div class="k">Easy</div><div class="v">195</div></div><div class="stat"><div class="k">Medium</div><div class="v">282</div></div><div class="stat"><div class="k">Hard</div><div class="v">203</div></div><div class="stat"><div class="k">Question Types</div><div class="v" style="font-size: 16px; line-height: 1.35; overflow-wrap: anywhere;">Single / Multi / Matching / Drag / Scenario</div></div></div>
@@ -1604,16 +1614,16 @@
             <div id="labFeedbackBox" class="lab-feedback-box" style="display: none;"></div>
 
             <div class="ios-quick-keys" role="toolbar" aria-label="Cisco IOS quick-insert keywords">
-              <button type="button" class="ios-qkey" data-ios-insert="vlan ">vlan</button>
-              <button type="button" class="ios-qkey" data-ios-insert="interface ">int</button>
-              <button type="button" class="ios-qkey" data-ios-insert="FastEthernet0/1">Fa0/1</button>
-              <button type="button" class="ios-qkey" data-ios-insert="GigabitEthernet0/1">Gi0/1</button>
-              <button type="button" class="ios-qkey" data-ios-insert="switchport mode ">sw mode</button>
-              <button type="button" class="ios-qkey" data-ios-insert="switchport access vlan ">sw access</button>
-              <button type="button" class="ios-qkey" data-ios-insert="ip address ">ip addr</button>
-              <button type="button" class="ios-qkey" data-ios-insert="no shutdown">no shut</button>
-              <button type="button" class="ios-qkey" data-ios-insert="router ospf 1">ospf 1</button>
-              <button type="button" class="ios-qkey" data-ios-insert="show ">show</button>
+              <button type="button" class="ios-qkey" data-ios-insert="vlan " aria-label="Insert vlan keyword">vlan</button>
+              <button type="button" class="ios-qkey" data-ios-insert="interface " aria-label="Insert interface keyword">int</button>
+              <button type="button" class="ios-qkey" data-ios-insert="FastEthernet0/1" aria-label="Insert FastEthernet0/1">Fa0/1</button>
+              <button type="button" class="ios-qkey" data-ios-insert="GigabitEthernet0/1" aria-label="Insert GigabitEthernet0/1">Gi0/1</button>
+              <button type="button" class="ios-qkey" data-ios-insert="switchport mode " aria-label="Insert switchport mode command">sw mode</button>
+              <button type="button" class="ios-qkey" data-ios-insert="switchport access vlan " aria-label="Insert switchport access vlan command">sw access</button>
+              <button type="button" class="ios-qkey" data-ios-insert="ip address " aria-label="Insert ip address command">ip addr</button>
+              <button type="button" class="ios-qkey" data-ios-insert="no shutdown" aria-label="Insert no shutdown command">no shut</button>
+              <button type="button" class="ios-qkey" data-ios-insert="router ospf 1" aria-label="Insert router ospf 1 command">ospf 1</button>
+              <button type="button" class="ios-qkey" data-ios-insert="show " aria-label="Insert show command">show</button>
             </div>
             <div class="mobile-lab-cli-bar">
               <input id="labManualCliInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type IOS command (supports int gi0/0, no shut, Up/Down history)..." aria-label="Cisco IOS command input" />
@@ -1643,7 +1653,7 @@
       <!-- Section 2: Editorial Header -->
       <article class="analytics-hero">
         <div class="analytics-hero-eyebrow">
-          <span>⚡</span>
+          <svg class="ui-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
           <span>CCNA 200-301 Preparation Intelligence</span>
         </div>
         <h1 class="analytics-hero-title">
@@ -1704,7 +1714,7 @@
         <div id="analyticsNarrative" class="analytics-narrative-card">
           <div>
             <div class="analytics-narrative-eyebrow">
-              <span>📡</span>
+              <svg class="ui-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>
               <span>Telemetry Insights &amp; Recommended Action</span>
             </div>
             <p class="analytics-narrative-content" id="analyticsNarrativeText">
@@ -1756,7 +1766,7 @@
       <section class="analytics-section-card">
         <div class="analytics-section-header">
           <div>
-            <h2 class="analytics-section-title" id="studyPlannerHeading">📅 NOC Dynamic Exam Study Planner</h2>
+            <h2 class="analytics-section-title" id="studyPlannerHeading"><span class="icon-badge" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span><span>NOC Dynamic Exam Study Planner</span></h2>
             <p class="analytics-section-desc">Set your target exam date to generate a heuristic daily pacing guide based on your logged XP and weak domains.</p>
           </div>
         </div>
@@ -2359,21 +2369,21 @@
       
       <div class="onboarding-modal-list">
         <div class="onboarding-modal-item">
-          <span class="onboarding-modal-icon" aria-hidden="true">⚡</span>
+          <span class="onboarding-modal-icon icon-badge" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
           <div>
             <strong>Adaptive Quiz Engine</strong>
             <p>Configure custom drills across 680 questions or take 120-question timed exam simulations.</p>
           </div>
         </div>
         <div class="onboarding-modal-item">
-          <span class="onboarding-modal-icon" aria-hidden="true">🕸️</span>
+          <span class="onboarding-modal-icon icon-badge" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><line x1="10.5" y1="7.5" x2="6.5" y2="16.5"/><line x1="13.5" y1="7.5" x2="17.5" y2="16.5"/><line x1="8" y1="19" x2="16" y2="19"/></svg></span>
           <div>
             <strong>Packet Traversal Simulator</strong>
             <p>Visualize frame encapsulation, Layer 2 header updates, and routing hops live.</p>
           </div>
         </div>
         <div class="onboarding-modal-item">
-          <span class="onboarding-modal-icon" aria-hidden="true">🧪</span>
+          <span class="onboarding-modal-icon icon-badge" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span>
           <div>
             <strong>10 Virtual IOS Labs</strong>
             <p>Step-by-step, Challenge, and Exam configuration CLI environments.</p>

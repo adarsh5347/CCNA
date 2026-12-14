@@ -1385,7 +1385,8 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .ticker-sep {
-  opacity: 0.3;
+  opacity: 0.85;
+  color: var(--color-secondary-label);
 }
 
 /* ─── Telemetry & Question Bank ─── */

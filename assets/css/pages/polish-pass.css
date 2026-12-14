@@ -1,0 +1,602 @@
+/* ==========================================================================
+   NETOPS COMMAND — TARGETED UI/UX POLISH PASS (REFINEMENTS R1–R9)
+   Zero !important · Token-derived colors via color-mix() · Mobile-first
+   ========================================================================== */
+
+:root {
+  /* R2: Unified card internal spacing */
+  --card-gap: var(--space-3);
+
+  /* R3: Tinted icon badge tokens derived from accent token */
+  --badge-tint-bg: color-mix(in srgb, var(--color-tint) 14%, transparent);
+  --badge-tint-border: color-mix(in srgb, var(--color-tint) 30%, transparent);
+
+  /* R7: Fluid desktop section rhythm & content width cap */
+  --section-gap: clamp(48px, 6vw, 96px);
+  --content-max: 1440px;
+}
+
+/* ==========================================================================
+   R1 — SECTION QUIZ GUARD (320–412px)
+   Guarantee last option (C/D) and primary CTA clear #mobileBottomNav / footer
+   ========================================================================== */
+@media (max-width: 768px) {
+  #engine .scroll {
+    padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + var(--space-10));
+    scroll-padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + var(--space-10));
+  }
+}
+
+/* ==========================================================================
+   R2 — CARD HIERARCHY (Section Quiz, Smart Adaptive, Spaced Repetition & siblings)
+   Flex column + flex: 1 body + margin-top: auto on CTA (no space-between)
+   ========================================================================== */
+#practiceModulesSection .mode-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: var(--card-gap);
+  min-width: 0;
+}
+
+#practiceModulesSection .mode-card-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap);
+  min-width: 0;
+}
+
+#practiceModulesSection .mode-card-header,
+#practiceModulesSection .mode-card-title,
+#practiceModulesSection .mode-card-desc,
+#practiceModulesSection .mode-spec-list,
+#practiceModulesSection .mode-Status-box,
+#practiceModulesSection .row-compact,
+#practiceModulesSection .checks-compact-grid {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+#practiceModulesSection .mode-card > .btn {
+  margin-top: auto;
+  width: 100%;
+}
+
+/* ==========================================================================
+   R3 — ICON BADGES (24x24 Lucide-style stroke SVGs in 40x40 tinted containers)
+   ========================================================================== */
+.icon-badge {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  flex-shrink: 0;
+  border-radius: var(--radius-10);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--badge-tint-bg);
+  border: 1px solid var(--badge-tint-border);
+  color: var(--color-tint-text);
+}
+
+.icon-badge svg {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+
+.explore-card-title,
+.home-card-title,
+#analytics .analytics-section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+@media (max-width: 360px) {
+  .explore-card-title .icon-badge,
+  .home-card-title .icon-badge,
+  #analytics .analytics-section-title .icon-badge {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+  }
+}
+
+body.high-contrast .icon-badge {
+  background: transparent;
+  border: 1px solid var(--primitive-neutral-0);
+  color: var(--primitive-yellow-hc);
+}
+
+/* ==========================================================================
+   R4 — SUBNET BINARY GRID (/subnet, #calcBitGrid)
+   4 stacked octets; 44x44px cells, 4px gap; 8x1 at >=380px inner (>=412px vw),
+   2x4 high/low nibbles below. Never shrink cells below 44x44px.
+   ========================================================================== */
+#subnet #calcBitGrid.vlsm-bit-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+#subnet .calc-octet-block {
+  container-type: inline-size;
+  container-name: octet;
+  min-width: 0;
+  padding: var(--space-3);
+}
+
+#subnet .calc-bit-weights {
+  display: none;
+}
+
+#subnet .calc-octet-bits {
+  display: grid;
+  grid-template-columns: repeat(4, 44px);
+  gap: var(--space-1);
+  justify-content: start;
+}
+
+#subnet .bit-cell {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: var(--radius-6);
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+/* Switch to single 8-bit row (8*44 + 7*4 = 380px) whenever octet fits >= 380px */
+@container octet (min-width: 380px) {
+  #subnet .calc-bit-weights {
+    display: grid;
+    grid-template-columns: repeat(8, 44px);
+    gap: var(--space-1);
+    justify-content: start;
+  }
+
+  #subnet .calc-octet-bits {
+    grid-template-columns: repeat(8, 44px);
+    gap: var(--space-1);
+  }
+}
+
+/* At 412px–479px tighten horizontal gutters so 380px octet row fits at 412px */
+@media (min-width: 412px) and (max-width: 479px) {
+  #subnet .vlsm-binary-visualizer {
+    padding-inline: var(--space-1);
+  }
+
+  #subnet .calc-octet-block {
+    padding-inline: 0;
+    border-inline: 0;
+    border-radius: 0;
+  }
+}
+
+/* ==========================================================================
+   R5 — VIRTUAL IOS LAB (/labs, mobile)
+   Contained smooth-scrolling CLI output, Quick-Keys above nav, >=44px targets
+   ========================================================================== */
+#labs #labCliOutput.lab-cli-output {
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+}
+
+#labs .lab-terminal-card,
+#labs .lab-main-panel,
+#labs .lab-shell {
+  min-width: 0;
+}
+
+@media (max-width: 768px) {
+  #labs.page.active {
+    padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + var(--space-4));
+  }
+
+  #labs .mobile-lab-cli-bar {
+    position: sticky;
+    bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+    background: var(--primitive-net-terminal-bg);
+    padding-block: var(--space-2);
+    z-index: var(--z-sticky);
+  }
+}
+
+/* ==========================================================================
+   R6 — FILTER CHIPS & DOMAIN PILLS
+   Standardized wrapping rows or snap-scrolling bars with unclipped focus rings
+   ========================================================================== */
+.videos-status-pills,
+.guide-filters-group,
+.cmd-palette-filters,
+#subnetRecallFilters,
+.guide-alpha-bar,
+.guide-mode-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.ios-quick-keys {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--space-2);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--space-2);
+  padding: var(--space-2) var(--space-1);
+  min-width: 0;
+  mask-image: linear-gradient(90deg, transparent 0, var(--primitive-neutral-1000) 8px, var(--primitive-neutral-1000) calc(100% - 8px), transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, var(--primitive-neutral-1000) 8px, var(--primitive-neutral-1000) calc(100% - 8px), transparent 100%);
+}
+
+.ios-quick-keys .ios-qkey {
+  scroll-snap-align: start;
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-2) var(--space-3);
+}
+
+@media (max-width: 768px) {
+  #videoFiltersContainer {
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--space-2);
+    padding-block: var(--space-1);
+    min-width: 0;
+  }
+
+  #videoFiltersContainer > button {
+    scroll-snap-align: start;
+  }
+}
+
+/* ==========================================================================
+   R7 — DESKTOP RHYTHM (1024–1920px)
+   Fluid --section-gap between Home sections + --content-max (1440px) cap
+   ========================================================================== */
+@media (min-width: 1024px) {
+  .container {
+    max-width: var(--content-max);
+  }
+
+  #home > section + section,
+  #home > article + section,
+  #home > section + article,
+  #home .home-explore-section > #nocSimulatorSection,
+  #home .home-explore-section > .home-flashcard-grid {
+    margin-top: var(--section-gap);
+  }
+}
+
+/* ==========================================================================
+   R8 — PACKET WORKSTATION (>= 1200px, #nocSimulatorSection)
+   Two-column minmax(0, 1fr) grid; sticky Topology left; Inspector/CLI/Timeline
+   stacked right in natural DOM order; 1-column below 1200px.
+   ========================================================================== */
+@media (min-width: 1200px) {
+  #nocSimulatorSection {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-5);
+    align-items: start;
+  }
+
+  #nocSimulatorSection > .noc-workbench-header,
+  #nocSimulatorSection > .noc-sim-controls,
+  #nocSimulatorSection > .noc-sim-status-strip,
+  #nocSimulatorSection > .mobile-topo-toolbar {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+  }
+
+  #nocSimulatorSection > .topology-wrapper {
+    display: contents;
+  }
+
+  #nocSimulatorSection .topology-left {
+    grid-column: 1;
+    grid-row: 5 / span 2;
+    min-width: 0;
+    position: sticky;
+    top: calc(var(--header-height, 56px) + var(--space-4));
+    align-self: start;
+  }
+
+  #nocSimulatorSection .topology-right {
+    grid-column: 2;
+    grid-row: 5;
+    min-width: 0;
+  }
+
+  #nocSimulatorSection > #nocConsoleDrawer {
+    grid-column: 2;
+    grid-row: 6;
+    min-width: 0;
+    margin-top: 0;
+  }
+
+  #nocSimulatorSection #nocConsoleDrawer .noc-drawer-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+}
+
+@media (max-width: 1199px) {
+  #nocSimulatorSection > .topology-wrapper {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ==========================================================================
+   R9 — MICRO-INTERACTIONS, FLASHCARD 0-CLS FLIP, FOCUS RINGS & REDUCED MOTION
+   ========================================================================== */
+.mode-card,
+.explore-feature-card,
+.quick-access-btn,
+.subnet-jump-pill,
+.ios-qkey,
+.bit-cell {
+  transition:
+    transform var(--duration-short) var(--easing-standard),
+    opacity var(--duration-short) var(--easing-standard);
+}
+
+@media (hover: hover) {
+  .mode-card:hover,
+  .explore-feature-card:hover,
+  .quick-access-btn:hover,
+  .subnet-jump-pill:hover,
+  .ios-qkey:hover,
+  .bit-cell:hover {
+    transform: translateY(-1px);
+  }
+}
+
+@media (hover: none) {
+  .mode-card:hover,
+  .explore-feature-card:hover,
+  .quick-access-btn:hover,
+  .subnet-jump-pill:hover,
+  .ios-qkey:hover,
+  .bit-cell:hover {
+    transform: none;
+  }
+}
+
+.quick-access-btn:not(:disabled):active,
+.subnet-jump-pill:not(:disabled):active,
+.ios-qkey:not(:disabled):active,
+.bit-cell:active,
+button.btn:not(:disabled):active,
+button.primary:not(:disabled):active,
+button.secondary:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+/* Explicit-height 0-CLS flashcard flip */
+.flashcard-inner {
+  height: 156px;
+}
+
+.flashcard-front,
+.flashcard-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Consistent 2px accent focus ring with 2px offset across all themes */
+:is(button, a, input, select, textarea, summary, [role="button"], [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--color-tint-text);
+  outline-offset: 2px;
+}
+
+body.high-contrast :is(button, a, input, select, textarea, summary, [role="button"], [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--primitive-yellow-hc);
+  outline-offset: 2px;
+}
+
+/* Reduced motion: disable lift, press, and 3D flip; preserve focus rings & color changes */
+@media (prefers-reduced-motion: reduce) {
+  #labs #labCliOutput.lab-cli-output {
+    scroll-behavior: auto;
+  }
+
+  .mode-card:hover,
+  .explore-feature-card:hover,
+  .quick-access-btn:hover,
+  .subnet-jump-pill:hover,
+  .ios-qkey:hover,
+  .bit-cell:hover,
+  .quick-access-btn:active,
+  .subnet-jump-pill:active,
+  .ios-qkey:active,
+  .bit-cell:active,
+  button.btn:active,
+  button.primary:active,
+  button.secondary:active {
+    transform: none;
+  }
+
+  .flashcard-inner,
+  .flashcard-inner.flipped {
+    transform: none;
+    transition: none;
+  }
+
+  .flashcard-back {
+    transform: none;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .flashcard-inner.flipped .flashcard-front {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .flashcard-inner.flipped .flashcard-back {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* ==========================================================================
+   MOBILE 44x44px TOUCH TARGET COMPLIANCE (<= 768px)
+   ========================================================================== */
+@media (max-width: 768px) {
+  .topbar-utils .nav-util-btn,
+  #btnMuteToggle,
+  #btnToggleContrast,
+  #btnThemeToggle,
+  #btnExplorePlatform,
+  #btnOpenCmdPaletteHome,
+  .quick-access-btn,
+  #startStudy,
+  #btnSelectAllDomains,
+  #startQuiz,
+  #startExam,
+  #startSmartQuiz,
+  #startMissedQuiz,
+  .explore-feature-card .btn,
+  #home button.btn,
+  #btnTopoZoomFit,
+  #btnTopoZoomPan,
+  label.noc-trouble-toggle,
+  #btnToggleShortcuts,
+  #btnJumpToTerminal,
+  #btnModeChallenge,
+  #btnModeExam,
+  #btnModeStep,
+  #btnNextLab,
+  #btnRetryLabTop,
+  #btnToggleLabCatalogue,
+  #btnToggleLabInspector,
+  #calcCidr {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .topbar-utils .nav-util-btn {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+
+  label.noc-trouble-toggle {
+    display: inline-flex;
+    align-items: center;
+    padding-inline: var(--space-3);
+  }
+}
+
+/* ==========================================================================
+   WCAG 2.2 AA CONTRAST FIXES (Dark, Light, High-Contrast)
+   ========================================================================== */
+
+/* Dark theme contrast improvements */
+.ticker-sep {
+  color: var(--color-secondary-label);
+}
+
+.pathway-step {
+  color: var(--color-label);
+}
+
+#engine .exam-footer button.primary,
+#engine #saveNext {
+  background: var(--primitive-blue-600);
+  color: var(--primitive-neutral-0);
+}
+
+/* Light theme contrast improvements */
+html[data-theme="light"] body:not(.high-contrast) {
+  --color-tint-text: var(--primitive-blue-700);
+}
+
+html[data-theme="light"] body:not(.high-contrast) .ticker-sep,
+html[data-theme="light"] body:not(.high-contrast) .badge.badge-neutral {
+  color: var(--primitive-neutral-700);
+}
+
+html[data-theme="light"] body:not(.high-contrast) #nocSimulatorSection button.ghost {
+  color: var(--primitive-neutral-100);
+  border-color: color-mix(in srgb, var(--primitive-neutral-0) 24%, transparent);
+}
+
+html[data-theme="light"] body:not(.high-contrast) kbd,
+html[data-theme="light"] body:not(.high-contrast) .timer-value {
+  color: var(--primitive-neutral-850);
+}
+
+html[data-theme="light"] body:not(.high-contrast) .labs-eyebrow,
+html[data-theme="light"] body:not(.high-contrast) .subnet-eyebrow,
+html[data-theme="light"] body:not(.high-contrast) .subnet-section-kicker,
+html[data-theme="light"] body:not(.high-contrast) .vlsm-cidr-badge {
+  color: var(--primitive-blue-700);
+}
+
+html[data-theme="light"] body:not(.high-contrast) .labs-hero-desc,
+html[data-theme="light"] body:not(.high-contrast) .vlsm-bit-tip {
+  color: var(--primitive-neutral-700);
+}
+
+html[data-theme="light"] body:not(.high-contrast) .subnet-badge-amber {
+  color: var(--primitive-orange-700);
+  background: var(--primitive-orange-100);
+  border-color: color-mix(in srgb, var(--primitive-orange-700) 35%, transparent);
+}
+
+html[data-theme="light"] body:not(.high-contrast) .subnet-jump-pill.is-active {
+  background: var(--primitive-blue-700);
+  color: var(--primitive-neutral-0);
+  border-color: var(--primitive-blue-700);
+}
+
+html[data-theme="light"] body:not(.high-contrast) #subnet button.secondary {
+  color: var(--primitive-neutral-850);
+  border-color: var(--primitive-neutral-400);
+}
+
+/* High-Contrast theme fixes (100% WCAG AAA contrast on black surface) */
+body.high-contrast button.secondary,
+body.high-contrast .btn-secondary {
+  background: var(--primitive-neutral-1000);
+  color: var(--primitive-neutral-0);
+  border: 2px solid var(--primitive-neutral-0);
+}
+
+body.high-contrast .stat,
+body.high-contrast .labs-stats-grouped .stat {
+  background: var(--primitive-neutral-1000);
+}
+
+body.high-contrast .stat .k,
+body.high-contrast .stat .v,
+body.high-contrast .ticker-sep,
+body.high-contrast .timer-value {
+  color: var(--primitive-neutral-0);
+}
+
+body.high-contrast .cheat-sheet-row.highlighted-row td,
+body.high-contrast .cheat-sheet-row.highlighted-row td.cheat-val-hosts,
+body.high-contrast .cheat-sheet-row.highlighted-row td.cheat-val-size {
+  color: var(--primitive-neutral-1000);
+}
+
+body.high-contrast td.cheat-val-hosts,
+body.high-contrast td.cheat-val-size {
+  color: var(--primitive-yellow-hc);
+}

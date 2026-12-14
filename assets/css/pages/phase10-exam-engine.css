@@ -1440,13 +1440,13 @@ body.high-contrast #questionArea .opt.selected {
     height: calc(100dvh - var(--header-height, 108px) - var(--bottom-nav-height, 64px) - var(--safe-bottom, 0px)) !important;
     max-height: calc(100vh - var(--header-height, 108px) - var(--bottom-nav-height, 64px) - var(--safe-bottom, 0px)) !important;
     max-height: calc(100dvh - var(--header-height, 108px) - var(--bottom-nav-height, 64px) - var(--safe-bottom, 0px)) !important;
-    padding: 12px 14px 28px 14px !important;
+    padding: 12px 14px calc(var(--bottom-nav-height, 64px) + env(safe-area-inset-bottom, 0px) + 32px) 14px;
   }
 
   .btn-domain-toggle {
-    min-height: 38px !important;
-    padding: 6px 12px !important;
-    font-size: 12px !important;
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 12px;
   }
 
   .exam-brief-card {

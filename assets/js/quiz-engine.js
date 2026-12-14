@@ -1813,7 +1813,7 @@ export function renderAnalytics() {
     if (narrativeTextEl) {
       narrativeTextEl.innerHTML = narrativeText;
     } else {
-      narrativeEl.innerHTML = `<div class="analytics-narrative-eyebrow"><span>📡</span><span>Telemetry Insights</span></div><p class="analytics-narrative-content">${narrativeText}</p>`;
+      narrativeEl.innerHTML = `<div class="analytics-narrative-eyebrow"><svg class="ui-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg><span>Telemetry Insights</span></div><p class="analytics-narrative-content">${narrativeText}</p>`;
     }
 
     const focusTitleEl = byId("nextFocusDomainTitle");
@@ -1902,7 +1902,7 @@ export function renderAnalytics() {
     if (attempts.length === 0) {
       trendEl.innerHTML = `
         <div class="trend-empty-state">
-          <div class="trend-empty-icon">📈</div>
+          <div class="trend-empty-icon icon-badge" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
           <h3 style="margin: 0 0 6px 0; font-size: 14px; color: var(--color-label);">No Active Telemetry Trends</h3>
           <p style="margin: 0 0 16px 0; font-size: 12.5px; color: var(--color-secondary-label);">Complete quizzes or practice sessions to visualize your score trajectory over time.</p>
           <button class="btn btn-primary btn-sm" onclick="window.setPage('home')">Start Practice Session</button>
@@ -2013,49 +2013,49 @@ export function renderAchievements() {
       title: "First Lab",
       desc: "Complete your first virtual configuration lab.",
       unlocked: (a.labsCompleted || 0) >= 1,
-      icon: "🧪"
+      icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>`
     },
     {
       id: "100_questions",
       title: "Century Club",
       desc: "Solve 100 or more questions in the preparation engine.",
       unlocked: (a.totalQ || 0) >= 100,
-      icon: "📚"
+      icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`
     },
     {
       id: "subnet_master",
       title: "Subnet Master",
       desc: "Achieve a subnetting streak multiplier of x10 in arcade mode.",
       unlocked: (a.subnetMaxStreak || 0) >= 10,
-      icon: "⚡"
+      icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`
     },
     {
       id: "ospf_expert",
       title: "OSPF Specialist",
       desc: "Reach 80% or higher accuracy in the IP Connectivity domain (min 5 Qs).",
       unlocked: (da["IP Connectivity"] || 0) >= 80 && (a.domain && a.domain["IP Connectivity"] ? a.domain["IP Connectivity"].total : 0) >= 5,
-      icon: "🕸️"
+      icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><line x1="10.5" y1="7.5" x2="6.5" y2="16.5"/><line x1="13.5" y1="7.5" x2="17.5" y2="16.5"/><line x1="8" y1="19" x2="16" y2="19"/></svg>`
     },
     {
       id: "routing_champion",
       title: "Routing Champion",
       desc: "Successfully run OSPF and ROAS packet traversal paths.",
       unlocked: Boolean(a.simPathsRun && a.simPathsRun.ospf && a.simPathsRun.roas),
-      icon: "🏆"
+      icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>`
     },
     {
       id: "streaks",
       title: "Consistent Learner",
       desc: "Maintain a study streak of 3 or more consecutive days.",
       unlocked: displayStreak >= 3,
-      icon: "🔥"
+      icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>`
     },
     {
       id: "ccna_ready",
       title: "CCNA Certified Ready",
       desc: "Achieve an Overall Readiness Score of 85% or higher.",
       unlocked: rs >= 85,
-      icon: "🎓"
+      icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>`
     }
   ];
 
@@ -2074,7 +2074,7 @@ export function renderAchievements() {
     panel.innerHTML = `
       <div class="analytics-section-header">
         <div>
-          <h2 class="analytics-section-title">🏆 Professional Certification Badges & Learner Level</h2>
+          <h2 class="analytics-section-title"><span class="icon-badge" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg></span><span>Professional Certification Badges &amp; Learner Level</span></h2>
           <p class="analytics-section-desc">Unlock milestones as you demonstrate hands-on networking proficiency, domain mastery, and study consistency.</p>
         </div>
       </div>
@@ -2096,18 +2096,18 @@ export function renderAchievements() {
             <div class="achievements-xp-fill" style="width: ${Math.min(100, info.currentXP)}%;"></div>
           </div>
         </div>
-        <span class="achievements-streak-pill">🔥 ${displayStreak} ${displayStreak === 1 ? "Day" : "Days"} Streak</span>
+        <span class="achievements-streak-pill">${displayStreak} ${displayStreak === 1 ? "Day" : "Days"} Streak</span>
       </div>
 
       <div class="badges-grid">
         ${badges.map((b) => `
           <div class="badge-card ${b.unlocked ? 'unlocked' : 'locked'}">
-            <div class="badge-card-icon" aria-hidden="true">${b.icon}</div>
+            <div class="badge-card-icon icon-badge" aria-hidden="true">${b.icon}</div>
             <div class="badge-card-body">
               <div class="badge-card-header">
                 <h3 class="badge-card-title">${safeHTML(b.title)}</h3>
                 <span class="badge-status-pill ${b.unlocked ? 'unlocked' : 'locked'}">
-                  ${b.unlocked ? '✓ Unlocked' : '🔒 Locked'}
+                  ${b.unlocked ? 'Unlocked' : 'Locked'}
                 </span>
               </div>
               <p class="badge-card-desc">${safeHTML(b.desc)}</p>

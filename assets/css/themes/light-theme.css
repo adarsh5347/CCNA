@@ -372,15 +372,16 @@ html[data-theme="light"] body:not(.high-contrast) .btn-secondary {
 html[data-theme="light"] body:not(.high-contrast) button.ghost:not(.nav-btn):not(.nav-util-btn),
 html[data-theme="light"] body:not(.high-contrast) button.btn-ghost,
 html[data-theme="light"] body:not(.high-contrast) a.btn-ghost {
-  color: #1d1d1f !important;
-  border-color: rgba(0, 0, 0, 0.12) !important;
-  background: rgba(0, 0, 0, 0.03) !important;
+  color: var(--primitive-neutral-850);
+  border-color: var(--color-separator-strong);
+  background: var(--color-fill);
 }
 
-html[data-theme="light"] body:not(.high-contrast) .noc-dark-surface button.secondary {
-  color: #e2e8f0 !important;
-  border-color: rgba(255, 255, 255, 0.18) !important;
-  background: rgba(255, 255, 255, 0.06) !important;
+html[data-theme="light"] body:not(.high-contrast) .noc-dark-surface button.secondary,
+html[data-theme="light"] body:not(.high-contrast) .noc-dark-surface button.ghost {
+  color: var(--primitive-neutral-100);
+  border-color: color-mix(in srgb, var(--primitive-neutral-0) 22%, transparent);
+  background: color-mix(in srgb, var(--primitive-neutral-0) 8%, transparent);
 }
 
 html[data-theme="light"] body:not(.high-contrast) .noc-dark-surface .topology-selector {

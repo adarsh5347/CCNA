@@ -1556,7 +1556,7 @@ html[data-theme="light"] body:not(.high-contrast) .subnet-hero-accent,
 html[data-theme="light"] body:not(.high-contrast) .vlsm-val-accent,
 html[data-theme="light"] body:not(.high-contrast) .vlsm-cidr-badge,
 html[data-theme="light"] body:not(.high-contrast) .subnet-metric-cell-xp .subnet-metric-val {
-  color: #0369a1 !important;
+  color: var(--primitive-blue-700);
 }
 
 html[data-theme="light"] body:not(.high-contrast) .flashcard-count-pill,

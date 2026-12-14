@@ -1135,6 +1135,19 @@ function wireEvents() {
   const labCmdHistory = [];
   let labHistoryIdx = -1;
 
+  // R5: Keep #labCliPrompt visible above mobile soft keyboard when #labManualCliInput has focus
+  if (labManualInput && window.visualViewport) {
+    const keepPromptVisible = () => {
+      if (document.activeElement !== labManualInput) return;
+      const promptEl = byId("labCliPrompt");
+      if (!promptEl) return;
+      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      promptEl.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
+    };
+    labManualInput.addEventListener("focus", keepPromptVisible);
+    window.visualViewport.addEventListener("resize", keepPromptVisible);
+  }
+
   const submitManualLabCmd = () => {
     if (!labManualInput) return;
     const raw = labManualInput.value.trim();
@@ -1911,9 +1924,19 @@ function handleLabCommandClick(cmd, lab) {
       state.lab.currentPrompt = `${currentHost}(config)#`;
     }
 
+    const scrollLabOutput = (el) => {
+      if (!el) return;
+      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (typeof el.scrollTo === "function") {
+        el.scrollTo({ top: el.scrollHeight, behavior: reduced ? "auto" : "smooth" });
+      } else {
+        el.scrollTop = el.scrollHeight;
+      }
+    };
+
     if (output) {
       output.textContent += `${prompt.textContent} ${cmd}\n`;
-      output.scrollTop = output.scrollHeight;
+      scrollLabOutput(output);
     }
     if (prompt) prompt.textContent = state.lab.currentPrompt;
 
@@ -1934,7 +1957,7 @@ function handleLabCommandClick(cmd, lab) {
       playNetSound("success");
       if (output) {
         output.textContent += `\n%CONFIG-5-SUCCESS: Laboratory configuration completed successfully. All objectives met.\n`;
-        output.scrollTop = output.scrollHeight;
+        scrollLabOutput(output);
       }
       if (feedback) {
         feedback.style.display = "block";
@@ -1963,7 +1986,12 @@ function handleLabCommandClick(cmd, lab) {
     playNetSound("block");
     if (output) {
       output.textContent += `${prompt.textContent} ${cmd}\n% Invalid input detected or command mismatch.\n`;
-      output.scrollTop = output.scrollHeight;
+      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (typeof output.scrollTo === "function") {
+        output.scrollTo({ top: output.scrollHeight, behavior: reduced ? "auto" : "smooth" });
+      } else {
+        output.scrollTop = output.scrollHeight;
+      }
     }
     if (feedback) {
       feedback.style.display = "block";
