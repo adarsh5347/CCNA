@@ -205,11 +205,16 @@ export function applyTheme(theme, persist = false) {
   updateThemeButton(resolved);
 }
 
+const LUCIDE_SUN = `<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
+const LUCIDE_MOON = `<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
+const LUCIDE_VOL_ON = `<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
+const LUCIDE_VOL_OFF = `<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>`;
+
 function updateThemeButton(currentTheme = getEffectiveTheme()) {
   const btn = byId("btnThemeToggle");
   if (!btn) return;
   const isLight = currentTheme === "light";
-  btn.textContent = isLight ? "🌙" : "☀️";
+  btn.innerHTML = isLight ? LUCIDE_MOON : LUCIDE_SUN;
   const label = isLight ? "Switch to dark theme" : "Switch to light theme";
   btn.setAttribute("title", label);
   btn.setAttribute("aria-label", label);
@@ -664,7 +669,7 @@ function navSetup() {
 function updateMuteButton() {
   const btn = byId("btnMuteToggle");
   if (btn) {
-    btn.textContent = state.muted ? "🔇" : "🔊";
+    btn.innerHTML = state.muted ? LUCIDE_VOL_OFF : LUCIDE_VOL_ON;
     const label = state.muted ? "Unmute sound effects" : "Mute sound effects";
     btn.setAttribute("title", label);
     btn.setAttribute("aria-label", label);
