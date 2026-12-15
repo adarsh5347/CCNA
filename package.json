@@ -3,6 +3,9 @@
   "scripts": {
     "build": "node tools/build.mjs"
   },
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1"
+  },
   "devDependencies": {
     "esbuild": "^0.28.2"
   }
