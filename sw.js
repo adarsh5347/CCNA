@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ccna-prep-v89';
+const CACHE_NAME = 'ccna-prep-v90';
 const ASSETS = [
   '/',
   '/index.html',
@@ -88,10 +88,11 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // Never cache Firebase Auth handler paths or sensitive admin/engine routes
+  // Never cache Firebase Auth handler paths, Vercel Analytics/Insights, or sensitive admin routes
   const reqUrl = new URL(e.request.url);
   if (
     reqUrl.pathname.startsWith('/__/auth/') ||
+    reqUrl.pathname.startsWith('/_vercel/') ||
     reqUrl.pathname === '/admin' ||
     reqUrl.searchParams.get('page') === 'admin'
   ) {
