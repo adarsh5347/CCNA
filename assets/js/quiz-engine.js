@@ -1226,6 +1226,13 @@ export function wireQuestionInputs() {
         const req = Array.isArray(q.correct) ? q.correct.length : 2;
         counterEl.textContent = `${checked.length} / ${req} selected`;
         counterEl.classList.toggle("is-complete", checked.length === req);
+        if (checked.length === req && window.innerWidth <= 768) {
+          const checkBtnEl = byId("btnCheckAnswer");
+          if (checkBtnEl) {
+            const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            checkBtnEl.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
+          }
+        }
       }
       syncSelectedClasses();
       persistSession();
@@ -1373,6 +1380,16 @@ export function instantStudyFeedback(e) {
   persistSession();
   renderQuestion();
   renderHome();
+  // Mobile UX: smoothly bring the newly rendered explanation card into view
+  if (window.innerWidth <= 768) {
+    requestAnimationFrame(() => {
+      const expl = byId("questionArea")?.querySelector(".expl-block, .explanation-box, .feedback-banner");
+      if (expl) {
+        const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        expl.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
+      }
+    });
+  }
 }
 
 export function nextQuestion() {

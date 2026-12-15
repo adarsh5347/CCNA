@@ -500,6 +500,52 @@
     grid-template-columns: 1fr;
   }
 
+  /* Live quiz swipe preview pill & IOS CLI autocomplete row */
+  .mobile-swipe-hint {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.92);
+    z-index: 9999;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface-elevated) 92%, transparent);
+    border: 1px solid var(--color-tint);
+    color: var(--color-label);
+    font-size: 13px;
+    font-weight: 700;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 140ms ease, transform 140ms ease;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .mobile-swipe-hint.is-visible {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .ios-autocomplete-row {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    padding: 4px 2px 6px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .ios-autocomplete-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ios-autocomplete-row .ios-ac-chip {
+    background: color-mix(in srgb, var(--color-tint) 16%, transparent);
+    border-color: var(--color-tint);
+    color: var(--color-tint-text);
+  }
+
   /* ─── 9. Reduced Motion Safeguard ────────────────────────────────────── */
   @media (prefers-reduced-motion: reduce) {
     header.topbar,

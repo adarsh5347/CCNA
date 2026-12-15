@@ -458,6 +458,12 @@ export function setPage(page, push = true, { isInitial = false } = {}) {
   if (targetPage) targetPage.classList.add("active");
   document.body.dataset.activePage = page;
   document.body.classList.remove("modal-open");
+  document.querySelector("header.topbar")?.classList.remove("mobile-header-hidden");
+  if (["guide", "labs", "subnet", "videos"].includes(page)) {
+    try {
+      localStorage.setItem("netops_last_workspace", JSON.stringify({ page, ts: Date.now() }));
+    } catch {}
+  }
   closeMobileMoreSheet();
   syncMobileBottomNav(page);
   if (page !== "engine") {
@@ -762,8 +768,12 @@ function wireEvents() {
 
   if (btnLaunchStudy) {
     btnLaunchStudy.addEventListener("click", () => {
-      setPage("engine");
-      startSession("study");
+      if (state.session && !state.session.submitted) {
+        resumeSavedSession();
+      } else {
+        setPage("engine");
+        startSession("study");
+      }
     });
   }
   if (btnLaunchExam) {
@@ -786,8 +796,12 @@ function wireEvents() {
   const btnFooterStudy = byId("btnFooterStartStudy");
   if (btnFooterStudy) {
     btnFooterStudy.addEventListener("click", () => {
-      setPage("engine");
-      startSession("study");
+      if (state.session && !state.session.submitted) {
+        resumeSavedSession();
+      } else {
+        setPage("engine");
+        startSession("study");
+      }
     });
   }
 
@@ -2485,52 +2499,176 @@ function setupMobileErgonomics() {
     }
   });
 
-  // 2. IOS Quick-Keys toolbar for Virtual Labs
-  document.querySelectorAll(".ios-quick-keys .ios-qkey").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const input = byId("labManualCliInput");
-      if (!input) return;
-      const token = btn.dataset.iosInsert || "";
+  // 2. IOS Quick-Keys toolbar + Contextual Live Autocomplete for Virtual Labs
+  const iosQuickBar = document.querySelector(".ios-quick-keys");
+  const labCliInputEl = byId("labManualCliInput");
+  const IOS_AUTOCOMPLETE_DICT = [
+    { label: "enable", insert: "enable" },
+    { label: "conf t", insert: "configure terminal" },
+    { label: "int gi0/0", insert: "interface GigabitEthernet0/0" },
+    { label: "int gi0/1", insert: "interface GigabitEthernet0/1" },
+    { label: "int fa0/1", insert: "interface FastEthernet0/1" },
+    { label: "sw mode access", insert: "switchport mode access" },
+    { label: "sw mode trunk", insert: "switchport mode trunk" },
+    { label: "sw access vlan ", insert: "switchport access vlan " },
+    { label: "sw voice vlan ", insert: "switchport voice vlan " },
+    { label: "ip addr ", insert: "ip address " },
+    { label: "no shut", insert: "no shutdown" },
+    { label: "ospf 1", insert: "router ospf 1" },
+    { label: "ip ospf area 0", insert: "ip ospf 1 area 0" },
+    { label: "vlan ", insert: "vlan " },
+    { label: "sh ip int br", insert: "show ip interface brief" },
+    { label: "sh ip route", insert: "show ip route" },
+    { label: "sh vlan br", insert: "show vlan brief" },
+    { label: "sh run", insert: "show running-config" },
+    { label: "exit", insert: "exit" }
+  ];
+
+  const applyIosQuickInsert = (token, replaceAll = false) => {
+    const input = byId("labManualCliInput");
+    if (!input) return;
+    if (replaceAll) {
+      input.value = token;
+    } else {
       const cur = input.value || "";
       const needsSpace = cur.length > 0 && !cur.endsWith(" ") && !token.startsWith(" ");
       input.value = cur + (needsSpace ? " " : "") + token;
-      playNetSound("click");
-      input.focus();
-      try {
-        input.setSelectionRange(input.value.length, input.value.length);
-      } catch {}
+    }
+    playNetSound("click");
+    input.focus();
+    try {
+      input.setSelectionRange(input.value.length, input.value.length);
+    } catch {}
+  };
+
+  document.querySelectorAll(".ios-quick-keys .ios-qkey").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      applyIosQuickInsert(btn.dataset.iosInsert || "", false);
     });
   });
 
-  // 3. One-handed horizontal swipe Next / Prev inside #questionArea
+  if (iosQuickBar && labCliInputEl) {
+    const staticKeys = [...iosQuickBar.querySelectorAll(".ios-qkey")];
+    const dynWrap = document.createElement("div");
+    dynWrap.className = "ios-autocomplete-row";
+    dynWrap.hidden = true;
+    iosQuickBar.parentNode?.insertBefore(dynWrap, iosQuickBar);
+
+    const refreshIosAutocomplete = () => {
+      const q = (labCliInputEl.value || "").trim().toLowerCase();
+      if (!q || q.length < 1) {
+        dynWrap.hidden = true;
+        dynWrap.innerHTML = "";
+        staticKeys.forEach((b) => (b.style.display = ""));
+        return;
+      }
+      const matches = IOS_AUTOCOMPLETE_DICT.filter(
+        (item) => item.insert.toLowerCase().startsWith(q) || item.label.toLowerCase().includes(q)
+      ).slice(0, 5);
+      if (matches.length === 0) {
+        dynWrap.hidden = true;
+        dynWrap.innerHTML = "";
+        return;
+      }
+      dynWrap.hidden = false;
+      dynWrap.innerHTML = matches
+        .map(
+          (m) =>
+            `<button type="button" class="ios-qkey ios-ac-chip" data-ios-replace="${safeHTML(m.insert)}" aria-label="Autocomplete ${safeHTML(m.insert)}">${safeHTML(m.insert)}</button>`
+        )
+        .join("");
+      dynWrap.querySelectorAll(".ios-ac-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          applyIosQuickInsert(chip.dataset.iosReplace || "", true);
+          dynWrap.hidden = true;
+        });
+      });
+    };
+
+    labCliInputEl.addEventListener("input", refreshIosAutocomplete);
+  }
+
+  // 3. One-handed live drag-tracking horizontal swipe Next / Prev inside #questionArea
   const qArea = byId("questionArea");
   if (qArea) {
     let startX = 0;
     let startY = 0;
+    let lastDx = 0;
     let tracking = false;
+    let lockedHorizontal = false;
+    const swipeHint = document.createElement("div");
+    swipeHint.className = "mobile-swipe-hint";
+    swipeHint.setAttribute("aria-hidden", "true");
+    document.body.appendChild(swipeHint);
+
+    const resetSwipe = () => {
+      tracking = false;
+      lockedHorizontal = false;
+      lastDx = 0;
+      qArea.style.transition = "";
+      qArea.style.transform = "";
+      swipeHint.classList.remove("is-visible");
+    };
 
     qArea.addEventListener("touchstart", (e) => {
       if (!e.touches || e.touches.length !== 1) return;
       const target = e.target;
-      if (target && target.closest("input, select, textarea, pre, code, .cli-box, .dd-item")) {
+      if (target && target.closest("input, select, textarea, pre, code, .block.cli, .cli-box, .dd-item")) {
         tracking = false;
         return;
       }
       startX = e.touches[0].clientX;
       startY = e.touches[0].clientY;
+      lastDx = 0;
+      lockedHorizontal = false;
       tracking = true;
     }, { passive: true });
 
-    qArea.addEventListener("touchend", (e) => {
-      if (!tracking || !e.changedTouches || e.changedTouches.length !== 1) return;
-      tracking = false;
+    qArea.addEventListener("touchmove", (e) => {
+      if (!tracking || !e.touches || e.touches.length !== 1) return;
       if (document.body.dataset.activePage !== "engine") return;
       const s = state.session;
       if (!s || s.submitted || s.isPaused) return;
 
-      const dx = e.changedTouches[0].clientX - startX;
-      const dy = e.changedTouches[0].clientY - startY;
-      if (Math.abs(dx) < 68 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+      const dx = e.touches[0].clientX - startX;
+      const dy = e.touches[0].clientY - startY;
+      if (!lockedHorizontal) {
+        if (Math.abs(dy) > 18 && Math.abs(dy) > Math.abs(dx)) {
+          tracking = false;
+          return;
+        }
+        if (Math.abs(dx) > 16 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          lockedHorizontal = true;
+          qArea.style.transition = "none";
+        } else {
+          return;
+        }
+      }
+
+      lastDx = dx;
+      const canNext = dx < 0 && s.idx < s.questions.length - 1;
+      const canPrev = dx > 0 && s.idx > 0;
+      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!reduced) {
+        const damped = Math.max(-34, Math.min(34, dx * 0.25));
+        qArea.style.transform = `translateX(${damped}px)`;
+      }
+      if (Math.abs(dx) >= 44 && (canNext || canPrev)) {
+        swipeHint.textContent = canNext ? "Next Q →" : "← Prev Q";
+        swipeHint.classList.add("is-visible");
+      } else {
+        swipeHint.classList.remove("is-visible");
+      }
+    }, { passive: true });
+
+    qArea.addEventListener("touchend", () => {
+      if (!tracking) return;
+      const dx = lastDx;
+      const s = state.session;
+      resetSwipe();
+      if (document.body.dataset.activePage !== "engine") return;
+      if (!s || s.submitted || s.isPaused) return;
+      if (Math.abs(dx) < 64) return;
 
       if (dx < 0 && s.idx < s.questions.length - 1) {
         playNetSound("click");
@@ -2540,6 +2678,8 @@ function setupMobileErgonomics() {
         prevQuestion();
       }
     }, { passive: true });
+
+    qArea.addEventListener("touchcancel", resetSwipe, { passive: true });
   }
 
   // 4. Swipe-down to dismiss #mobileMoreSheet and #cmdPaletteModal on mobile
@@ -2684,7 +2824,28 @@ function setupMobileErgonomics() {
       if (Math.abs(dx) < 80 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
       if (dx < 0) byId("btnNextCh")?.click();
       else byId("btnPrevCh")?.click();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }, { passive: true });
+  }
+
+  // 8. Tap user avatar in topbar to open Account directly on mobile & desktop
+  const avatarEl = byId("userPhoto");
+  if (avatarEl) {
+    avatarEl.setAttribute("role", "button");
+    avatarEl.setAttribute("tabindex", "0");
+    avatarEl.setAttribute("title", "Open My Account");
+    avatarEl.style.cursor = "pointer";
+    const openAcc = () => {
+      playNetSound("click");
+      setPage("account");
+    };
+    avatarEl.addEventListener("click", openAcc);
+    avatarEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openAcc();
+      }
+    });
   }
 }
 
