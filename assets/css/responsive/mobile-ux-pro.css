@@ -389,7 +389,118 @@
     gap: 6px;
   }
 
-  /* ─── 8. Reduced Motion Safeguard ────────────────────────────────────── */
+  /* ─── 8. Wave 2 Mobile UX Polish: iOS Zoom, Toasts, Forms, Labs, Analytics */
+  /* Prevent iOS Safari auto-zoom when focusing form fields (< 16px triggers zoom) */
+  input[type="text"],
+  input[type="search"],
+  input[type="email"],
+  input[type="date"],
+  input[type="number"],
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  /* Top-floating pill toasts on non-engine pages (never cover bottom CTAs) */
+  body:not([data-active-page="engine"]) #toastContainer {
+    top: calc(var(--header-height, 64px) + 8px);
+    bottom: auto;
+  }
+
+  /* Balanced signed-in avatar ring in mobile topbar */
+  header.topbar #userPhoto.user-photo {
+    width: 30px;
+    height: 30px;
+    border: 2px solid var(--color-tint);
+  }
+
+  /* Sleek frosted Scroll-to-Top FAB */
+  #btnScrollTop.scroll-top-fab {
+    bottom: calc(var(--bottom-nav-height, 64px) + var(--safe-bottom) + 14px);
+    background: color-mix(in srgb, var(--surface-elevated) 86%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  /* Tappable pill-card domain checkboxes in Section Quiz */
+  #domainChecks.checks-compact-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  #domainChecks.checks-compact-grid label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--color-separator);
+    background: var(--surface-2);
+    font-size: 13.5px;
+    transition: border-color 140ms ease, background-color 140ms ease;
+  }
+
+  #domainChecks.checks-compact-grid label:has(input:checked) {
+    border-color: var(--color-tint);
+    background: color-mix(in srgb, var(--color-tint) 12%, transparent);
+    color: var(--color-label);
+  }
+
+  /* Preserve clean horizontal scrolling for Cisco IOS CLI tables in mobile quizzes */
+  body[data-active-page="engine"] .block.cli,
+  body[data-active-page="engine"] pre {
+    overflow-x: auto;
+    white-space: pre;
+    word-break: normal;
+    overflow-wrap: normal;
+    -webkit-overflow-scrolling: touch;
+    font-size: 12px;
+    line-height: 1.5;
+    padding: 12px;
+    border-radius: 10px;
+  }
+
+  /* Clean 2-column Analytics action grid with full-width primary Share CTA */
+  #analytics .analytics-hero-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+
+  #analytics #btnShareReadinessCard {
+    grid-column: 1 / -1;
+    min-height: 46px;
+  }
+
+  #analytics .readiness-hero-card,
+  #analytics .analytics-narrative-card {
+    padding: 18px 16px;
+  }
+
+  /* Virtual IOS Labs: even 3-col mode tabs + 2:1 Run/Hint action row */
+  #labs .lab-mode-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    gap: 4px;
+  }
+
+  #labs .mobile-lab-cli-actions {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+
+  /* Support form single-column stack on phones */
+  #support .support-form .support-row {
+    grid-template-columns: 1fr;
+  }
+
+  /* ─── 9. Reduced Motion Safeguard ────────────────────────────────────── */
   @media (prefers-reduced-motion: reduce) {
     header.topbar,
     #mobileBottomNav .mobile-nav-item,
