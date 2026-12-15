@@ -23,7 +23,6 @@
     gap: 6px !important;
   }
 
-  .topbar-utils .nav-util-btn,
   #btnSignIn,
   #btnSignOut,
   #btnToggleSidebar,
@@ -39,6 +38,11 @@
   .opt button {
     min-height: 44px !important;
     min-width: 44px !important;
+  }
+
+  .topbar-utils .nav-util-btn {
+    min-height: 44px;
+    min-width: 44px;
   }
 
   #qNav.qnav {

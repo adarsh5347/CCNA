@@ -502,6 +502,32 @@ body.high-contrast :is(button, a, input, select, textarea, summary, [role="butto
   }
 }
 
+@media (max-width: 430px) {
+  header.topbar .nav-util-btn,
+  .topbar-utils .nav-util-btn,
+  #btnMuteToggle,
+  #btnToggleContrast,
+  #btnThemeToggle {
+    width: 36px;
+    min-width: 36px;
+    height: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 380px) {
+  header.topbar .nav-util-btn,
+  .topbar-utils .nav-util-btn,
+  #btnMuteToggle,
+  #btnToggleContrast,
+  #btnThemeToggle {
+    width: 29px;
+    min-width: 29px;
+    height: 44px;
+    min-height: 44px;
+  }
+}
+
 /* ==========================================================================
    WCAG 2.2 AA CONTRAST FIXES (Dark, Light, High-Contrast)
    ========================================================================== */

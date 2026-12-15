@@ -1025,7 +1025,11 @@ function wireEvents() {
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else if (target === "study") {
         closeMobileMoreSheet();
-        setPage("guide");
+        if (document.body.dataset.activePage === "guide") {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          setPage("guide");
+        }
       } else if (target === "practice") {
         closeMobileMoreSheet();
         if (state.session && !state.session.submitted) {
@@ -1039,7 +1043,11 @@ function wireEvents() {
         }
       } else if (target === "labs") {
         closeMobileMoreSheet();
-        setPage("labs");
+        if (document.body.dataset.activePage === "labs") {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          setPage("labs");
+        }
       } else if (target === "more") {
         const sheet = byId("mobileMoreSheet");
         if (sheet && sheet.classList.contains("active")) {
@@ -2578,15 +2586,41 @@ function setupMobileErgonomics() {
   bindSwipeDownDismiss(document.querySelector("#cmdPaletteModal .cmd-palette-card"), () => {
     toggleOrOpenCommandPalette();
   });
+  // Native mobile swipe-down dismiss for slide-up bottom-sheet modals (<= 768px)
+  [
+    ["#examBriefModal .card", "#btnCloseExamBrief"],
+    ["#onboardingModal .card", "#btnOnboardingDismiss"],
+    ["#videoModal .card", "#btnCloseVideo"],
+    ["#shortcutsModal .card", "#btnCloseShortcuts"]
+  ].forEach(([cardSel, closeSel]) => {
+    bindSwipeDownDismiss(document.querySelector(cardSel), () => {
+      if (window.innerWidth <= 768) document.querySelector(closeSel)?.click();
+    });
+  });
 
-  // 5. Scroll-to-Top FAB + Study Guide Reading Progress Bar
+  // 5. Scroll-to-Top FAB + Study Guide Reading Progress Bar + Mobile Auto-Hide Topbar
   const scrollTopBtn = byId("btnScrollTop");
   const readingBar = byId("readingProgressBar");
+  const mobileTopbar = document.querySelector("header.topbar");
+  let lastScrollY = window.scrollY || 0;
   let scrollRaf = 0;
   const syncScrollUI = () => {
     scrollRaf = 0;
     const y = window.scrollY || document.documentElement.scrollTop || 0;
     const activePage = document.body.dataset.activePage || "home";
+    if (mobileTopbar) {
+      if (window.innerWidth > 768 || activePage === "engine" || y < 56) {
+        mobileTopbar.classList.remove("mobile-header-hidden");
+      } else {
+        const dy = y - lastScrollY;
+        if (dy > 10 && y > 96) {
+          mobileTopbar.classList.add("mobile-header-hidden");
+        } else if (dy < -6) {
+          mobileTopbar.classList.remove("mobile-header-hidden");
+        }
+      }
+    }
+    lastScrollY = y;
     if (scrollTopBtn) {
       const show = y > 450 && activePage !== "engine";
       scrollTopBtn.classList.toggle("hidden", !show);
