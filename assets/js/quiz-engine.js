@@ -755,21 +755,40 @@ export function markCurrent() {
   renderNavigator();
 }
 
+// U5: Frame-based cancellable explanation scroll (replaces 60ms timer, mobile <= 768px only)
+const _QE_MOBILE_MQ = window.matchMedia("(max-width: 768px)");
+const _QE_REDUCED_MQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+let _explScrollRaf1 = 0;
+let _explScrollRaf2 = 0;
+let _lastRenderedQIdx = -1;
+
+export function cancelExplanationScroll() {
+  if (_explScrollRaf1) { cancelAnimationFrame(_explScrollRaf1); _explScrollRaf1 = 0; }
+  if (_explScrollRaf2) { cancelAnimationFrame(_explScrollRaf2); _explScrollRaf2 = 0; }
+}
+window.cancelExplanationScroll = cancelExplanationScroll;
+
 function scrollToExplanationIfMobile() {
-  if (window.innerWidth > 768) return;
-  setTimeout(() => {
-    const qArea = byId("questionArea");
-    const expl = qArea?.querySelector(".expl-panel");
-    if (!qArea || !expl) return;
-    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const delta = expl.getBoundingClientRect().top - qArea.getBoundingClientRect().top;
-    const targetTop = Math.max(0, qArea.scrollTop + delta - 16);
-    if (typeof qArea.scrollTo === "function") {
-      qArea.scrollTo({ top: targetTop, behavior: reduced ? "auto" : "smooth" });
-    } else {
-      qArea.scrollTop = targetTop;
-    }
-  }, 60);
+  cancelExplanationScroll();
+  if (!_QE_MOBILE_MQ.matches) return;
+  _explScrollRaf1 = requestAnimationFrame(() => {
+    _explScrollRaf1 = 0;
+    _explScrollRaf2 = requestAnimationFrame(() => {
+      _explScrollRaf2 = 0;
+      if (document.body.dataset.activePage !== "engine") return;
+      const qArea = byId("questionArea");
+      const expl = qArea?.querySelector(".expl-panel");
+      if (!qArea || !expl) return;
+      const delta = expl.getBoundingClientRect().top - qArea.getBoundingClientRect().top;
+      const targetTop = Math.max(0, qArea.scrollTop + delta - 16);
+      const behavior = _QE_REDUCED_MQ.matches ? "auto" : "smooth";
+      if (typeof qArea.scrollTo === "function") {
+        qArea.scrollTo({ top: targetTop, behavior });
+      } else {
+        qArea.scrollTop = targetTop;
+      }
+    });
+  });
 }
 
 export function revealCurrentAnswer() {
@@ -994,12 +1013,21 @@ export function renderQuestion() {
     ${q.packet ? `<section class="block packet exam-exhibit exam-exhibit-packet"><div class="exam-exhibit-head">PACKET HEADER EXHIBIT</div><div class="exam-exhibit-body">${safeHTML(q.packet)}</div></section>` : ""}
   `;
 
-  // Highlight correct options when checked in study mode, revealed via Show Answer, or reviewing after submit
+  // U6: Highlight correct/incorrect options with color + inline SVG icon + visible text (never color alone)
   const highlightOptions = (isChecked || isRevealed || isSubmitted) && Array.isArray(q.correct);
   const stateClass = (i, picked) => {
     if (!highlightOptions) return "";
     if (q.correct.includes(i)) return " correct";
     return picked ? " wrong" : "";
+  };
+  const renderOptStateBadge = (cls) => {
+    if (cls === " correct") {
+      return `<span class="opt-status-tag is-correct"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Correct</span></span>`;
+    }
+    if (cls === " wrong") {
+      return `<span class="opt-status-tag is-wrong"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>Incorrect</span></span>`;
+    }
+    return "";
   };
 
   if (isMulti) {
@@ -1014,10 +1042,12 @@ export function renderQuestion() {
     html += `<div class="options-list" role="group" aria-label="Multiple choice answer options">` + q.options.map((o, i) => {
       const letter = String.fromCharCode(65 + i);
       const isSelected = selected.includes(i);
-      return `<label class="opt opt-multi${isSelected ? ' selected' : ''}${stateClass(i, isSelected)}${inputsDisabled ? ' disabled' : ''}" data-idx="${i}">
+      const stCls = stateClass(i, isSelected);
+      return `<label class="opt opt-multi${isSelected ? ' selected' : ''}${stCls}${inputsDisabled ? ' disabled' : ''}" data-idx="${i}">
         <input type="checkbox" value="${i}" ${isSelected ? "checked" : ""} ${inputsDisabled ? "disabled" : ""} aria-checked="${isSelected ? "true" : "false"}" aria-label="Option ${letter}">
         <span class="opt-key" aria-hidden="true">${letter}</span>
         <span class="opt-text">${md(o)}</span>
+        ${renderOptStateBadge(stCls)}
       </label>`;
     }).join("") + `</div>`;
   } else if (q.type === "single" || q.type === "scenario") {
@@ -1026,10 +1056,12 @@ export function renderQuestion() {
     html += `<div class="options-list" role="radiogroup" aria-label="Answer options">` + q.options.map((o, i) => {
       const letter = String.fromCharCode(65 + i);
       const isSelected = v === i;
-      return `<label class="opt opt-single${isSelected ? ' selected' : ''}${stateClass(i, isSelected)}${inputsDisabled ? ' disabled' : ''}" data-idx="${i}">
+      const stCls = stateClass(i, isSelected);
+      return `<label class="opt opt-single${isSelected ? ' selected' : ''}${stCls}${inputsDisabled ? ' disabled' : ''}" data-idx="${i}">
         <input type="radio" name="single" value="${i}" ${isSelected ? "checked" : ""} ${inputsDisabled ? "disabled" : ""} aria-checked="${isSelected ? "true" : "false"}" aria-label="Option ${letter}">
         <span class="opt-key" aria-hidden="true">${letter}</span>
         <span class="opt-text">${md(o)}</span>
+        ${renderOptStateBadge(stCls)}
       </label>`;
     }).join("") + `</div>`;
   } else if (q.type === "matching") {
@@ -1049,6 +1081,7 @@ export function renderQuestion() {
           <div class="match-left">
             <span class="match-num">${i + 1}</span>
             <strong>${md(pair[0])}</strong>
+            ${renderOptStateBadge(matchState)}
           </div>
           <div class="match-right">
             <select data-match="${i}" aria-label="Select match for ${safeHTML(pair[0])}" ${inputsDisabled ? "disabled" : ""}>
@@ -1085,6 +1118,7 @@ export function renderQuestion() {
         <div class="opt drag-step-row${stepState}">
           <span class="drag-pos">${i + 1}</span>
           <span class="drag-step-text">${md(step)}</span>
+          ${renderOptStateBadge(stepState)}
           <div class="drag-controls">
             <button type="button" class="secondary drag-move-btn" data-up="${i}" aria-label="Move step ${i + 1} up" ${inputsDisabled || i === 0 ? "disabled" : ""}>↑ Up</button>
             <button type="button" class="secondary drag-move-btn" data-down="${i}" aria-label="Move step ${i + 1} down" ${inputsDisabled || i === order.length - 1 ? "disabled" : ""}>↓ Down</button>
@@ -1199,9 +1233,15 @@ export function renderQuestion() {
 
   wireQuestionInputs();
 
+  // U5: Reset #questionArea to top instantly on question change (do not wipe scroll when revealing explanation on same question)
+  const isNewQuestion = _lastRenderedQIdx !== s.idx;
+  _lastRenderedQIdx = s.idx;
+  const qAreaEl = byId("questionArea");
+  if (qAreaEl && isNewQuestion) {
+    cancelExplanationScroll();
+    qAreaEl.scrollTop = 0;
+  }
   requestAnimationFrame(() => {
-    const qArea = byId("questionArea");
-    if (qArea) qArea.scrollTop = 0;
     if (window.setupScrollCollapseHeader) window.setupScrollCollapseHeader();
   });
 }
@@ -1244,11 +1284,15 @@ export function wireQuestionInputs() {
         const req = Array.isArray(q.correct) ? q.correct.length : 2;
         counterEl.textContent = `${checked.length} / ${req} selected`;
         counterEl.classList.toggle("is-complete", checked.length === req);
-        if (checked.length === req && window.innerWidth <= 768) {
+        if (checked.length === req && _QE_MOBILE_MQ.matches) {
           const checkBtnEl = byId("btnCheckAnswer");
+          const qAreaRect = qa.getBoundingClientRect();
           if (checkBtnEl) {
-            const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            checkBtnEl.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
+            const btnRect = checkBtnEl.getBoundingClientRect();
+            const alreadyVisible = btnRect.top >= qAreaRect.top && btnRect.bottom <= qAreaRect.bottom;
+            if (!alreadyVisible) {
+              checkBtnEl.scrollIntoView({ block: "nearest", behavior: _QE_REDUCED_MQ.matches ? "auto" : "smooth" });
+            }
           }
         }
       }

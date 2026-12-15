@@ -157,6 +157,16 @@ function ensureStudyGuideInit() {
     .catch((err) => console.warn("Study guide load failed:", err));
 }
 
+// U1/U2/U4/U5: Canonical mobile breakpoint media query (<= 768px) & route cleanup registry
+const MOBILE_MQ = window.matchMedia("(max-width: 768px)");
+const REDUCED_MOTION_MQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+const isMobileViewport = () => MOBILE_MQ.matches;
+const prefersReducedMotion = () => REDUCED_MOTION_MQ.matches;
+const _routeCleanupCallbacks = [];
+function registerRouteCleanup(fn) {
+  if (typeof fn === "function") _routeCleanupCallbacks.push(fn);
+}
+
 // Make sure other legacy files or script tags can find these methods on window
 window.setPage = setPage;
 window.startChapterSession = startChapterSession;
@@ -458,7 +468,14 @@ export function setPage(page, push = true, { isInitial = false } = {}) {
   if (targetPage) targetPage.classList.add("active");
   document.body.dataset.activePage = page;
   document.body.classList.remove("modal-open");
+  document.body.classList.remove("mobile-labs-kbd-open");
   document.querySelector("header.topbar")?.classList.remove("mobile-header-hidden");
+  _routeCleanupCallbacks.forEach((fn) => {
+    try { fn(page); } catch {}
+  });
+  if (page !== "engine" && typeof window.cancelExplanationScroll === "function") {
+    window.cancelExplanationScroll();
+  }
   if (["guide", "labs", "subnet", "videos"].includes(page)) {
     try {
       localStorage.setItem("netops_last_workspace", JSON.stringify({ page, ts: Date.now() }));
@@ -468,6 +485,9 @@ export function setPage(page, push = true, { isInitial = false } = {}) {
   syncMobileBottomNav(page);
   if (page !== "engine") {
     closeExamNavigator(false);
+  } else if (!state.session) {
+    // U12: Render clear empty state with one primary action when /engine has no active session
+    renderEngineEmptyState();
   }
 
   // Update nav buttons active highlight
@@ -527,6 +547,26 @@ function restoreSession() {
     console.error("Failed to restore session:", e);
   }
   return false;
+}
+
+// U12: Render clear empty state with one primary action when #engine opens without an active session
+function renderEngineEmptyState() {
+  const qa = byId("questionArea");
+  if (!qa || state.session) return;
+  qa.classList.remove("hidden");
+  byId("reviewArea")?.classList.add("hidden");
+  byId("resultArea")?.classList.add("hidden");
+  qa.innerHTML = `
+    <div id="engineEmptyState" class="card engine-empty-state" role="region" aria-label="No active practice session">
+      <h2>No Active Practice Session</h2>
+      <p>Start a quick 10-question Section Quiz or configure a full 120-question CCNA exam simulation.</p>
+      <button type="button" id="btnEngineEmptyStart" class="btn btn-primary">Start 10-Question Practice →</button>
+    </div>
+  `;
+  byId("btnEngineEmptyStart")?.addEventListener("click", () => {
+    playNetSound("click");
+    startSession("study");
+  });
 }
 
 function syncMobileBottomNav(page, overrideTab = null) {
@@ -720,6 +760,11 @@ function updateSectionQuizSummary() {
   const dur = byId("quizDuration")?.value || "10";
   const cnt = byId("quizCount")?.value || "10";
   const allBoxes = [...document.querySelectorAll("#domainChecks .qdomain")];
+  // U10: Mirror checked state onto label.is-checked for browsers without CSS :has()
+  allBoxes.forEach((cb) => {
+    const lbl = cb.closest("label");
+    if (lbl) lbl.classList.toggle("is-checked", Boolean(cb.checked));
+  });
   const checkedCount = allBoxes.filter((el) => el.checked).length;
 
   if (summaryEl) {
@@ -1028,44 +1073,64 @@ function wireEvents() {
     });
   }
 
+  // U5/U12: Frame-based route scroll helper (replaces 60ms timeouts, cleans up on route change, respects reduced motion)
+  let _pendingRouteScrollRaf = 0;
+  const cancelPendingRouteScroll = () => {
+    if (_pendingRouteScrollRaf) {
+      cancelAnimationFrame(_pendingRouteScrollRaf);
+      _pendingRouteScrollRaf = 0;
+    }
+  };
+  registerRouteCleanup(cancelPendingRouteScroll);
+  const scrollTargetNextFrame = (id, block = "start") => {
+    cancelPendingRouteScroll();
+    _pendingRouteScrollRaf = requestAnimationFrame(() => {
+      _pendingRouteScrollRaf = requestAnimationFrame(() => {
+        _pendingRouteScrollRaf = 0;
+        byId(id)?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block });
+      });
+    });
+  };
+  const scrollToTopSafe = () => {
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  };
+
   // Mobile 5-Tab Bottom Navigation & More Bottom Sheet
   document.querySelectorAll("#mobileBottomNav [data-mobile-nav]").forEach((btn) => {
     btn.addEventListener("click", () => {
       playNetSound("click");
       const target = btn.dataset.mobileNav;
       if (target === "dashboard") {
-        closeMobileMoreSheet();
+        closeMobileMoreSheet(false);
         setPage("home");
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        scrollToTopSafe();
       } else if (target === "study") {
-        closeMobileMoreSheet();
+        closeMobileMoreSheet(false);
         if (document.body.dataset.activePage === "guide") {
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          scrollToTopSafe();
         } else {
           setPage("guide");
         }
       } else if (target === "practice") {
-        closeMobileMoreSheet();
+        closeMobileMoreSheet(false);
         if (state.session && !state.session.submitted) {
           resumeSavedSession();
         } else {
           setPage("home");
           syncMobileBottomNav("home", "practice");
-          setTimeout(() => {
-            byId("practiceModulesHeading")?.scrollIntoView({ behavior: "smooth", block: "start" });
-          }, 60);
+          scrollTargetNextFrame("practiceModulesHeading", "start");
         }
       } else if (target === "labs") {
-        closeMobileMoreSheet();
+        closeMobileMoreSheet(false);
         if (document.body.dataset.activePage === "labs") {
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          scrollToTopSafe();
         } else {
           setPage("labs");
         }
       } else if (target === "more") {
         const sheet = byId("mobileMoreSheet");
         if (sheet && sheet.classList.contains("active")) {
-          closeMobileMoreSheet();
+          closeMobileMoreSheet(true);
         } else {
           openMobileMoreSheet();
         }
@@ -1075,37 +1140,37 @@ function wireEvents() {
 
   byId("btnCloseMobileMore")?.addEventListener("click", () => {
     playNetSound("click");
-    closeMobileMoreSheet();
+    closeMobileMoreSheet(true);
   });
   byId("mobileMoreBackdrop")?.addEventListener("click", () => {
-    closeMobileMoreSheet();
+    closeMobileMoreSheet(true);
   });
 
   document.querySelectorAll("#mobileMoreSheet [data-more-action]").forEach((btn) => {
     btn.addEventListener("click", () => {
       playNetSound("click");
       const action = btn.dataset.moreAction;
-      closeMobileMoreSheet();
+      closeMobileMoreSheet(false);
       if (action === "search") {
         toggleOrOpenCommandPalette();
       } else if (action === "install") {
         triggerPwaInstallPrompt();
       } else if (action === "simulator") {
         setPage("home");
-        setTimeout(() => byId("simulatorHeading")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+        scrollTargetNextFrame("simulatorHeading", "start");
       } else if (action === "flashcards") {
         setPage("home");
-        setTimeout(() => byId("flashcardBox")?.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
+        scrollTargetNextFrame("flashcardBox", "center");
       } else if (action === "subnet") {
         setPage("subnet");
       } else if (action === "vlsm") {
         setPage("subnet");
-        setTimeout(() => byId("vlsmCalcCard")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+        scrollTargetNextFrame("vlsmCalcCard", "start");
       } else if (action === "analytics") {
         setPage("analytics");
       } else if (action === "planner") {
         setPage("analytics");
-        setTimeout(() => byId("studyPlannerHeading")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+        scrollTargetNextFrame("studyPlannerHeading", "start");
       } else if (action === "videos") {
         setPage("videos");
       } else if (action === "support") {
@@ -1157,17 +1222,62 @@ function wireEvents() {
   const labCmdHistory = [];
   let labHistoryIdx = -1;
 
-  // R5: Keep #labCliPrompt visible above mobile soft keyboard when #labManualCliInput has focus
-  if (labManualInput && window.visualViewport) {
-    const keepPromptVisible = () => {
-      if (document.activeElement !== labManualInput) return;
-      const promptEl = byId("labCliPrompt");
-      if (!promptEl) return;
-      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      promptEl.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
+  // U2: Labs mobile soft-keyboard handling — hide #mobileBottomNav while open, keep prompt + >=3 output lines visible, clean up on route change
+  if (labManualInput) {
+    let _vvBound = false;
+    const syncLabsKeyboardState = () => {
+      const onLabsMobile = isMobileViewport() && document.body.dataset.activePage === "labs";
+      if (!onLabsMobile) {
+        document.body.classList.remove("mobile-labs-kbd-open");
+        return;
+      }
+      const focused = document.activeElement === labManualInput;
+      const vvShrunk = Boolean(window.visualViewport && window.visualViewport.height < window.innerHeight * 0.8);
+      const kbdOpen = focused || vvShrunk;
+      document.body.classList.toggle("mobile-labs-kbd-open", kbdOpen);
+      if (focused) {
+        const promptEl = byId("labCliPrompt");
+        if (promptEl) {
+          promptEl.scrollIntoView({ block: "nearest", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+        }
+      }
     };
-    labManualInput.addEventListener("focus", keepPromptVisible);
-    window.visualViewport.addEventListener("resize", keepPromptVisible);
+
+    const bindLabsVV = () => {
+      if (_vvBound || !window.visualViewport) return;
+      window.visualViewport.addEventListener("resize", syncLabsKeyboardState);
+      _vvBound = true;
+    };
+    const unbindLabsVV = () => {
+      if (!_vvBound || !window.visualViewport) return;
+      window.visualViewport.removeEventListener("resize", syncLabsKeyboardState);
+      _vvBound = false;
+    };
+
+    const onLabInputActivate = () => {
+      if (!isMobileViewport()) return;
+      bindLabsVV();
+      syncLabsKeyboardState();
+    };
+    labManualInput.addEventListener("focus", onLabInputActivate);
+    labManualInput.addEventListener("click", onLabInputActivate);
+    labManualInput.addEventListener("blur", () => {
+      // Allow brief deferral so quick-key / autocomplete focus retention doesn't flicker nav
+      requestAnimationFrame(() => {
+        if (document.activeElement !== labManualInput) {
+          document.body.classList.remove("mobile-labs-kbd-open");
+        }
+      });
+    });
+
+    registerRouteCleanup((nextPage) => {
+      if (nextPage === "labs" && isMobileViewport()) {
+        bindLabsVV();
+      } else {
+        unbindLabsVV();
+        document.body.classList.remove("mobile-labs-kbd-open");
+      }
+    });
   }
 
   const submitManualLabCmd = () => {
@@ -2180,7 +2290,7 @@ let _lastHeaderHeight = 0;
 let _headerResizeObserver = null;
 
 function syncHeaderHeight() {
-  if (window.innerWidth > 768) return; // desktop untouched
+  if (!isMobileViewport()) return; // desktop untouched
   const header = document.querySelector(".exam-header");
   if (!header) return;
   const h = Math.ceil(header.getBoundingClientRect().height);
@@ -2205,7 +2315,7 @@ function watchHeaderHeight() {
 let _scrollCollapseObserver = null;
 
 function setupScrollCollapseHeader() {
-  if (window.innerWidth > 768) return; // desktop untouched
+  if (!isMobileViewport()) return; // desktop untouched
 
   // Clean up previous observer if navigating between questions
   if (_scrollCollapseObserver) {
@@ -2535,20 +2645,35 @@ function setupMobileErgonomics() {
       input.value = cur + (needsSpace ? " " : "") + token;
     }
     playNetSound("click");
-    input.focus();
+    input.focus({ preventScroll: true });
     try {
       input.setSelectionRange(input.value.length, input.value.length);
     } catch {}
   };
 
+  // U2: Prevent blur on pointerdown/mousedown so mobile soft keyboard stays continuously open
+  const keepLabInputFocusOnPress = (el) => {
+    if (!el) return;
+    el.addEventListener("pointerdown", (e) => {
+      if (document.activeElement === byId("labManualCliInput")) {
+        e.preventDefault();
+      }
+    });
+    el.addEventListener("mousedown", (e) => {
+      if (document.activeElement === byId("labManualCliInput")) {
+        e.preventDefault();
+      }
+    });
+  };
+
   document.querySelectorAll(".ios-quick-keys .ios-qkey").forEach((btn) => {
+    keepLabInputFocusOnPress(btn);
     btn.addEventListener("click", () => {
       applyIosQuickInsert(btn.dataset.iosInsert || "", false);
     });
   });
 
   if (iosQuickBar && labCliInputEl) {
-    const staticKeys = [...iosQuickBar.querySelectorAll(".ios-qkey")];
     const dynWrap = document.createElement("div");
     dynWrap.className = "ios-autocomplete-row";
     dynWrap.hidden = true;
@@ -2559,7 +2684,6 @@ function setupMobileErgonomics() {
       if (!q || q.length < 1) {
         dynWrap.hidden = true;
         dynWrap.innerHTML = "";
-        staticKeys.forEach((b) => (b.style.display = ""));
         return;
       }
       const matches = IOS_AUTOCOMPLETE_DICT.filter(
@@ -2578,6 +2702,7 @@ function setupMobileErgonomics() {
         )
         .join("");
       dynWrap.querySelectorAll(".ios-ac-chip").forEach((chip) => {
+        keepLabInputFocusOnPress(chip);
         chip.addEventListener("click", () => {
           applyIosQuickInsert(chip.dataset.iosReplace || "", true);
           dynWrap.hidden = true;
@@ -2588,72 +2713,128 @@ function setupMobileErgonomics() {
     labCliInputEl.addEventListener("input", refreshIosAutocomplete);
   }
 
-  // 3. One-handed live drag-tracking horizontal swipe Next / Prev inside #questionArea
+  // U1 & U7: Gesture arbitration (mobile <= 768px only) + persistent swipe coach mark (2 swipes)
+  const SWIPE_EXCLUDE_SELECTOR = "input, select, textarea, pre, code, .block.cli, .cli-box, table, .ios-quick-keys, .ios-autocomplete-row, #labCliOutput, .home-quick-access, .dd-item, .guide-flashcard-stage, .guide-toc-drawer, .videos-filter-list";
+  const SWIPE_COACH_KEY = "netops_mobile_swipe_coach_v1";
+  const getSwipeCoachCount = () => {
+    try { return Number(localStorage.getItem(SWIPE_COACH_KEY)) || 0; } catch { return 0; }
+  };
+  const syncSwipeCoachVisibility = () => {
+    const coach = byId("mobileSwipeCoach");
+    if (!coach) return;
+    const onEngine = document.body.dataset.activePage === "engine" && Boolean(state.session && !state.session.submitted);
+    const shouldShow = isMobileViewport() && onEngine && getSwipeCoachCount() < 2;
+    coach.classList.toggle("hidden", !shouldShow);
+  };
+  const recordSuccessfulSwipe = () => {
+    const next = getSwipeCoachCount() + 1;
+    try { localStorage.setItem(SWIPE_COACH_KEY, String(next)); } catch {}
+    syncSwipeCoachVisibility();
+  };
+
+  // Inject U7 coach mark inside #engine above .exam-footer (never overlapping footer)
+  const examMainCol = document.querySelector("#engine .exam-main-column");
+  const examFooterEl = byId("examFooter");
+  if (examMainCol && !byId("mobileSwipeCoach")) {
+    const coachEl = document.createElement("div");
+    coachEl.id = "mobileSwipeCoach";
+    coachEl.className = "mobile-swipe-coach hidden";
+    coachEl.setAttribute("role", "note");
+    coachEl.setAttribute("aria-live", "polite");
+    coachEl.textContent = "← Prev Q / Next Q → · Swipe to navigate";
+    if (examFooterEl && examFooterEl.parentNode === examMainCol) {
+      examMainCol.insertBefore(coachEl, examFooterEl);
+    } else {
+      examMainCol.appendChild(coachEl);
+    }
+  }
+  registerRouteCleanup(() => syncSwipeCoachVisibility());
+
   const qArea = byId("questionArea");
   if (qArea) {
     let startX = 0;
     let startY = 0;
+    let startTime = 0;
     let lastDx = 0;
     let tracking = false;
-    let lockedHorizontal = false;
+    let axisLock = null; // null | "h" | "v"
     const swipeHint = document.createElement("div");
     swipeHint.className = "mobile-swipe-hint";
     swipeHint.setAttribute("aria-hidden", "true");
     document.body.appendChild(swipeHint);
 
-    const resetSwipe = () => {
+    const resetSwipe = (animateSnap = false) => {
       tracking = false;
-      lockedHorizontal = false;
+      axisLock = null;
       lastDx = 0;
-      qArea.style.transition = "";
-      qArea.style.transform = "";
+      qArea.classList.remove("is-swiping");
+      if (animateSnap && !prefersReducedMotion()) {
+        qArea.classList.add("is-swipe-snapback");
+      } else {
+        qArea.classList.remove("is-swipe-snapback");
+      }
+      qArea.style.removeProperty("--swipe-x");
       swipeHint.classList.remove("is-visible");
     };
 
+    registerRouteCleanup(() => resetSwipe(false));
+
     qArea.addEventListener("touchstart", (e) => {
-      if (!e.touches || e.touches.length !== 1) return;
-      const target = e.target;
-      if (target && target.closest("input, select, textarea, pre, code, .block.cli, .cli-box, .dd-item")) {
+      if (!isMobileViewport() || !e.touches || e.touches.length !== 1) return;
+      if (document.body.dataset.activePage !== "engine") return;
+      const touch = e.touches[0];
+      // U1: Ignore iOS left-edge back-swipe zone (<= 24px) & right edge
+      if (touch.clientX <= 24 || touch.clientX >= window.innerWidth - 24) {
         tracking = false;
         return;
       }
-      startX = e.touches[0].clientX;
-      startY = e.touches[0].clientY;
+      const target = e.target;
+      if (target && target.closest(SWIPE_EXCLUDE_SELECTOR)) {
+        tracking = false;
+        return;
+      }
+      startX = touch.clientX;
+      startY = touch.clientY;
+      startTime = Date.now();
       lastDx = 0;
-      lockedHorizontal = false;
+      axisLock = null;
       tracking = true;
+      qArea.classList.remove("is-swipe-snapback");
     }, { passive: true });
 
     qArea.addEventListener("touchmove", (e) => {
-      if (!tracking || !e.touches || e.touches.length !== 1) return;
+      if (!tracking || !isMobileViewport() || !e.touches || e.touches.length !== 1) return;
       if (document.body.dataset.activePage !== "engine") return;
       const s = state.session;
       if (!s || s.submitted || s.isPaused) return;
 
       const dx = e.touches[0].clientX - startX;
       const dy = e.touches[0].clientY - startY;
-      if (!lockedHorizontal) {
-        if (Math.abs(dy) > 18 && Math.abs(dy) > Math.abs(dx)) {
+      const absDx = Math.abs(dx);
+      const absDy = Math.abs(dy);
+
+      // U1: Axis lock after 10px movement; horizontal only when |dx| > 1.5 * |dy|
+      if (!axisLock) {
+        if (Math.hypot(dx, dy) < 10) return;
+        if (absDx > 1.5 * absDy) {
+          axisLock = "h";
+          qArea.classList.add("is-swiping");
+        } else {
+          axisLock = "v";
           tracking = false;
           return;
         }
-        if (Math.abs(dx) > 16 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-          lockedHorizontal = true;
-          qArea.style.transition = "none";
-        } else {
-          return;
-        }
       }
+      if (axisLock !== "h") return;
 
       lastDx = dx;
       const canNext = dx < 0 && s.idx < s.questions.length - 1;
       const canPrev = dx > 0 && s.idx > 0;
-      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (!reduced) {
-        const damped = Math.max(-34, Math.min(34, dx * 0.25));
-        qArea.style.transform = `translateX(${damped}px)`;
+      if (!prefersReducedMotion()) {
+        const damped = Math.max(-36, Math.min(36, dx * 0.28));
+        qArea.style.setProperty("--swipe-x", `${damped.toFixed(1)}px`);
       }
-      if (Math.abs(dx) >= 44 && (canNext || canPrev)) {
+      if (absDx >= 40 && (canNext || canPrev)) {
         swipeHint.textContent = canNext ? "Next Q →" : "← Prev Q";
         swipeHint.classList.add("is-visible");
       } else {
@@ -2663,100 +2844,146 @@ function setupMobileErgonomics() {
 
     qArea.addEventListener("touchend", () => {
       if (!tracking) return;
+      const wasHorizontal = axisLock === "h";
       const dx = lastDx;
+      const dt = Math.max(1, Date.now() - startTime);
+      const velocity = Math.abs(dx) / dt; // px/ms
       const s = state.session;
-      resetSwipe();
-      if (document.body.dataset.activePage !== "engine") return;
+      const meetsThreshold = wasHorizontal && (Math.abs(dx) >= 64 || (velocity >= 0.45 && Math.abs(dx) >= 28));
+      resetSwipe(!meetsThreshold);
+
+      if (!meetsThreshold || document.body.dataset.activePage !== "engine") return;
       if (!s || s.submitted || s.isPaused) return;
-      if (Math.abs(dx) < 64) return;
 
       if (dx < 0 && s.idx < s.questions.length - 1) {
         playNetSound("click");
+        recordSuccessfulSwipe();
         nextQuestion();
       } else if (dx > 0 && s.idx > 0) {
         playNetSound("click");
+        recordSuccessfulSwipe();
         prevQuestion();
       }
     }, { passive: true });
 
-    qArea.addEventListener("touchcancel", resetSwipe, { passive: true });
+    qArea.addEventListener("touchcancel", () => resetSwipe(true), { passive: true });
   }
 
-  // 4. Swipe-down to dismiss #mobileMoreSheet and #cmdPaletteModal on mobile
-  const bindSwipeDownDismiss = (el, onDismiss) => {
+  // U3: Sheet swipe-down dismissal (handle/header or scrollTop === 0, 30% height or fast flick, smooth snap-back)
+  const SHEET_HANDLE_SELECTOR = ".mobile-more-handle, .mobile-more-header, .cmd-palette-head, .video-modal-header, .exam-brief-header, .onboarding-modal-title";
+  const bindSwipeDownDismiss = (el, onDismiss, scrollChildSel = null) => {
     if (!el) return;
     let startY = 0;
+    let startTime = 0;
     let dy = 0;
     let dragging = false;
 
+    const resetSheet = (snap = true) => {
+      dragging = false;
+      dy = 0;
+      el.classList.remove("is-sheet-dragging");
+      if (snap && !prefersReducedMotion()) {
+        el.classList.add("is-sheet-snapback");
+      } else {
+        el.classList.remove("is-sheet-snapback");
+      }
+      el.style.removeProperty("--sheet-y");
+    };
+
+    registerRouteCleanup(() => resetSheet(false));
+
     el.addEventListener("touchstart", (e) => {
-      if (!e.touches || e.touches.length !== 1) return;
-      if (el.scrollTop > 4) return;
-      const t = e.target;
-      if (t && t.closest(".cmd-palette-results") && t.closest(".cmd-palette-results").scrollTop > 4) return;
-      startY = e.touches[0].clientY;
+      if (!isMobileViewport() || !e.touches || e.touches.length !== 1) return;
+      const touch = e.touches[0];
+      const target = e.target;
+      const rect = el.getBoundingClientRect();
+      const onHandle = Boolean(
+        (target && target.closest(SHEET_HANDLE_SELECTOR)) ||
+        (touch.clientY - rect.top <= 48)
+      );
+      const scroller = scrollChildSel ? el.querySelector(scrollChildSel) : el;
+      const atTop = (!scroller || scroller.scrollTop <= 0) && el.scrollTop <= 0;
+      if (!onHandle && !atTop) return;
+
+      startY = touch.clientY;
+      startTime = Date.now();
       dy = 0;
       dragging = true;
-      el.style.transition = "none";
+      el.classList.remove("is-sheet-snapback");
+      el.classList.add("is-sheet-dragging");
     }, { passive: true });
 
     el.addEventListener("touchmove", (e) => {
-      if (!dragging || !e.touches || e.touches.length !== 1) return;
+      if (!dragging || !isMobileViewport() || !e.touches || e.touches.length !== 1) return;
       const delta = e.touches[0].clientY - startY;
       if (delta > 0) {
         dy = delta;
-        el.style.transform = `translateY(${Math.min(delta, 260)}px)`;
+        if (!prefersReducedMotion()) {
+          el.style.setProperty("--sheet-y", `${Math.min(delta, 320).toFixed(1)}px`);
+        }
       }
     }, { passive: true });
 
     el.addEventListener("touchend", () => {
       if (!dragging) return;
-      dragging = false;
-      el.style.transition = "";
-      el.style.transform = "";
-      if (dy >= 80) {
+      const sheetH = Math.max(200, el.getBoundingClientRect().height || 400);
+      const dt = Math.max(1, Date.now() - startTime);
+      const velocity = dy / dt; // px/ms
+      const shouldDismiss = dy >= sheetH * 0.3 || (velocity >= 0.55 && dy >= 36);
+      resetSheet(!shouldDismiss);
+      if (shouldDismiss) {
         playNetSound("click");
         onDismiss();
       }
-      dy = 0;
     }, { passive: true });
+
+    el.addEventListener("touchcancel", () => resetSheet(true), { passive: true });
   };
 
-  bindSwipeDownDismiss(byId("mobileMoreSheet"), () => closeMobileMoreSheet(true));
+  bindSwipeDownDismiss(byId("mobileMoreSheet"), () => closeMobileMoreSheet(true), ".mobile-more-grid");
   bindSwipeDownDismiss(document.querySelector("#cmdPaletteModal .cmd-palette-card"), () => {
     toggleOrOpenCommandPalette();
-  });
-  // Native mobile swipe-down dismiss for slide-up bottom-sheet modals (<= 768px)
+  }, ".cmd-palette-results");
   [
     ["#examBriefModal .card", "#btnCloseExamBrief"],
     ["#onboardingModal .card", "#btnOnboardingDismiss"],
-    ["#videoModal .card", "#btnCloseVideo"],
-    ["#shortcutsModal .card", "#btnCloseShortcuts"]
+    ["#videoModal .card", "#btnCloseVideoModal"]
   ].forEach(([cardSel, closeSel]) => {
     bindSwipeDownDismiss(document.querySelector(cardSel), () => {
-      if (window.innerWidth <= 768) document.querySelector(closeSel)?.click();
+      document.querySelector(closeSel)?.click();
     });
   });
 
-  // 5. Scroll-to-Top FAB + Study Guide Reading Progress Bar + Mobile Auto-Hide Topbar
+  // U4: Scroll-to-Top FAB + Reading Progress + Mobile Auto-Hide Topbar with directional hysteresis (10px)
   const scrollTopBtn = byId("btnScrollTop");
   const readingBar = byId("readingProgressBar");
   const mobileTopbar = document.querySelector("header.topbar");
   let lastScrollY = window.scrollY || 0;
+  let accScrollDelta = 0;
   let scrollRaf = 0;
   const syncScrollUI = () => {
     scrollRaf = 0;
     const y = window.scrollY || document.documentElement.scrollTop || 0;
     const activePage = document.body.dataset.activePage || "home";
     if (mobileTopbar) {
-      if (window.innerWidth > 768 || activePage === "engine" || y < 56) {
+      if (!isMobileViewport() || activePage === "engine" || y <= 96) {
         mobileTopbar.classList.remove("mobile-header-hidden");
+        accScrollDelta = 0;
       } else {
         const dy = y - lastScrollY;
-        if (dy > 10 && y > 96) {
-          mobileTopbar.classList.add("mobile-header-hidden");
-        } else if (dy < -6) {
-          mobileTopbar.classList.remove("mobile-header-hidden");
+        if (dy !== 0) {
+          // Reset accumulated travel whenever scroll direction flips
+          if ((dy > 0 && accScrollDelta < 0) || (dy < 0 && accScrollDelta > 0)) {
+            accScrollDelta = 0;
+          }
+          accScrollDelta += dy;
+          if (accScrollDelta >= 10) {
+            mobileTopbar.classList.add("mobile-header-hidden");
+            accScrollDelta = 0;
+          } else if (accScrollDelta <= -10) {
+            mobileTopbar.classList.remove("mobile-header-hidden");
+            accScrollDelta = 0;
+          }
         }
       }
     }
@@ -2777,15 +3004,24 @@ function setupMobileErgonomics() {
       }
     }
   };
+  registerRouteCleanup(() => {
+    if (scrollRaf) {
+      cancelAnimationFrame(scrollRaf);
+      scrollRaf = 0;
+    }
+    accScrollDelta = 0;
+    lastScrollY = 0;
+    mobileTopbar?.classList.remove("mobile-header-hidden");
+  });
   window.addEventListener("scroll", () => {
     if (!scrollRaf) scrollRaf = requestAnimationFrame(syncScrollUI);
   }, { passive: true });
   scrollTopBtn?.addEventListener("click", () => {
     playNetSound("click");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollToTopSafe();
   });
 
-  // 6. Live Offline / Online Status Banner
+  // U12: Live Offline / Online Status Banner (slim, non-blocking)
   const offlineBanner = byId("offlineStatusBanner");
   const syncOfflineBanner = (announceOnline = false) => {
     if (!offlineBanner) return;
@@ -2799,42 +3035,77 @@ function setupMobileErgonomics() {
   window.addEventListener("offline", () => syncOfflineBanner(false));
   window.addEventListener("online", () => syncOfflineBanner(true));
 
-  // 7. One-handed horizontal swipe Next / Prev Chapter in Study Guide
+  // U1: Study Guide chapter swipe with same edge-zone, scroller exclusion, 10px / 1.5x axis lock & velocity arbitration
   const guidePage = byId("guide");
   if (guidePage) {
     let gStartX = 0;
     let gStartY = 0;
+    let gStartTime = 0;
+    let gLastDx = 0;
     let gTrack = false;
+    let gAxis = null;
+    const resetGuideSwipe = () => { gTrack = false; gAxis = null; gLastDx = 0; };
+    registerRouteCleanup(resetGuideSwipe);
+
     guidePage.addEventListener("touchstart", (e) => {
-      if (!e.touches || e.touches.length !== 1) return;
-      const t = e.target;
-      if (t && t.closest("input, select, table, pre, code, .guide-flashcard-stage, .guide-toc-drawer")) {
+      if (!isMobileViewport() || !e.touches || e.touches.length !== 1) return;
+      const touch = e.touches[0];
+      if (touch.clientX <= 24 || touch.clientX >= window.innerWidth - 24) {
         gTrack = false;
         return;
       }
-      gStartX = e.touches[0].clientX;
-      gStartY = e.touches[0].clientY;
+      const t = e.target;
+      if (t && t.closest(SWIPE_EXCLUDE_SELECTOR)) {
+        gTrack = false;
+        return;
+      }
+      gStartX = touch.clientX;
+      gStartY = touch.clientY;
+      gStartTime = Date.now();
+      gLastDx = 0;
+      gAxis = null;
       gTrack = true;
     }, { passive: true });
-    guidePage.addEventListener("touchend", (e) => {
-      if (!gTrack || !e.changedTouches || e.changedTouches.length !== 1) return;
-      gTrack = false;
-      const dx = e.changedTouches[0].clientX - gStartX;
-      const dy = e.changedTouches[0].clientY - gStartY;
-      if (Math.abs(dx) < 80 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
+
+    guidePage.addEventListener("touchmove", (e) => {
+      if (!gTrack || !isMobileViewport() || !e.touches || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - gStartX;
+      const dy = e.touches[0].clientY - gStartY;
+      if (!gAxis) {
+        if (Math.hypot(dx, dy) < 10) return;
+        if (Math.abs(dx) > 1.5 * Math.abs(dy)) {
+          gAxis = "h";
+        } else {
+          gAxis = "v";
+          gTrack = false;
+          return;
+        }
+      }
+      if (gAxis === "h") gLastDx = dx;
+    }, { passive: true });
+
+    guidePage.addEventListener("touchend", () => {
+      if (!gTrack) return;
+      const wasH = gAxis === "h";
+      const dx = gLastDx;
+      const dt = Math.max(1, Date.now() - gStartTime);
+      const vel = Math.abs(dx) / dt;
+      resetGuideSwipe();
+      if (!wasH || (Math.abs(dx) < 72 && !(vel >= 0.48 && Math.abs(dx) >= 32))) return;
       if (dx < 0) byId("btnNextCh")?.click();
       else byId("btnPrevCh")?.click();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      scrollToTopSafe();
     }, { passive: true });
+    guidePage.addEventListener("touchcancel", resetGuideSwipe, { passive: true });
   }
 
-  // 8. Tap user avatar in topbar to open Account directly on mobile & desktop
+  // U11: Tap user avatar in topbar to open Account directly with explicit accessible name
   const avatarEl = byId("userPhoto");
   if (avatarEl) {
     avatarEl.setAttribute("role", "button");
     avatarEl.setAttribute("tabindex", "0");
+    avatarEl.setAttribute("aria-label", "Open My Account");
     avatarEl.setAttribute("title", "Open My Account");
-    avatarEl.style.cursor = "pointer";
     const openAcc = () => {
       playNetSound("click");
       setPage("account");

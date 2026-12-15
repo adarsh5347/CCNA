@@ -4,7 +4,8 @@
   top: 0;
   z-index: var(--z-sticky, 100);
   display: flex;
-  justify-content: space-between;
+  /* U8/CLS: Keep <nav> anchored beside .brand while HTML streams; .topbar-utils margin-left:auto preserves identical right alignment */
+  justify-content: flex-start;
   align-items: center;
   gap: 16px;
   min-height: 52px;

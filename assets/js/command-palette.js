@@ -289,6 +289,26 @@ function bindPaletteUI() {
     modal.addEventListener("click", (e) => {
       if (e.target === modal) closeCommandPalette(true);
     });
+    // U3: Trap Tab focus inside #cmdPaletteModal while open
+    modal.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeCommandPalette(true);
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const focusables = [...modal.querySelectorAll('button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter((el) => {
+        const cs = window.getComputedStyle(el);
+        return cs.display !== "none" && cs.visibility !== "hidden" && !el.closest(".hidden");
+      });
+      if (focusables.length === 0) return;
+      e.preventDefault();
+      const curIdx = focusables.indexOf(document.activeElement);
+      const nextIdx = curIdx === -1
+        ? (e.shiftKey ? focusables.length - 1 : 0)
+        : (curIdx + (e.shiftKey ? -1 : 1) + focusables.length) % focusables.length;
+      focusables[nextIdx].focus();
+    });
   }
 
   if (input) {

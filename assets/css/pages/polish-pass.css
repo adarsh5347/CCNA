@@ -626,3 +626,45 @@ body.high-contrast td.cheat-val-hosts,
 body.high-contrast td.cheat-val-size {
   color: var(--primitive-yellow-hc);
 }
+
+/* U6: Non-color answer state badge (icon + visible text, rendered only after check/reveal) */
+.opt-status-tag {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.opt-status-tag.is-correct {
+  background: color-mix(in srgb, var(--color-success) 18%, transparent);
+  color: var(--color-success);
+  border: 1px solid color-mix(in srgb, var(--color-success) 45%, transparent);
+}
+
+.opt-status-tag.is-wrong {
+  background: color-mix(in srgb, var(--color-danger) 18%, transparent);
+  color: var(--color-danger);
+  border: 1px solid color-mix(in srgb, var(--color-danger) 45%, transparent);
+}
+
+html[data-theme="light"] body:not(.high-contrast) .opt-status-tag.is-correct {
+  color: var(--primitive-green-700);
+  border-color: color-mix(in srgb, var(--primitive-green-700) 45%, transparent);
+}
+
+html[data-theme="light"] body:not(.high-contrast) .opt-status-tag.is-wrong {
+  color: var(--primitive-red-700);
+  border-color: color-mix(in srgb, var(--primitive-red-700) 45%, transparent);
+}
+
+body.high-contrast .opt-status-tag {
+  background: var(--primitive-neutral-1000);
+  color: var(--primitive-yellow-hc);
+  border: 1px solid var(--primitive-neutral-0);
+}

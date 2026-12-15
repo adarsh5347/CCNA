@@ -226,8 +226,130 @@ async function run() {
     assert(engineOk.onEngine, "Clicking #startStudy did not activate #engine");
     assert(!engineOk.toastHitsBadges, "Mobile toast notification overlapped question badges on #engine");
 
+    // ─── U6 Behavior Assertion: Answer feedback pairs color with icon + visible text ───
+    const u6Res = await cdp.eval(`(() => {
+      const radio = document.querySelector("#questionArea input[type='radio']");
+      const showBtn = document.getElementById("showAnswerBtn");
+      if (radio) radio.click();
+      else if (showBtn) showBtn.click();
+      const tag = document.querySelector("#questionArea .opt.correct .opt-status-tag");
+      return {
+        hasTag: Boolean(tag),
+        hasSvg: Boolean(tag && tag.querySelector("svg")),
+        text: tag ? tag.textContent.trim() : ""
+      };
+    })()`);
+    assert(u6Res.hasTag && u6Res.hasSvg && /Correct/i.test(u6Res.text), `U6 answer feedback missing icon/text: ${JSON.stringify(u6Res)}`);
+
+    // ─── U1 Behavior Assertion: Swipe edge guard, vertical axis lock, and valid horizontal navigation ───
+    const u1Res = await cdp.eval(`(async () => {
+      const qa = document.getElementById("questionArea");
+      const getQ = () => document.getElementById("qCounter")?.textContent || "";
+      const fireSwipe = (x1, y1, x2, y2) => {
+        const mk = (x, y) => new Touch({ identifier: 1, target: qa, clientX: x, clientY: y, pageX: x, pageY: y });
+        const t1 = mk(x1, y1);
+        const tm = mk(Math.round((x1 + x2) / 2), Math.round((y1 + y2) / 2));
+        const t2 = mk(x2, y2);
+        qa.dispatchEvent(new TouchEvent("touchstart", { touches: [t1], targetTouches: [t1], changedTouches: [t1], bubbles: true }));
+        qa.dispatchEvent(new TouchEvent("touchmove", { touches: [tm], targetTouches: [tm], changedTouches: [tm], bubbles: true }));
+        qa.dispatchEvent(new TouchEvent("touchmove", { touches: [t2], targetTouches: [t2], changedTouches: [t2], bubbles: true }));
+        qa.dispatchEvent(new TouchEvent("touchend", { touches: [], targetTouches: [], changedTouches: [t2], bubbles: true }));
+      };
+      const q0 = getQ();
+      fireSwipe(12, 360, 180, 362); // left edge <=24px must be ignored
+      const afterEdge = getQ();
+      fireSwipe(200, 420, 215, 260); // vertical scroll must not navigate
+      const afterVert = getQ();
+      fireSwipe(320, 360, 170, 364); // valid horizontal left swipe -> Next Q
+      const afterValid = getQ();
+      return { q0, afterEdge, afterVert, afterValid };
+    })()`);
+    assert.equal(u1Res.afterEdge, u1Res.q0, `U1 left-edge swipe changed question: ${JSON.stringify(u1Res)}`);
+    assert.equal(u1Res.afterVert, u1Res.q0, `U1 vertical gesture changed question: ${JSON.stringify(u1Res)}`);
+    assert.notEqual(u1Res.afterValid, u1Res.q0, `U1 valid horizontal swipe did not advance question: ${JSON.stringify(u1Res)}`);
+
+    // ─── U2 Behavior Assertion: Labs keyboard hides nav, autocomplete keeps input focus, route cleanup works ───
+    await cdp.eval(`window.setPage("labs", false);`);
+    await sleep(180);
+    const u2Res = await cdp.eval(`(() => {
+      const inp = document.getElementById("labManualCliInput");
+      inp.focus();
+      inp.click();
+      const kbdOpen = document.body.classList.contains("mobile-labs-kbd-open");
+      const navDisp = getComputedStyle(document.getElementById("mobileBottomNav")).display;
+      inp.value = "sw";
+      inp.dispatchEvent(new Event("input", { bubbles: true }));
+      const chip = document.querySelector(".ios-autocomplete-row .ios-ac-chip");
+      let keptFocus = false;
+      let valAfter = "";
+      if (chip) {
+        chip.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+        chip.click();
+        keptFocus = document.activeElement === inp;
+        valAfter = inp.value;
+      }
+      window.setPage("home", false);
+      const cleanedUp = !document.body.classList.contains("mobile-labs-kbd-open");
+      return { kbdOpen, navDisp, hasChip: Boolean(chip), keptFocus, valAfter, cleanedUp };
+    })()`);
+    assert(u2Res.kbdOpen && u2Res.navDisp === "none", `U2 labs keyboard did not hide bottom nav: ${JSON.stringify(u2Res)}`);
+    assert(u2Res.hasChip && u2Res.keptFocus && u2Res.valAfter.includes("switchport"), `U2 autocomplete chip failed focus/insert: ${JSON.stringify(u2Res)}`);
+    assert(u2Res.cleanedUp, `U2 labs keyboard state not cleaned up on route change: ${JSON.stringify(u2Res)}`);
+
+    // ─── U3 Behavior Assertion: Sheet drag threshold, snap-back, scroll lock, and focus restoration ───
+    await sleep(120);
+    const u3Res = await cdp.eval(`(() => {
+      const moreBtn = document.querySelector('#mobileBottomNav [data-mobile-nav="more"]');
+      moreBtn.click();
+      const sheet = document.getElementById("mobileMoreSheet");
+      const handle = sheet.querySelector(".mobile-more-handle");
+      const locked = document.body.classList.contains("more-sheet-open");
+      const focusInside = sheet.contains(document.activeElement);
+      const dragSheet = (dy) => {
+        const r = handle.getBoundingClientRect();
+        const mk = (y) => new Touch({ identifier: 2, target: handle, clientX: r.left + 10, clientY: y, pageX: r.left + 10, pageY: y });
+        const t1 = mk(r.top + 4);
+        const t2 = mk(r.top + 4 + dy);
+        handle.dispatchEvent(new TouchEvent("touchstart", { touches: [t1], targetTouches: [t1], changedTouches: [t1], bubbles: true }));
+        handle.dispatchEvent(new TouchEvent("touchmove", { touches: [t2], targetTouches: [t2], changedTouches: [t2], bubbles: true }));
+        handle.dispatchEvent(new TouchEvent("touchend", { touches: [], targetTouches: [], changedTouches: [t2], bubbles: true }));
+      };
+      dragSheet(35); // below 30% -> must remain open
+      const stayedOpen = !sheet.classList.contains("hidden");
+      dragSheet(260); // past 30% -> must dismiss & restore focus
+      const closed = sheet.classList.contains("hidden");
+      const focusRestored = document.activeElement === moreBtn;
+      return { locked, focusInside, stayedOpen, closed, focusRestored };
+    })()`);
+    assert(u3Res.locked && u3Res.focusInside && u3Res.stayedOpen && u3Res.closed && u3Res.focusRestored, `U3 sheet dismiss/focus failed: ${JSON.stringify(u3Res)}`);
+
+    // ─── U4 Behavior Assertion: Header auto-hide directional hysteresis & top-96px always-visible ───
+    const u4Res = await cdp.eval(`(async () => {
+      const waitFrame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const hdr = document.querySelector("header.topbar");
+      window.scrollTo(0, 0);
+      await waitFrame();
+      const atTop = !hdr.classList.contains("mobile-header-hidden");
+      window.scrollTo(0, 220);
+      window.dispatchEvent(new Event("scroll"));
+      await waitFrame();
+      const hidDown = hdr.classList.contains("mobile-header-hidden");
+      window.scrollTo(0, 215); // 5px up < 10px hysteresis -> stay hidden
+      window.dispatchEvent(new Event("scroll"));
+      await waitFrame();
+      const heldHysteresis = hdr.classList.contains("mobile-header-hidden");
+      window.scrollTo(0, 190); // 25px up >= 10px -> reveal
+      window.dispatchEvent(new Event("scroll"));
+      await waitFrame();
+      const revealedUp = !hdr.classList.contains("mobile-header-hidden");
+      window.scrollTo(0, 0);
+      await waitFrame();
+      return { atTop, hidDown, heldHysteresis, revealedUp };
+    })()`);
+    assert(u4Res.atTop && u4Res.hidDown && u4Res.heldHysteresis && u4Res.revealedUp, `U4 header hysteresis failed: ${JSON.stringify(u4Res)}`);
+
     assert.equal(cdp.pageErrors.length, 0, `Page errors: ${JSON.stringify(cdp.pageErrors)}`);
-    console.log("PASS: Mobile & Desktop UI Geometry + Header + Toast + Study/Spaced-Repetition regression suite (8 viewports x 9 pages + engine)");
+    console.log("PASS: Mobile & Desktop UI Geometry + Header + Toast + U1/U2/U3/U4/U6 behavior + Study/Spaced-Repetition regression suite (8 viewports x 9 pages + engine)");
   } finally {
     if (cdp) cdp.close();
     try { proc.kill(); } catch {}

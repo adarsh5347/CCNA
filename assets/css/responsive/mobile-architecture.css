@@ -345,7 +345,7 @@
 
   /* ─── 2. DEDICATED 5-TAB MOBILE BOTTOM NAVIGATION (Apple iOS Tab Bar) ─── */
   .mobile-bottom-nav {
-    display: grid !important;
+    display: grid;
     grid-template-columns: repeat(5, 1fr) !important;
     align-items: center !important;
     gap: 2px !important;

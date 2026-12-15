@@ -442,6 +442,8 @@
     transition: border-color 140ms ease, background-color 140ms ease;
   }
 
+  /* U10: Mirror :has(input:checked) via JS .is-checked class for older iOS */
+  #domainChecks.checks-compact-grid label.is-checked,
   #domainChecks.checks-compact-grid label:has(input:checked) {
     border-color: var(--color-tint);
     background: color-mix(in srgb, var(--color-tint) 12%, transparent);
@@ -546,13 +548,164 @@
     color: var(--color-tint-text);
   }
 
+  /* U1: Live swipe transform & snap-back via CSS custom property (transform/opacity only) */
+  #questionArea.is-swiping {
+    transform: translateX(var(--swipe-x, 0px));
+    transition: none;
+  }
+
+  #questionArea.is-swipe-snapback {
+    transform: translateX(0);
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* U2: Labs keyboard open state & compact 320x568 terminal stack */
+  body.mobile-labs-kbd-open #mobileBottomNav.mobile-bottom-nav,
+  body.mobile-labs-kbd-open #btnScrollTop.scroll-top-fab {
+    display: none;
+  }
+
+  body.mobile-labs-kbd-open #labs .mobile-lab-cli-bar {
+    bottom: 0;
+    gap: 6px;
+    padding: 4px 0;
+  }
+
+  body.mobile-labs-kbd-open #labs #labCliOutput.lab-cli-output {
+    min-height: 76px;
+    max-height: 36svh;
+  }
+
+  #labs .lab-terminal-card {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  #labs .mobile-lab-cli-bar {
+    gap: 6px;
+    padding: 6px 0;
+  }
+
+  /* U3: Sheet drag & smooth snap-back via CSS custom property */
+  .mobile-more-sheet.is-sheet-dragging,
+  .modal-overlay .card.is-sheet-dragging {
+    transform: translateY(var(--sheet-y, 0px));
+    transition: none;
+    animation: none;
+  }
+
+  .mobile-more-sheet.is-sheet-snapback,
+  .modal-overlay .card.is-sheet-snapback {
+    transform: translateY(0);
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    animation: none;
+  }
+
+  /* U5: Keep sticky header from covering scrolled .expl-panel */
+  body[data-active-page="engine"] .expl-panel {
+    scroll-margin-top: var(--space-4);
+  }
+
+  /* U7: Persistent swipe coach mark positioned cleanly above .exam-footer (never over footer) */
+  .mobile-swipe-coach {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--bottom-nav-height, 64px) + var(--safe-bottom) + 8px);
+    transform: translateX(-50%);
+    z-index: 9900;
+    padding: 4px 12px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-elevated);
+    border: 1px solid var(--color-separator-strong);
+    color: var(--color-secondary-label);
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  /* U8: Reserve avatar & auth dimensions + lift #btnScrollTop clear of Labs bar */
+  header.topbar #authContainer.auth-container {
+    min-height: 44px;
+    min-width: 56px;
+    justify-content: flex-end;
+  }
+
+  header.topbar #userPhoto.user-photo {
+    min-width: 30px;
+    min-height: 30px;
+    object-fit: cover;
+    cursor: pointer;
+  }
+
+  body[data-active-page="labs"] #btnScrollTop.scroll-top-fab {
+    bottom: calc(var(--bottom-nav-height, 64px) + var(--safe-bottom) + 124px);
+  }
+
+  /* U9: Touch hygiene — prevent callout/selection on tappable chrome, preserve copyable text in explanations & CLI */
+  body[data-active-page="engine"] .opt,
+  body[data-active-page="engine"] label.opt,
+  #mobileBottomNav .mobile-nav-item,
+  .ios-qkey,
+  .ios-ac-chip {
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .expl-panel,
+  .expl-panel *,
+  pre,
+  code,
+  #labCliOutput,
+  .cli-block,
+  .block.cli {
+    user-select: text;
+    -webkit-user-select: text;
+    -webkit-touch-callout: default;
+  }
+
+  /* U12: Engine empty state card & slim non-blocking offline banner */
+  #engineEmptyState.engine-empty-state {
+    text-align: center;
+    padding: 28px 18px;
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  #engineEmptyState h2 {
+    margin: 0;
+    font-size: 18px;
+    color: var(--color-label);
+  }
+
+  #engineEmptyState p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--color-secondary-label);
+    max-width: 32ch;
+  }
+
+  #offlineStatusBanner.offline-status-banner {
+    padding: 5px 10px;
+    font-size: 11.5px;
+    line-height: 1.3;
+  }
+
   /* ─── 9. Reduced Motion Safeguard ────────────────────────────────────── */
   @media (prefers-reduced-motion: reduce) {
     header.topbar,
     #mobileBottomNav .mobile-nav-item,
     #mobileBottomNav .mobile-nav-item svg,
     body[data-active-page="engine"] .opt,
-    .modal-overlay .card {
+    .modal-overlay .card,
+    #questionArea.is-swipe-snapback,
+    .mobile-more-sheet.is-sheet-snapback,
+    .modal-overlay .card.is-sheet-snapback,
+    .mobile-swipe-hint {
       transition: none;
       animation: none;
     }
@@ -560,6 +713,26 @@
     #mobileBottomNav .mobile-nav-item:active,
     body[data-active-page="engine"] .opt:active {
       transform: none;
+    }
+  }
+}
+
+/* U10: Opaque high-contrast fallback when backdrop-filter is unsupported (mobile <= 768px only) */
+@media (max-width: 768px) {
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    header.topbar,
+    #mobileBottomNav.mobile-bottom-nav {
+      background: var(--surface-card);
+    }
+
+    html[data-theme="light"] body:not(.high-contrast) header.topbar,
+    html[data-theme="light"] body:not(.high-contrast) #mobileBottomNav.mobile-bottom-nav {
+      background: var(--primitive-neutral-0);
+    }
+
+    body.high-contrast header.topbar,
+    body.high-contrast #mobileBottomNav.mobile-bottom-nav {
+      background: var(--primitive-neutral-1000);
     }
   }
 }
