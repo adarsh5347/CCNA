@@ -755,6 +755,23 @@ export function markCurrent() {
   renderNavigator();
 }
 
+function scrollToExplanationIfMobile() {
+  if (window.innerWidth > 768) return;
+  setTimeout(() => {
+    const qArea = byId("questionArea");
+    const expl = qArea?.querySelector(".expl-panel");
+    if (!qArea || !expl) return;
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const delta = expl.getBoundingClientRect().top - qArea.getBoundingClientRect().top;
+    const targetTop = Math.max(0, qArea.scrollTop + delta - 16);
+    if (typeof qArea.scrollTo === "function") {
+      qArea.scrollTo({ top: targetTop, behavior: reduced ? "auto" : "smooth" });
+    } else {
+      qArea.scrollTop = targetTop;
+    }
+  }, 60);
+}
+
 export function revealCurrentAnswer() {
   const s = state.session;
   if (!s || s.submitted || s.timerPaused) return;
@@ -763,6 +780,7 @@ export function revealCurrentAnswer() {
   persistSession();
   renderNavigator();
   renderQuestion();
+  scrollToExplanationIfMobile();
 }
 
 export function jumpToSubmittedQuestion(idx) {
@@ -1380,16 +1398,7 @@ export function instantStudyFeedback(e) {
   persistSession();
   renderQuestion();
   renderHome();
-  // Mobile UX: smoothly bring the newly rendered explanation card into view
-  if (window.innerWidth <= 768) {
-    requestAnimationFrame(() => {
-      const expl = byId("questionArea")?.querySelector(".expl-block, .explanation-box, .feedback-banner");
-      if (expl) {
-        const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        expl.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
-      }
-    });
-  }
+  scrollToExplanationIfMobile();
 }
 
 export function nextQuestion() {
