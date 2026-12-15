@@ -38,7 +38,7 @@
     gap: 8px !important;
   }
   .container {
-    padding-bottom: calc(80px + var(--safe-bottom)) !important;
+    padding-bottom: 20px;
   }
   .topology-main {
     overflow-x: auto !important;

@@ -55,8 +55,9 @@
 
   #mobileBottomNav .mobile-nav-item {
     position: relative;
-    gap: 3px;
-    transition: transform 140ms var(--easing-standard), color 140ms var(--easing-standard);
+    gap: 4px;
+    border-radius: 12px;
+    transition: transform 140ms var(--easing-standard), color 140ms var(--easing-standard), background-color 180ms var(--easing-standard);
   }
 
   #mobileBottomNav .mobile-nav-item:active {
@@ -64,17 +65,32 @@
   }
 
   #mobileBottomNav .mobile-nav-item svg {
-    padding: 4px 14px;
-    width: 48px;
-    height: 28px;
-    border-radius: 999px;
-    box-sizing: border-box;
-    transition: background-color 180ms var(--easing-standard), transform 180ms var(--easing-standard);
+    width: 21px;
+    height: 21px;
+    padding: 0;
+    border-radius: 0;
+    stroke: currentColor;
+    fill: none;
+    flex-shrink: 0;
+    display: block;
+    overflow: visible;
   }
 
-  #mobileBottomNav .mobile-nav-item.active svg {
-    background: color-mix(in srgb, var(--color-tint) 18%, transparent);
+  #mobileBottomNav .mobile-nav-item.active {
+    background: color-mix(in srgb, var(--color-tint) 14%, transparent);
     color: var(--color-tint-text);
+  }
+
+  #mobileBottomNav .mobile-nav-item.active::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 24px;
+    height: 2.5px;
+    border-radius: 999px;
+    background: var(--color-tint-text);
   }
 
   #mobileBottomNav .mobile-nav-item.active span {
@@ -82,12 +98,48 @@
     color: var(--color-tint-text);
   }
 
-  body.high-contrast #mobileBottomNav .mobile-nav-item.active svg {
+  body.high-contrast #mobileBottomNav .mobile-nav-item.active {
     background: var(--primitive-neutral-0);
     color: var(--primitive-neutral-1000);
   }
 
+  body.high-contrast #mobileBottomNav .mobile-nav-item.active span,
+  body.high-contrast #mobileBottomNav .mobile-nav-item.active svg {
+    color: var(--primitive-neutral-1000);
+  }
+
   /* ─── 4. Mobile Home Dashboard: Compact Above-the-Fold & Snap Strips ─── */
+  #home .noc-telemetry-ribbon {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 10.5px;
+    line-height: 1.25;
+    margin-bottom: 12px;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  #home .noc-telemetry-ribbon > :nth-child(4),
+  #home .noc-telemetry-ribbon > :nth-child(5) {
+    display: none;
+  }
+
+  #mainContent.container {
+    padding-bottom: 20px;
+  }
+
+  #home .home-closing-cta {
+    margin-bottom: 0;
+  }
+
+  .site-footer {
+    margin-top: 12px;
+  }
   #home .home-hero {
     padding: 18px 16px;
     margin-bottom: 14px;

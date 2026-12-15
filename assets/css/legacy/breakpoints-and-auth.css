@@ -243,8 +243,8 @@
     padding: 6px;
   }
   .container {
-    padding: 12px !important;
-    padding-bottom: calc(70px + var(--safe-bottom)) !important;
+    padding: 12px;
+    padding-bottom: 20px;
   }
   .hero {
     padding: 16px;
