@@ -613,7 +613,7 @@ select:focus, input:focus, textarea:focus {
 
 .card, .stat {
   position: relative;
-  transition: border-color 0.2s ease, background-color 0.2s ease !important;
+  transition: border-color 0.16s ease;
 }
 
 @media (hover: hover) {

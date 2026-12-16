@@ -1684,7 +1684,7 @@ function initLabSelector() {
   if (jumpTermBtn) {
     jumpTermBtn.addEventListener("click", () => {
       playNetSound("click");
-      byId("labWorkspace")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      byId("labWorkspace")?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
       byId("labManualCliInput")?.focus({ preventScroll: true });
     });
   }
@@ -2723,9 +2723,13 @@ function setupMobileErgonomics() {
     const coach = byId("mobileSwipeCoach");
     if (!coach) return;
     const onEngine = document.body.dataset.activePage === "engine" && Boolean(state.session && !state.session.submitted);
-    const shouldShow = isMobileViewport() && onEngine && getSwipeCoachCount() < 2;
+    const qVisible = !byId("questionArea")?.classList.contains("hidden") &&
+      byId("reviewArea")?.classList.contains("hidden") &&
+      byId("resultArea")?.classList.contains("hidden");
+    const shouldShow = isMobileViewport() && onEngine && qVisible && getSwipeCoachCount() < 2;
     coach.classList.toggle("hidden", !shouldShow);
   };
+  window.syncSwipeCoachVisibility = syncSwipeCoachVisibility;
   const recordSuccessfulSwipe = () => {
     const next = getSwipeCoachCount() + 1;
     try { localStorage.setItem(SWIPE_COACH_KEY, String(next)); } catch {}

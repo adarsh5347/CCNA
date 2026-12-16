@@ -213,6 +213,7 @@ export function openReview() {
   ra.classList.remove("hidden");
   byId("questionArea")?.classList.add("hidden");
   byId("resultArea")?.classList.add("hidden");
+  if (typeof window.syncSwipeCoachVisibility === "function") window.syncSwipeCoachVisibility();
 
   ra.scrollTop = 0;
   window.scrollTo(0, 0);

@@ -164,9 +164,9 @@
     padding: 0 14px;
     font-size: 13px;
     font-weight: 600 !important;
-    color: #ffffff !important;
-    background: var(--color-tint) !important;
-    border: none !important;
+    color: #ffffff;
+    background: var(--color-tint);
+    border: none;
     border-radius: 8px !important;
     box-shadow: none !important;
     white-space: nowrap !important;

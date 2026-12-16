@@ -192,28 +192,28 @@ html[data-theme="light"] body:not(.high-contrast) .badge {
 }
 
 html[data-theme="light"] body:not(.high-contrast) .badge:nth-of-type(2n) {
-  color: #b45309 !important;
+  color: #92400e !important;
   background: rgba(245, 158, 11, 0.10) !important;
   border-color: rgba(245, 158, 11, 0.28) !important;
 }
 
 html[data-theme="light"] body:not(.high-contrast) .badge.badge-success,
 html[data-theme="light"] body:not(.high-contrast) .badge.status-ok {
-  color: #15803d !important;
+  color: #166534 !important;
   background: rgba(34, 197, 94, 0.10) !important;
   border-color: rgba(34, 197, 94, 0.28) !important;
 }
 
 html[data-theme="light"] body:not(.high-contrast) .badge.badge-warning,
 html[data-theme="light"] body:not(.high-contrast) .badge.status-warn {
-  color: #b45309 !important;
+  color: #92400e !important;
   background: rgba(245, 158, 11, 0.10) !important;
   border-color: rgba(245, 158, 11, 0.28) !important;
 }
 
 html[data-theme="light"] body:not(.high-contrast) .badge.badge-danger,
 html[data-theme="light"] body:not(.high-contrast) .badge.status-danger {
-  color: #dc2626 !important;
+  color: #b91c1c !important;
   background: rgba(239, 68, 68, 0.10) !important;
   border-color: rgba(239, 68, 68, 0.28) !important;
 }
@@ -364,12 +364,12 @@ html[data-theme="light"] body:not(.high-contrast) button.secondary,
 html[data-theme="light"] body:not(.high-contrast) button.btn-secondary,
 html[data-theme="light"] body:not(.high-contrast) a.btn-secondary,
 html[data-theme="light"] body:not(.high-contrast) .btn-secondary {
-  color: #1d1d1f !important;
-  border-color: rgba(0, 0, 0, 0.14) !important;
-  background: rgba(0, 0, 0, 0.04) !important;
+  color: #1d1d1f;
+  border-color: rgba(0, 0, 0, 0.14);
+  background: rgba(0, 0, 0, 0.04);
 }
 
-html[data-theme="light"] body:not(.high-contrast) button.ghost:not(.nav-btn):not(.nav-util-btn),
+html[data-theme="light"] body:not(.high-contrast) button.ghost:not(.nav-btn):not(.nav-util-btn):not(.btn-copy-cmd),
 html[data-theme="light"] body:not(.high-contrast) button.btn-ghost,
 html[data-theme="light"] body:not(.high-contrast) a.btn-ghost {
   color: var(--primitive-neutral-850);
@@ -382,6 +382,12 @@ html[data-theme="light"] body:not(.high-contrast) .noc-dark-surface button.ghost
   color: var(--primitive-neutral-100);
   border-color: color-mix(in srgb, var(--primitive-neutral-0) 22%, transparent);
   background: color-mix(in srgb, var(--primitive-neutral-0) 8%, transparent);
+}
+
+html[data-theme="light"] body:not(.high-contrast) .noc-dark-surface button.secondary.active {
+  color: var(--primitive-neutral-0);
+  border-color: var(--primitive-blue-400);
+  background: color-mix(in srgb, var(--primitive-blue-500) 28%, transparent);
 }
 
 html[data-theme="light"] body:not(.high-contrast) .noc-dark-surface .topology-selector {
@@ -762,7 +768,7 @@ html[data-theme="light"] body:not(.high-contrast) .domain-sub-metric,
 html[data-theme="light"] body:not(.high-contrast) .badge-card-desc,
 html[data-theme="light"] body:not(.high-contrast) .trend-sparkline-header,
 html[data-theme="light"] body:not(.high-contrast) .achievements-xp-meta {
-  color: #86868b !important;
+  color: #515154;
 }
 
 html[data-theme="light"] body:not(.high-contrast) .readiness-prob-box,
@@ -830,7 +836,7 @@ html[data-theme="light"] body:not(.high-contrast) .next-focus-desc {
 html[data-theme="light"] body:not(.high-contrast) .next-focus-label,
 html[data-theme="light"] body:not(.high-contrast) .focus-acc-pill,
 html[data-theme="light"] body:not(.high-contrast) .domain-focus-pill {
-  color: #b45309 !important;
-  background: rgba(245, 158, 11, 0.14) !important;
-  border-color: rgba(245, 158, 11, 0.32) !important;
+  color: #92400e;
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.32);
 }

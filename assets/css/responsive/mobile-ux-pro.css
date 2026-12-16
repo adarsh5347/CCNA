@@ -99,13 +99,17 @@
   }
 
   body.high-contrast #mobileBottomNav .mobile-nav-item.active {
-    background: var(--primitive-neutral-0);
-    color: var(--primitive-neutral-1000);
+    background: var(--primitive-neutral-1000);
+    color: var(--primitive-yellow-hc);
+  }
+
+  body.high-contrast #mobileBottomNav .mobile-nav-item.active::before {
+    background: var(--primitive-yellow-hc);
   }
 
   body.high-contrast #mobileBottomNav .mobile-nav-item.active span,
   body.high-contrast #mobileBottomNav .mobile-nav-item.active svg {
-    color: var(--primitive-neutral-1000);
+    color: var(--primitive-yellow-hc);
   }
 
   /* ─── 4. Mobile Home Dashboard: Compact Above-the-Fold & Snap Strips ─── */
@@ -737,9 +741,19 @@
   }
 }
 
+@media (max-width: 430px) {
+  header.topbar #authContainer.auth-container {
+    min-width: 44px;
+  }
+  header.topbar #btnSignIn:not(.hidden) {
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+}
+
 @media (max-width: 380px) {
   header.topbar #btnSignIn:not(.hidden) {
-    padding: 4px 8px;
-    font-size: 11px;
+    padding: 4px 6px;
+    font-size: 10.5px;
   }
 }

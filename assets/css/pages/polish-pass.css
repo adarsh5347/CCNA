@@ -502,32 +502,6 @@ body.high-contrast :is(button, a, input, select, textarea, summary, [role="butto
   }
 }
 
-@media (max-width: 430px) {
-  header.topbar .nav-util-btn,
-  .topbar-utils .nav-util-btn,
-  #btnMuteToggle,
-  #btnToggleContrast,
-  #btnThemeToggle {
-    width: 36px;
-    min-width: 36px;
-    height: 44px;
-    min-height: 44px;
-  }
-}
-
-@media (max-width: 380px) {
-  header.topbar .nav-util-btn,
-  .topbar-utils .nav-util-btn,
-  #btnMuteToggle,
-  #btnToggleContrast,
-  #btnThemeToggle {
-    width: 29px;
-    min-width: 29px;
-    height: 44px;
-    min-height: 44px;
-  }
-}
-
 /* ==========================================================================
    WCAG 2.2 AA CONTRAST FIXES (Dark, Light, High-Contrast)
    ========================================================================== */
@@ -541,9 +515,26 @@ body.high-contrast :is(button, a, input, select, textarea, summary, [role="butto
   color: var(--color-label);
 }
 
+.resume-banner .badge,
+.resume-banner-badge {
+  color: var(--primitive-blue-300);
+  border-color: color-mix(in srgb, var(--primitive-blue-300) 45%, transparent);
+  margin: 0;
+}
+
+.guide-meta-pill[data-domain-accent],
+.video-domain-tag {
+  color: color-mix(in srgb, var(--domain-accent, var(--primitive-blue-300)) 58%, #ffffff);
+}
+
 #engine .exam-footer button.primary,
 #engine #saveNext {
   background: var(--primitive-blue-600);
+  color: var(--primitive-neutral-0);
+}
+
+#engine .exam-footer #submitSession.exam-submit-btn {
+  background: #b45309;
   color: var(--primitive-neutral-0);
 }
 
@@ -552,9 +543,18 @@ html[data-theme="light"] body:not(.high-contrast) {
   --color-tint-text: var(--primitive-blue-700);
 }
 
-html[data-theme="light"] body:not(.high-contrast) .ticker-sep,
 html[data-theme="light"] body:not(.high-contrast) .badge.badge-neutral {
   color: var(--primitive-neutral-700);
+}
+
+html[data-theme="light"] body:not(.high-contrast) .noc-dark-surface .ticker-sep,
+html[data-theme="light"] body:not(.high-contrast) .noc-dark-surface .vlsm-bit-tip {
+  color: #cbd5e1;
+}
+
+html[data-theme="light"] body:not(.high-contrast) .guide-meta-pill[data-domain-accent],
+html[data-theme="light"] body:not(.high-contrast) .video-domain-tag {
+  color: color-mix(in srgb, var(--domain-accent, var(--primitive-blue-700)) 55%, #000000);
 }
 
 html[data-theme="light"] body:not(.high-contrast) #nocSimulatorSection button.ghost {
@@ -574,8 +574,7 @@ html[data-theme="light"] body:not(.high-contrast) .vlsm-cidr-badge {
   color: var(--primitive-blue-700);
 }
 
-html[data-theme="light"] body:not(.high-contrast) .labs-hero-desc,
-html[data-theme="light"] body:not(.high-contrast) .vlsm-bit-tip {
+html[data-theme="light"] body:not(.high-contrast) .labs-hero-desc {
   color: var(--primitive-neutral-700);
 }
 
@@ -625,6 +624,19 @@ body.high-contrast .cheat-sheet-row.highlighted-row td.cheat-val-size {
 body.high-contrast td.cheat-val-hosts,
 body.high-contrast td.cheat-val-size {
   color: var(--primitive-yellow-hc);
+}
+
+body.high-contrast .achievements-level-badge {
+  background: var(--primitive-neutral-0);
+  color: var(--primitive-neutral-1000);
+}
+
+body.high-contrast .resume-banner .badge,
+body.high-contrast .guide-meta-pill[data-domain-accent],
+body.high-contrast .video-domain-tag {
+  background: var(--primitive-neutral-1000);
+  color: var(--primitive-yellow-hc);
+  border: 1px solid var(--primitive-neutral-0);
 }
 
 /* U6: Non-color answer state badge (icon + visible text, rendered only after check/reveal) */

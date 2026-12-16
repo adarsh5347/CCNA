@@ -902,9 +902,9 @@ html[data-theme="light"] body:not(.high-contrast) #questionArea .match-left code
 }
 
 .exam-submit-btn {
-  background: #d97706 !important;
-  border-color: #f59e0b !important;
-  color: #ffffff !important;
+  background: #b45309;
+  border-color: #d97706;
+  color: #ffffff;
 }
 
 /* ─── 7. Pre-Submit Review Screen & Post-Submit Results / Review ───────── */
@@ -1277,7 +1277,8 @@ html[data-theme="light"] body:not(.high-contrast) .er-kpi {
 html[data-theme="light"] body:not(.high-contrast) .exam-brief-section h3,
 html[data-theme="light"] body:not(.high-contrast) .exam-brief-list,
 html[data-theme="light"] body:not(.high-contrast) .exam-confirm-copy p,
-html[data-theme="light"] body:not(.high-contrast) .exam-spec-pill span {
+html[data-theme="light"] body:not(.high-contrast) .exam-spec-pill span,
+html[data-theme="light"] body:not(.high-contrast) .q-format-instruction {
   color: #334155;
 }
 

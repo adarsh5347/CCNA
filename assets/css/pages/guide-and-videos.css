@@ -744,6 +744,7 @@
   width: 78px;
 }
 
+button.ghost.btn-copy-cmd,
 .btn-copy-cmd {
   min-height: 30px;
   padding: 4px 10px;

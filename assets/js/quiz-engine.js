@@ -241,7 +241,7 @@ export function renderResumeQuizBanner() {
     <div class="resume-banner-inner">
       <div class="resume-banner-info">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
-          <span class="badge" style="border-color:rgba(0,242,254,0.45);color:var(--brand);margin:0;">⏸ Unfinished Quiz</span>
+          <span class="badge resume-banner-badge">⏸ Unfinished Quiz</span>
           <strong style="font-size:15px;">Resume quiz? — ${safeHTML(saved.title || "Practice Quiz")}</strong>
         </div>
         <p class="muted" style="margin:0; font-size:13px;">
@@ -822,6 +822,7 @@ export function returnToResults() {
   byId("resultArea")?.classList.remove("hidden");
   const examFooter = byId("examFooter") || document.querySelector(".exam-footer");
   if (examFooter) examFooter.style.display = "none";
+  if (typeof window.syncSwipeCoachVisibility === "function") window.syncSwipeCoachVisibility();
   window.scrollTo(0, 0);
 }
 
@@ -1243,6 +1244,7 @@ export function renderQuestion() {
   }
   requestAnimationFrame(() => {
     if (window.setupScrollCollapseHeader) window.setupScrollCollapseHeader();
+    if (typeof window.syncSwipeCoachVisibility === "function") window.syncSwipeCoachVisibility();
   });
 }
 
@@ -1706,6 +1708,7 @@ export function submitSession(force) {
   byId("questionArea")?.classList.add("hidden");
   const examFooter = byId("examFooter") || document.querySelector(".exam-footer");
   if (examFooter) examFooter.style.display = "none";
+  if (typeof window.syncSwipeCoachVisibility === "function") window.syncSwipeCoachVisibility();
 
   window.scrollTo(0, 0);
 

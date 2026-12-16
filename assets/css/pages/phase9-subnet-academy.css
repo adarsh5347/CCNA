@@ -1350,9 +1350,9 @@ html[data-theme="light"] body:not(.high-contrast) .legend-chip.legend-bcast { co
   word-break: break-word;
 }
 
-.vlsm-val-accent { color: #38bdf8 !important; }
-.vlsm-val-amber { color: #fbbf24 !important; }
-.vlsm-val-green { color: #34d399 !important; }
+.vlsm-val-accent { color: #38bdf8; }
+.vlsm-val-amber { color: #fbbf24; }
+.vlsm-val-green { color: #34d399; }
 .vlsm-total-sub { font-weight: 500; color: var(--text-muted); }
 
 /* Searchable Cheat Sheet */
