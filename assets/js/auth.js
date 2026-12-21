@@ -2,6 +2,7 @@ import { loginWithGoogle, logout, onAuthChange, saveUserProgress, loadUserProgre
 import { state, STORE, authResolve, safeSetStorage, showToast, createDefaultAnalytics, byId, getLevelInfo, migrateBankVersion, clearSavedSessionStorage, clearPendingCloudSave } from "./core.js?v=78";
 import { loadSubscription, renderSubscriptionBadge, createDefaultSubscription } from "./subscription.js?v=78";
 import { normalizeDateStr } from "./streak.js?v=78";
+import { markCloudDirty, clearCloudDirty, resetRetryBackoff } from "./sync-engine.js?v=93";
 
 // We need these UI functions from app.js / global scope
 function refreshUI() {
@@ -162,10 +163,17 @@ export function setupAuth() {
         // Save progress and report feedback on failure
         saveUserProgress(user.uid, state.analytics)
           .then((synced) => {
-            if (synced) showToast("Telemetry synced to Cloud", "ok");
-            else showToast("Saved locally (cloud sync pending)", "warn", 3500);
+            if (synced) {
+              clearCloudDirty(user.uid);
+              resetRetryBackoff();
+              showToast("Telemetry synced to Cloud", "ok");
+            } else {
+              markCloudDirty(user.uid);
+              showToast("Saved locally (cloud sync pending)", "warn", 3500);
+            }
           })
           .catch((err) => {
+            markCloudDirty(user.uid);
             console.error("Cloud sync failed on login/merge:", err);
             showToast("Local save complete (offline)", "warn");
           });

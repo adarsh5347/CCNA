@@ -226,9 +226,9 @@ export function mergeProgress(local, cloud) {
 
   const merged = { ...local };
 
-  // Take the highest value metrics
+  // Take the highest value metrics and preserve correct <= totalQ invariant
   merged.totalQ = Math.max(local.totalQ || 0, cloud.totalQ || 0);
-  merged.correct = Math.max(local.correct || 0, cloud.correct || 0);
+  merged.correct = Math.min(merged.totalQ, Math.max(local.correct || 0, cloud.correct || 0));
   merged.xp = Math.max(local.xp || 0, cloud.xp || 0);
   merged.studyMin = Math.max(local.studyMin || 0, cloud.studyMin || 0);
   merged.totalTime = Math.max(local.totalTime || 0, cloud.totalTime || 0);
@@ -282,10 +282,13 @@ export function mergeProgress(local, cloud) {
     roas: localPaths.roas || cloudPaths.roas || false
   };
 
-  // Merge missedIds
+  // Merge missedIds & missedKeys
   const localMissed = local.missedIds || [];
   const cloudMissed = cloud.missedIds || [];
   merged.missedIds = Array.from(new Set([...localMissed, ...cloudMissed]));
+  const localMissedKeys = Array.isArray(local.missedKeys) ? local.missedKeys : [];
+  const cloudMissedKeys = Array.isArray(cloud.missedKeys) ? cloud.missedKeys : [];
+  merged.missedKeys = Array.from(new Set([...localMissedKeys, ...cloudMissedKeys]));
   // Question ids are only meaningful within one bank version; if either side is stale, the
   // merged result stays stale so migrateBankVersion() (core.js) will drop the dangling ids.
   merged.bankVersion = Math.min(local.bankVersion || 0, cloud.bankVersion || 0);
@@ -302,9 +305,10 @@ export function mergeProgress(local, cloud) {
   allDomains.forEach((domain) => {
     const l = (local.domain && local.domain[domain]) || { total: 0, correct: 0 };
     const c = (cloud.domain && cloud.domain[domain]) || { total: 0, correct: 0 };
+    const total = Math.max(l.total, c.total);
     merged.domain[domain] = {
-      total: Math.max(l.total, c.total),
-      correct: Math.max(l.correct, c.correct)
+      total,
+      correct: Math.min(total, Math.max(l.correct, c.correct))
     };
   });
 
@@ -317,9 +321,10 @@ export function mergeProgress(local, cloud) {
   allTopics.forEach((topic) => {
     const l = (local.topic && local.topic[topic]) || { total: 0, correct: 0 };
     const c = (cloud.topic && cloud.topic[topic]) || { total: 0, correct: 0 };
+    const total = Math.max(l.total, c.total);
     merged.topic[topic] = {
-      total: Math.max(l.total, c.total),
-      correct: Math.max(l.correct, c.correct)
+      total,
+      correct: Math.min(total, Math.max(l.correct, c.correct))
     };
   });
 
@@ -332,9 +337,10 @@ export function mergeProgress(local, cloud) {
   allChapters.forEach((ch) => {
     const l = (local.chapter && local.chapter[ch]) || { total: 0, correct: 0 };
     const c = (cloud.chapter && cloud.chapter[ch]) || { total: 0, correct: 0 };
+    const total = Math.max(l.total, c.total);
     merged.chapter[ch] = {
-      total: Math.max(l.total, c.total),
-      correct: Math.max(l.correct, c.correct)
+      total,
+      correct: Math.min(total, Math.max(l.correct, c.correct))
     };
   });
 

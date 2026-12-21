@@ -262,8 +262,119 @@ async function build() {
   fs.writeFileSync(path.join(DIST, "_redirects"), cfRedirects, "utf8");
   console.log("[cloudflare] Generated dist/_headers and dist/_redirects");
 
+  await verifyBuildIntegrity(allAssetFiles);
+
   console.log(
     `Build complete: ${(totalRawBytes / 1024).toFixed(1)} KiB -> ${(totalMinBytes / 1024).toFixed(1)} KiB (saved ${((totalRawBytes - totalMinBytes) / 1024).toFixed(1)} KiB raw)`
+  );
+}
+
+async function verifyBuildIntegrity(allAssetFiles) {
+  const jsFiles = allAssetFiles.filter((f) => {
+    const rel = path.relative(ROOT, f).replace(/\\/g, "/");
+    return rel.startsWith("assets/js/") && rel.endsWith(".js");
+  });
+
+  // 1. Verify every relative static/dynamic ESM import resolves & detect split stateful specifiers
+  const importRe = /(?:from\s+|import\s*\(\s*)["'](\.\.?\/[^"']+)["']/g;
+  const specifierMap = new Map(); // resolvedRelPath -> Set(rawQuery)
+  let checkedImports = 0;
+
+  for (const file of jsFiles) {
+    const src = fs.readFileSync(file, "utf8");
+    let m;
+    importRe.lastIndex = 0;
+    while ((m = importRe.exec(src)) !== null) {
+      const rawSpec = m[1];
+      const [relSpec, query = ""] = rawSpec.split("?");
+      const target = path.resolve(path.dirname(file), relSpec);
+      if (!fs.existsSync(target)) {
+        throw new Error(
+          `Integrity check failed: broken import "${rawSpec}" in ${path.relative(ROOT, file).replace(/\\/g, "/")}`
+        );
+      }
+      checkedImports += 1;
+      const normTarget = path.relative(ROOT, target).replace(/\\/g, "/");
+      if (!specifierMap.has(normTarget)) specifierMap.set(normTarget, new Set());
+      specifierMap.get(normTarget).add(query);
+    }
+  }
+
+  // Flag split query strings on shared stateful runtime modules
+  const STATEFUL_MODULES = [
+    "assets/js/core.js",
+    "assets/js/firebase.js",
+    "assets/js/firebase-lazy.js",
+    "assets/js/quiz-engine.js",
+    "assets/js/srs.js",
+    "assets/js/sync-engine.js",
+    "assets/js/bank-meta.js"
+  ];
+  for (const modPath of STATEFUL_MODULES) {
+    const queries = specifierMap.get(modPath);
+    if (queries && queries.size > 1) {
+      throw new Error(
+        `Integrity check failed: split ES module query strings for ${modPath}: ${[...queries].map((q) => (q ? `?${q}` : "<none>")).join(", ")}`
+      );
+    }
+  }
+
+  // 2. Verify sw.js ASSETS covers every emitted JS module and every entry exists in dist/
+  const swSrc = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
+  const assetsStart = swSrc.indexOf("const ASSETS");
+  const assetsEnd = swSrc.indexOf("];", assetsStart);
+  if (assetsStart === -1 || assetsEnd === -1) {
+    throw new Error("Integrity check failed: could not parse ASSETS array in sw.js");
+  }
+  const assetsBlock = swSrc.slice(assetsStart, assetsEnd + 2);
+  const swAssets = new Set([...assetsBlock.matchAll(/'(\/[^']*)'/g)].map((m) => m[1]));
+
+  for (const assetUrl of swAssets) {
+    if (assetUrl === "/") continue;
+    let target = path.join(DIST, assetUrl.replace(/^\//, ""));
+    if (fs.existsSync(target) && fs.statSync(target).isDirectory()) {
+      target = path.join(target, "index.html");
+    }
+    if (!fs.existsSync(target)) {
+      throw new Error(`Integrity check failed: sw.js ASSETS entry missing in dist/: ${assetUrl}`);
+    }
+  }
+
+  for (const file of jsFiles) {
+    const relUrl = "/" + path.relative(ROOT, file).replace(/\\/g, "/");
+    if (!swAssets.has(relUrl)) {
+      throw new Error(`Integrity check failed: JS module missing from sw.js ASSETS precache: ${relUrl}`);
+    }
+  }
+
+  // 3. Verify bank-meta.js exact parity with qb/index.js
+  const metaMod = await import("../assets/js/bank-meta.js");
+  const qbMod = await import("../assets/js/qb/index.js");
+  const bank = qbMod.questionBank;
+  if (metaMod.BANK_STATS.total !== bank.length) {
+    throw new Error(
+      `Integrity check failed: BANK_STATS.total (${metaMod.BANK_STATS.total}) !== questionBank.length (${bank.length})`
+    );
+  }
+  for (const diff of ["Easy", "Medium", "Hard"]) {
+    const actual = bank.filter((q) => q.difficulty === diff).length;
+    if (metaMod.BANK_STATS[diff] !== actual) {
+      throw new Error(
+        `Integrity check failed: BANK_STATS.${diff} (${metaMod.BANK_STATS[diff]}) !== actual (${actual})`
+      );
+    }
+  }
+  for (const dom of metaMod.blueprint) {
+    const actual = bank.filter((q) => q.domain === dom.name).length;
+    if (dom.count !== actual) {
+      throw new Error(
+        `Integrity check failed: blueprint count for "${dom.name}" (${dom.count}) !== actual (${actual})`
+      );
+    }
+  }
+
+  console.log(
+    `[integrity] PASS (${jsFiles.length} JS modules, ${checkedImports} imports, ${swAssets.size} SW assets, ${bank.length} questions verified)`
   );
 }
 

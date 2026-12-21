@@ -18,7 +18,8 @@ import {
   getSavedUnfinishedSession,
   clearSavedSessionStorage
 } from "./core.js?v=78";
-import { blueprint, generateBank } from "./data.js?v=77";
+import { blueprint, BANK_STATS, loadQuestionBankModule, getCachedBankModule } from "./bank-meta.js?v=93";
+import { recordSrsReview, rankSpacedRepetitionPool, getSrsQueueStats } from "./srs.js?v=93";
 import { ccnaVideos } from "./videos.js?v=77";
 import {
   toMMSS,
@@ -296,18 +297,19 @@ export function renderHome() {
 
   if (window.updateHeaderProfile) window.updateHeaderProfile();
 
-  const bankLength = state.bank ? state.bank.length : 0;
-  const easy = state.bank ? state.bank.filter(q => q.difficulty === "Easy").length : 0;
-  const medium = state.bank ? state.bank.filter(q => q.difficulty === "Medium").length : 0;
-  const hard = state.bank ? state.bank.filter(q => q.difficulty === "Hard").length : 0;
+  const hasBank = Array.isArray(state.bank) && state.bank.length > 0;
+  const bankLength = hasBank ? state.bank.length : BANK_STATS.total;
+  const easy = hasBank ? state.bank.filter(q => q.difficulty === "Easy").length : BANK_STATS.Easy;
+  const medium = hasBank ? state.bank.filter(q => q.difficulty === "Medium").length : BANK_STATS.Medium;
+  const hard = hasBank ? state.bank.filter(q => q.difficulty === "Hard").length : BANK_STATS.Hard;
   const targetTotal = blueprint.reduce((s, d) => s + d.count, 0);
-  const coveragePct = Math.round(((bankLength || targetTotal) / targetTotal) * 100);
+  const coveragePct = Math.round((bankLength / targetTotal) * 100);
   renderStatsCards("bankStats", [
-    { k: "Total Questions", v: bankLength || targetTotal },
+    { k: "Total Questions", v: bankLength },
     { k: "Blueprint Coverage", v: `${coveragePct}%` },
-    { k: "Easy", v: easy || 75 },
-    { k: "Medium", v: medium || 101 },
-    { k: "Hard", v: hard || 65 },
+    { k: "Easy", v: easy },
+    { k: "Medium", v: medium },
+    { k: "Hard", v: hard },
     { k: "Question Types", v: "Single / Multi / Matching / Drag / Scenario" }
   ]);
 
@@ -359,7 +361,17 @@ export function renderHome() {
         btn.style.pointerEvents = "none";
       }
     } else {
-      missedQuizInfo.innerHTML = `<strong>Status:</strong> Needs review.<br />You have ${missedCount} incorrect question${missedCount > 1 ? 's' : ''} pending.`;
+      const uid = state.user ? state.user.uid : null;
+      const missedKeys = Array.isArray(state.analytics.missedKeys) && state.analytics.missedKeys.length > 0
+        ? state.analytics.missedKeys
+        : (state.bank && state.bank.length > 0
+          ? state.analytics.missedIds.map((id) => {
+              const found = state.bank.find((q) => q.id === id);
+              return found ? getQuestionKey(found) : String(id);
+            })
+          : state.analytics.missedIds.map(String));
+      const srsStats = getSrsQueueStats(missedKeys, uid);
+      missedQuizInfo.innerHTML = `<strong>Status:</strong> Needs review.<br />You have ${missedCount} review question${missedCount > 1 ? 's' : ''} (${srsStats.dueNow} due now via SM-2).`;
       const btn = byId("startMissedQuiz");
       if (btn) {
         btn.disabled = false;
@@ -448,14 +460,57 @@ export function examSelection() {
 }
 
 export function ensureBank() {
-  if (!state.bank || state.bank.length === 0) {
-    state.bank = generateBank(rand);
+  if (Array.isArray(state.bank) && state.bank.length > 0) return state.bank;
+  const mod = getCachedBankModule();
+  if (mod) {
+    state.bank = mod.generateBank(rand);
+    if (state.analytics) migrateBankVersion(state.analytics, state.bank);
   }
   return state.bank;
 }
 
+let _ensureBankPromise = null;
+export function ensureBankAsync() {
+  if (Array.isArray(state.bank) && state.bank.length > 0) {
+    return Promise.resolve(state.bank);
+  }
+  if (!_ensureBankPromise) {
+    _ensureBankPromise = loadQuestionBankModule()
+      .then((mod) => {
+        if (!Array.isArray(state.bank) || state.bank.length === 0) {
+          state.bank = mod.generateBank(rand);
+          if (state.analytics) migrateBankVersion(state.analytics, state.bank);
+        }
+        return state.bank;
+      })
+      .catch((err) => {
+        _ensureBankPromise = null;
+        console.error("Failed to lazy-load question bank:", err);
+        throw err;
+      });
+  }
+  return _ensureBankPromise;
+}
+
+let _pendingSessionLaunch = false;
+
 export function startChapterSession(chapterId, chapterTitle = "") {
   ensureBank();
+  if (!state.bank || state.bank.length === 0) {
+    if (_pendingSessionLaunch) return;
+    _pendingSessionLaunch = true;
+    showToast("Loading question bank...", "info", 1800);
+    ensureBankAsync()
+      .then(() => {
+        _pendingSessionLaunch = false;
+        startChapterSession(chapterId, chapterTitle);
+      })
+      .catch(() => {
+        _pendingSessionLaunch = false;
+        showToast("Unable to load question bank. Check connection and try again.", "error", 3500);
+      });
+    return;
+  }
   const chQs = shuffle(state.bank.filter((q) => q.chapter === chapterId));
   if (!chQs.length) {
     showToast(`No practice questions found for chapter ${chapterId}.`, "warn", 3500);
@@ -523,6 +578,21 @@ export function startChapterSession(chapterId, chapterTitle = "") {
 
 export function startSession(mode) {
   ensureBank();
+  if (!state.bank || state.bank.length === 0) {
+    if (_pendingSessionLaunch) return;
+    _pendingSessionLaunch = true;
+    showToast("Loading question bank...", "info", 1800);
+    ensureBankAsync()
+      .then(() => {
+        _pendingSessionLaunch = false;
+        startSession(mode);
+      })
+      .catch(() => {
+        _pendingSessionLaunch = false;
+        showToast("Unable to load question bank. Check connection and try again.", "error", 3500);
+      });
+    return;
+  }
   state.bank = shuffle(state.bank);
   let conf;
   if (mode === "study") {
@@ -591,13 +661,14 @@ export function startSession(mode) {
       if (byId("missedQuizCount")) byId("missedQuizCount").value = 10;
     }
     const missedList = state.bank.filter((q) => (state.analytics.missedIds || []).includes(q.id));
+    const uid = state.user ? state.user.uid : null;
     conf = {
       title: "Spaced Repetition Quiz",
-      desc: "Reviewing questions you previously answered incorrectly.",
+      desc: "SM-2 spaced repetition prioritizing due and overdue questions.",
       showFeedback: true,
       hideScoreUntilEnd: false,
       minutes: count * 2,
-      questions: shuffle(missedList).slice(0, count)
+      questions: rankSpacedRepetitionPool(missedList, getQuestionKey, uid).slice(0, count)
     };
   } else {
     conf = {
@@ -795,7 +866,14 @@ export function revealCurrentAnswer() {
   const s = state.session;
   if (!s || s.submitted || s.timerPaused) return;
   if (!s.revealed) s.revealed = {};
+  const wasRevealed = Boolean(s.revealed[s.idx]);
   s.revealed[s.idx] = true;
+  if (!wasRevealed) {
+    const q = s.questions[s.idx];
+    if (q) {
+      recordSrsReview(getQuestionKey(q), false, { revealed: true }, state.user ? state.user.uid : null);
+    }
+  }
   persistSession();
   renderNavigator();
   renderQuestion();
@@ -1132,7 +1210,7 @@ export function renderQuestion() {
 
   // Action bar with Exam-mode answer reveal protection
   if (!isSubmitted) {
-    const needsCheckBtn = s.mode === "study" && !isChecked && !isRevealed && (isMulti || q.type === "matching" || q.type === "dragdrop");
+    const needsCheckBtn = Boolean(s.showFeedback) && !isChecked && !isRevealed && (isMulti || q.type === "matching" || q.type === "dragdrop");
     html += `
       <div class="question-action-bar">
         ${needsCheckBtn ? `<button type="button" id="btnCheckAnswer" class="primary" ${isPaused ? "disabled" : ""}>Check Answer</button>` : ""}
@@ -1405,7 +1483,7 @@ function syncMissedQuestion(q, shouldQueue) {
 
 export function instantStudyFeedback(e) {
   const s = state.session;
-  if (!s || s.mode !== "study") return;
+  if (!s || !s.showFeedback) return;
   const q = s.questions[s.idx];
   if (!q) return;
   const isRevealed = Boolean(s.revealed && s.revealed[s.idx]);
@@ -1414,14 +1492,17 @@ export function instantStudyFeedback(e) {
   s.feedback[s.idx] = ok;
 
   if (!s.statsApplied) s.statsApplied = {};
-  if (!isRevealed && !s.statsApplied[s.idx]) {
+  const firstEval = !isRevealed && !s.statsApplied[s.idx];
+  const elapsedSec = Math.max(1, Math.round((Date.now() - (s.qStartAt || Date.now())) / 1000));
+  if (firstEval) {
     s.statsApplied[s.idx] = true;
-    applyStats(q, ok, 35);
+    applyStats(q, ok, Math.min(300, elapsedSec));
+    recordSrsReview(getQuestionKey(q), ok, { revealed: false, elapsedSec }, state.user ? state.user.uid : null);
   }
 
   if (ok) {
     syncMissedQuestion(q, false);
-    gainXP(10);
+    if (firstEval) gainXP(10);
 
     let x = window.innerWidth / 2;
     let y = window.innerHeight / 2;
@@ -1522,13 +1603,14 @@ export function submitSession(force) {
   s.questions.forEach((q, i) => {
     const isRev = Boolean(s.revealed && s.revealed[i]);
     const ok = !isRev && answerEquals(q, s.answers[i]);
+    const alreadyApplied = Boolean(s.statsApplied[i]);
 
     if (!isRev) {
       scoredTotal += 1;
       if (ok) {
         correct += 1;
         syncMissedQuestion(q, false);
-        if (s.mode !== "study") {
+        if (!alreadyApplied) {
           gainXP(10);
         }
       } else {
@@ -1539,13 +1621,18 @@ export function submitSession(force) {
       domain[q.domain].total += 1;
       if (ok) domain[q.domain].correct += 1;
 
-      if (!s.statsApplied[i]) {
+      if (!alreadyApplied) {
         s.statsApplied[i] = true;
         applyStats(q, ok, 0);
+        recordSrsReview(getQuestionKey(q), ok, { revealed: false, elapsedSec: 30 }, state.user ? state.user.uid : null);
       }
     } else {
       // Revealed questions are excluded from score & XP, and queued for spaced repetition review
       syncMissedQuestion(q, true);
+      if (!alreadyApplied) {
+        s.statsApplied[i] = true;
+        recordSrsReview(getQuestionKey(q), false, { revealed: true }, state.user ? state.user.uid : null);
+      }
       if (!domain[q.domain]) domain[q.domain] = { total: 0, correct: 0 };
     }
   });

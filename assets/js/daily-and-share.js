@@ -1,5 +1,5 @@
 import { state, byId, safeSetStorage, showToast, getLevelInfo, playNetSound } from "./core.js?v=78";
-import { blueprint } from "./data.js?v=77";
+import { blueprint } from "./bank-meta.js?v=93";
 import { ORIGIN } from "./routes.js?v=78";
 import {
   getLocalDateStr,

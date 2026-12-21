@@ -1,4 +1,13 @@
 import { saveUserProgress } from "./firebase.js?v=78";
+import {
+  markCloudDirty,
+  clearCloudDirty,
+  hasCloudDirty,
+  scheduleRetryFlush,
+  resetRetryBackoff,
+  broadcastAnalyticsSync,
+  initSyncEngine
+} from "./sync-engine.js?v=93";
 
 export const STORE = "ccna_full_site_v1";
 
@@ -199,6 +208,7 @@ export function clearPendingCloudSave() {
     clearTimeout(_cloudSaveTimer);
     _cloudSaveTimer = null;
   }
+  resetRetryBackoff();
   _pendingCloudSave = null;
 }
 
@@ -213,11 +223,30 @@ export function flushCloudSave() {
   if (!state.user || state.user.uid !== uid) return Promise.resolve(false);
   return saveUserProgress(uid, snapshot)
     .then((synced) => {
-      if (!quiet && synced) showToast("Progress synced to cloud", "ok", 2200);
+      if (synced) {
+        clearCloudDirty(uid);
+        resetRetryBackoff();
+        if (!quiet) showToast("Progress synced to cloud", "ok", 2200);
+      } else {
+        markCloudDirty(uid);
+        if (!_pendingCloudSave) {
+          _pendingCloudSave = { uid, snapshot, quiet: true };
+        }
+        if (typeof navigator === "undefined" || navigator.onLine !== false) {
+          scheduleRetryFlush(() => flushCloudSave());
+        }
+      }
       return synced;
     })
     .catch((err) => {
       console.error("Cloud sync failed:", err);
+      markCloudDirty(uid);
+      if (!_pendingCloudSave) {
+        _pendingCloudSave = { uid, snapshot, quiet: true };
+      }
+      if (typeof navigator === "undefined" || navigator.onLine !== false) {
+        scheduleRetryFlush(() => flushCloudSave());
+      }
       if (!quiet) showToast("Saved locally (cloud offline)", "warn");
       return false;
     });
@@ -266,6 +295,12 @@ export function saveAnalytics(quiet = false, { immediateCloud = false } = {}) {
     payloadSnapshot = JSON.parse(JSON.stringify(state.analytics));
   } catch {
     payloadSnapshot = state.analytics;
+  }
+
+  // Notify sibling tabs immediately via BroadcastChannel
+  broadcastAnalyticsSync(state.user ? state.user.uid : "guest", payloadSnapshot);
+  if (state.user) {
+    markCloudDirty(state.user.uid);
   }
 
   authReady.then(() => {
@@ -566,3 +601,34 @@ export const state = {
 
 // Bind state to window so other non-module scripts/older references can access it if needed
 window.state = state;
+
+// Initialize local-first cross-tab & offline dirty-queue sync engine
+if (typeof window !== "undefined") {
+  initSyncEngine({
+    getStoreKey: () => (state.user ? `${STORE}_${state.user.uid}` : STORE),
+    getUid: () => (state.user ? state.user.uid : "guest"),
+    getAnalytics: () => state.analytics,
+    applyMergedAnalytics: (merged) => {
+      state.analytics = migrateBankVersion(merged, state.bank);
+    },
+    getFlushFn: () => () => {
+      if (!state.user || !hasCloudDirty(state.user.uid)) return Promise.resolve(false);
+      let snapshot;
+      try {
+        snapshot = JSON.parse(JSON.stringify(state.analytics));
+      } catch {
+        snapshot = state.analytics;
+      }
+      _pendingCloudSave = { uid: state.user.uid, snapshot, quiet: true };
+      return flushCloudSave();
+    },
+    refreshUI: () => {
+      if (window.updateHeaderProfile) window.updateHeaderProfile();
+      const activePage = document.body?.dataset?.activePage;
+      if (activePage === "home" && window.renderHome) window.renderHome();
+      if (activePage === "analytics" && window.renderAnalytics) window.renderAnalytics();
+      if (activePage === "videos" && window.renderVideos) window.renderVideos();
+      if (activePage === "account" && window.renderAccountPage) window.renderAccountPage();
+    }
+  });
+}

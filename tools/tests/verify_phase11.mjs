@@ -260,10 +260,12 @@ async function runPhase11Suite() {
   const distManifest = JSON.parse(fs.readFileSync(path.join(DIST_DIR, "manifest.json"), "utf8"));
   assert(distManifest.theme_color === "#060913", `Expected manifest theme_color #060913, got ${distManifest.theme_color}`);
   assert(distManifest.background_color === "#060913", `Expected manifest background_color #060913`);
-  const swText = fs.readFileSync(path.join(DIST_DIR, "sw.js"), "utf8");
-  assert(swText.includes("ccna-prep-v89"), "Expected dist/sw.js to use cache version ccna-prep-v89");
-  const swAssetMatch = swText.match(/\[(["'\/][^\]]+)\]/);
   const rootSwText = fs.readFileSync(path.join(ROOT_DIR, "sw.js"), "utf8");
+  const cacheMatch = rootSwText.match(/const\s+CACHE_NAME\s*=\s*['"]([^'"]+)['"]/);
+  const expectedCacheName = cacheMatch ? cacheMatch[1] : "";
+  assert(/^ccna-prep-v\d+$/.test(expectedCacheName), `Invalid sw.js CACHE_NAME: ${expectedCacheName}`);
+  const swText = fs.readFileSync(path.join(DIST_DIR, "sw.js"), "utf8");
+  assert(swText.includes(expectedCacheName), `Expected dist/sw.js to use cache version ${expectedCacheName}`);
   const assetsBlock = rootSwText.slice(rootSwText.indexOf("const ASSETS"), rootSwText.indexOf("];") + 2);
   const assetUrls = [...assetsBlock.matchAll(/'(\/[^']*)'/g)].map((m) => m[1]);
   assert(assetUrls.includes("/manifest.json"), "sw.js ASSETS must precache /manifest.json");
@@ -666,10 +668,10 @@ async function runPhase11Suite() {
           return { ready, keys, regCount: regs.length };
         })()
       `);
-      if (swInfo.ready && swInfo.keys.includes("ccna-prep-v89")) break;
+      if (swInfo.ready && swInfo.keys.includes(expectedCacheName)) break;
       await sleep(250);
     }
-    assert(swInfo && swInfo.ready && swInfo.keys.includes("ccna-prep-v89"), `SW failed to activate ccna-prep-v89: ${JSON.stringify(swInfo)}`);
+    assert(swInfo && swInfo.ready && swInfo.keys.includes(expectedCacheName), `SW failed to activate ${expectedCacheName}: ${JSON.stringify(swInfo)}`);
     pass("Check 12 (Service Worker Registration & Precache)", `SW activated with cache ${JSON.stringify(swInfo.keys)}`);
 
     // Perform first online reload so document controller is attached cleanly

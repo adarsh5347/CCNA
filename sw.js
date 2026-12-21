@@ -1,4 +1,5 @@
-const CACHE_NAME = 'ccna-prep-v92';
+const CACHE_NAME = 'ccna-prep-v93';
+const NETWORK_TIMEOUT_MS = 3000;
 const ASSETS = [
   '/',
   '/index.html',
@@ -13,6 +14,14 @@ const ASSETS = [
   '/terms',
   '/assets/css/styles.css',
   '/assets/js/app.js',
+  '/assets/js/bank-meta.js',
+  '/assets/js/srs.js',
+  '/assets/js/sync-engine.js',
+  '/assets/js/modal-a11y.js',
+  '/assets/js/labs-ui.js',
+  '/assets/js/videos-ui.js',
+  '/assets/js/support-ui.js',
+  '/assets/js/mobile-ergonomics.js',
   '/assets/js/routes.js',
   '/assets/js/command-palette.js',
   '/assets/js/daily-and-share.js',
@@ -99,30 +108,91 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // Network-first strategy: always try the network, fall back to cache (with query-string normalization and SPA navigation fallback)
-  e.respondWith(
-    fetch(e.request)
-      .then(networkResponse => {
-        if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
-          const clone = networkResponse.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(e.request, clone));
+  const isStaticMedia = (pathname) =>
+    pathname === '/manifest.json' ||
+    pathname === '/assets/icon.svg' ||
+    pathname === '/assets/og-image.png' ||
+    pathname.startsWith('/assets/icons/');
+
+  const putInCache = (request, response) => {
+    if (response && response.status === 200 && response.type === 'basic') {
+      const clone = response.clone();
+      caches.open(CACHE_NAME).then(cache => cache.put(request, clone)).catch(() => {});
+    }
+    return response;
+  };
+
+  // Stale-While-Revalidate for immutable/slow-changing static media & manifest
+  if (isStaticMedia(reqUrl.pathname)) {
+    e.respondWith(
+      caches.match(e.request, { ignoreSearch: true }).then(cached => {
+        const networkFetch = fetch(e.request)
+          .then(res => putInCache(e.request, res))
+          .catch(() => cached);
+        if (cached) {
+          e.waitUntil(networkFetch);
+          return cached;
         }
-        return networkResponse;
-      })
-      .catch(async () => {
-        const cached = await caches.match(e.request, { ignoreSearch: true });
-        if (cached) return cached;
-        if (e.request.mode === 'navigate') {
-          return (
-            (await caches.match('/index.html', { ignoreSearch: true })) ||
-            (await caches.match('/', { ignoreSearch: true }))
-          );
-        }
-        return new Response('Offline resource unavailable', {
+        return networkFetch.then(res => res || new Response('Offline resource unavailable', {
           status: 503,
           statusText: 'Service Unavailable',
           headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-        });
+        }));
       })
+    );
+    return;
+  }
+
+  // Lie-Fi-resilient Network-First with timeout fallback for HTML/JS/CSS
+  const offlineFallback = async () => {
+    const cached = await caches.match(e.request, { ignoreSearch: true });
+    if (cached) return cached;
+    if (e.request.mode === 'navigate') {
+      return (
+        (await caches.match('/index.html', { ignoreSearch: true })) ||
+        (await caches.match('/', { ignoreSearch: true }))
+      );
+    }
+    return new Response('Offline resource unavailable', {
+      status: 503,
+      statusText: 'Service Unavailable',
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+    });
+  };
+
+  e.respondWith(
+    (async () => {
+      const cachedPromise = caches.match(e.request, { ignoreSearch: true });
+      const networkPromise = fetch(e.request).then(res => putInCache(e.request, res));
+      const cached = await cachedPromise;
+
+      if (cached) {
+        let timeoutId;
+        const timeoutPromise = new Promise(resolve => {
+          timeoutId = setTimeout(() => resolve(cached), NETWORK_TIMEOUT_MS);
+        });
+        try {
+          const winner = await Promise.race([
+            networkPromise.then(res => {
+              clearTimeout(timeoutId);
+              return res;
+            }),
+            timeoutPromise
+          ]);
+          // Keep slow background revalidation alive to refresh cache silently
+          e.waitUntil(networkPromise.catch(() => {}));
+          return winner;
+        } catch {
+          clearTimeout(timeoutId);
+          return cached;
+        }
+      }
+
+      try {
+        return await networkPromise;
+      } catch {
+        return offlineFallback();
+      }
+    })()
   );
 });

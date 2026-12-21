@@ -1,0 +1,375 @@
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import os from "node:os";
+import { fileURLToPath } from "node:url";
+import { spawn } from "node:child_process";
+
+import {
+  calculateSm2,
+  deriveQuality,
+  mergeSrsStores,
+  rankSpacedRepetitionPool,
+  getSrsStorageKey,
+  SRS_STORE_PREFIX
+} from "../../assets/js/srs.js";
+import { BANK_STATS, blueprint as metaBlueprint } from "../../assets/js/bank-meta.js";
+import { questionBank } from "../../assets/js/qb/index.js";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, "../..");
+const DIST = path.join(ROOT, "dist");
+const CHROME_PATH = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
+
+const MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".mjs": "application/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".ico": "image/x-icon"
+};
+
+function assert(cond, msg) {
+  if (!cond) throw new Error("ASSERTION FAILED: " + msg);
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function startServer(rootDir) {
+  return new Promise((resolve) => {
+    const server = http.createServer((req, res) => {
+      const urlObj = new URL(req.url, "http://127.0.0.1");
+      let relPath = decodeURIComponent(urlObj.pathname);
+      if (relPath === "/") relPath = "/index.html";
+      let filePath = path.join(rootDir, relPath);
+      if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
+        filePath = path.join(filePath, "index.html");
+      }
+      if (!filePath.startsWith(rootDir)) {
+        res.writeHead(403);
+        res.end("Forbidden");
+        return;
+      }
+      fs.readFile(filePath, (err, data) => {
+        if (err) {
+          res.writeHead(404);
+          res.end("Not found");
+          return;
+        }
+        const ext = path.extname(filePath).toLowerCase();
+        res.writeHead(200, {
+          "Content-Type": MIME[ext] || "application/octet-stream",
+          "Cache-Control": "no-store"
+        });
+        res.end(data);
+      });
+    });
+    server.listen(0, "127.0.0.1", () => resolve({ server, port: server.address().port }));
+  });
+}
+
+async function getWsUrl(debugPort) {
+  for (let i = 0; i < 40; i++) {
+    try {
+      const res = await fetch(`http://127.0.0.1:${debugPort}/json/list`);
+      const targets = await res.json();
+      const page = targets.find((t) => t.type === "page");
+      if (page?.webSocketDebuggerUrl) return page.webSocketDebuggerUrl;
+    } catch {}
+    await sleep(150);
+  }
+  throw new Error("Could not connect to Chrome debugger target");
+}
+
+class CDPClient {
+  constructor(wsUrl) {
+    this.wsUrl = wsUrl;
+    this.id = 0;
+    this.pending = new Map();
+    this.consoleErrors = [];
+    this.pageExceptions = [];
+  }
+  async connect() {
+    this.ws = new WebSocket(this.wsUrl);
+    await new Promise((resolve, reject) => {
+      this.ws.onopen = resolve;
+      this.ws.onerror = reject;
+    });
+    this.ws.onmessage = (event) => {
+      const msg = JSON.parse(event.data);
+      if (msg.id && this.pending.has(msg.id)) {
+        const { resolve, reject } = this.pending.get(msg.id);
+        this.pending.delete(msg.id);
+        if (msg.error) reject(new Error(msg.error.message));
+        else resolve(msg.result);
+      } else if (msg.method === "Runtime.consoleAPICalled" && msg.params.type === "error") {
+        this.consoleErrors.push((msg.params.args || []).map((a) => a.value ?? a.description ?? "").join(" "));
+      } else if (msg.method === "Runtime.exceptionThrown") {
+        this.pageExceptions.push(msg.params.exceptionDetails?.exception?.description || msg.params.exceptionDetails?.text || "Exception");
+      }
+    };
+  }
+  send(method, params = {}) {
+    const id = ++this.id;
+    return new Promise((resolve, reject) => {
+      this.pending.set(id, { resolve, reject });
+      this.ws.send(JSON.stringify({ id, method, params }));
+    });
+  }
+  async evaluate(expression) {
+    const res = await this.send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
+    if (res.exceptionDetails) {
+      throw new Error("Eval error: " + (res.exceptionDetails.exception?.description || res.exceptionDetails.text));
+    }
+    return res.result?.value;
+  }
+  close() {
+    try { this.ws.close(); } catch {}
+  }
+}
+
+async function runUnitTests() {
+  // 1. SM-2 Scheduling Math
+  const t0 = 1_700_000_000_000;
+  const DAY = 86400000;
+  assert(deriveQuality(false, { revealed: true }) === 0, "Revealed quality should be 0");
+  assert(deriveQuality(false, { elapsedSec: 5 }) === 1, "Wrong quality should be 1");
+  assert(deriveQuality(true, { elapsedSec: 10 }) === 5, "Fast correct quality should be 5");
+  assert(deriveQuality(true, { elapsedSec: 30 }) === 4, "Medium correct quality should be 4");
+  assert(deriveQuality(true, { elapsedSec: 90 }) === 3, "Slow correct quality should be 3");
+
+  const c1 = calculateSm2(null, 4, t0);
+  assert(c1.reps === 1 && c1.intervalDays === 1 && c1.dueAt === t0 + DAY, `SM-2 rep 1 wrong: ${JSON.stringify(c1)}`);
+  const c2 = calculateSm2(c1, 4, t0 + DAY);
+  assert(c2.reps === 2 && c2.intervalDays === 6 && c2.dueAt === t0 + 7 * DAY, `SM-2 rep 2 wrong: ${JSON.stringify(c2)}`);
+  const c3 = calculateSm2(c2, 5, t0 + 7 * DAY);
+  assert(c3.reps === 3 && c3.intervalDays === Math.round(6 * c2.ease), `SM-2 rep 3 wrong: ${JSON.stringify(c3)}`);
+
+  // Reset on lapse
+  const lapsed = calculateSm2(c3, 1, t0 + 20 * DAY);
+  assert(lapsed.reps === 0 && lapsed.intervalDays === 0 && lapsed.lapses === 1 && lapsed.dueAt === t0 + 20 * DAY, `SM-2 lapse wrong: ${JSON.stringify(lapsed)}`);
+
+  // Ease floor 1.3
+  let floorCard = { reps: 0, intervalDays: 0, ease: 1.35, lapses: 0 };
+  for (let i = 0; i < 6; i++) floorCard = calculateSm2(floorCard, 0, t0);
+  assert(floorCard.ease === 1.3, `SM-2 ease floor must be 1.3, got ${floorCard.ease}`);
+
+  // Merge SRS stores keeps newest review
+  const mergedSrs = mergeSrsStores(
+    { k1: { lastReviewedAt: 100, reps: 1 }, k2: { lastReviewedAt: 500, reps: 3 } },
+    { k1: { lastReviewedAt: 200, reps: 2 }, k3: { lastReviewedAt: 300, reps: 1 } }
+  );
+  assert(mergedSrs.k1.reps === 2 && mergedSrs.k2.reps === 3 && mergedSrs.k3.reps === 1, "mergeSrsStores failed");
+  assert(getSrsStorageKey("abc") === `${SRS_STORE_PREFIX}_abc`, "getSrsStorageKey wrong");
+  console.log("[unit] PASS: SM-2 scheduling math, ease floor, lapse reset, and store merge verified.");
+
+  // 2. bank-meta.js parity with qb/index.js
+  assert(BANK_STATS.total === questionBank.length, `BANK_STATS.total mismatch: ${BANK_STATS.total} vs ${questionBank.length}`);
+  for (const d of ["Easy", "Medium", "Hard"]) {
+    const actual = questionBank.filter((q) => q.difficulty === d).length;
+    assert(BANK_STATS[d] === actual, `BANK_STATS.${d} mismatch: ${BANK_STATS[d]} vs ${actual}`);
+  }
+  for (const dom of metaBlueprint) {
+    const actual = questionBank.filter((q) => q.domain === dom.name).length;
+    assert(dom.count === actual, `Blueprint count mismatch for ${dom.name}: ${dom.count} vs ${actual}`);
+  }
+  console.log(`[unit] PASS: bank-meta.js matches qb/index.js (${questionBank.length} questions).`);
+}
+
+async function runBrowserTests() {
+  assert(fs.existsSync(path.join(DIST, "index.html")), "dist/index.html missing. Run npm run build first.");
+  const distIndex = fs.readFileSync(path.join(DIST, "index.html"), "utf8");
+  assert(distIndex.includes("bank-meta.js"), "dist/index.html must preload bank-meta.js");
+  assert(!distIndex.includes('href="assets/js/data.js'), "dist/index.html must NOT eagerly preload data.js");
+
+  const distSw = fs.readFileSync(path.join(DIST, "sw.js"), "utf8");
+  assert(distSw.includes("ccna-prep-v93"), "dist/sw.js must use cache version ccna-prep-v93");
+  assert(distSw.includes("3000") || distSw.includes("NETWORK_TIMEOUT_MS"), "dist/sw.js missing Lie-Fi timeout");
+
+  const { server, port } = await startServer(DIST);
+  const debugPort = 9550 + Math.floor(Math.random() * 300);
+  const userDataDir = path.join(os.tmpdir(), `ccna_arch_${Date.now()}`);
+  const chromeProc = spawn(
+    CHROME_PATH,
+    [
+      `--remote-debugging-port=${debugPort}`,
+      `--user-data-dir=${userDataDir}`,
+      "--headless=new",
+      "--disable-gpu",
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--window-size=1280,900",
+      "about:blank"
+    ],
+    { stdio: "ignore" }
+  );
+
+  let cdp;
+  try {
+    cdp = new CDPClient(await getWsUrl(debugPort));
+    await cdp.connect();
+    await cdp.send("Page.enable");
+    await cdp.send("Runtime.enable");
+    await cdp.send("Page.navigate", { url: `http://127.0.0.1:${port}/?page=home` });
+
+    // Wait for idle lazy bank hydration
+    let hydrated = false;
+    for (let i = 0; i < 40; i++) {
+      hydrated = await cdp.evaluate(`Boolean(window.state && Array.isArray(window.state.bank) && window.state.bank.length === 680 && window.setPage)`);
+      if (hydrated) break;
+      await sleep(150);
+    }
+    assert(hydrated, "state.bank did not asynchronously hydrate to 680 questions");
+
+    const homeStats = await cdp.evaluate(`document.getElementById("bankStats")?.textContent || ""`);
+    assert(homeStats.includes("680") && homeStats.includes("100%"), `Unexpected #bankStats text: ${homeStats}`);
+    console.log("[browser] PASS: Lazy bank boot (bank-meta preload + idle hydration to 680 questions).");
+
+    // Test mergeProgress invariants & missedKeys union inside browser
+    const mergeCheck = await cdp.evaluate(`
+      (async () => {
+        const fb = await import("/assets/js/firebase.js?v=78");
+        const merged = fb.mergeProgress(
+          { totalQ: 10, correct: 9, xp: 50, missedIds: [1], missedKeys: ["kA"], domain: { "Network Fundamentals": { total: 5, correct: 4 } } },
+          { totalQ: 8, correct: 12, xp: 80, missedIds: [2], missedKeys: ["kB"], domain: { "Network Fundamentals": { total: 4, correct: 9 } } }
+        );
+        return {
+          totalQ: merged.totalQ,
+          correct: merged.correct,
+          xp: merged.xp,
+          missedKeys: merged.missedKeys,
+          nf: merged.domain["Network Fundamentals"]
+        };
+      })()
+    `);
+    assert(mergeCheck.totalQ === 10 && mergeCheck.correct === 10, `mergeProgress correct clamp failed: ${JSON.stringify(mergeCheck)}`);
+    assert(mergeCheck.nf.total === 5 && mergeCheck.nf.correct === 5, `mergeProgress domain clamp failed: ${JSON.stringify(mergeCheck)}`);
+    assert(mergeCheck.missedKeys.includes("kA") && mergeCheck.missedKeys.includes("kB"), `mergeProgress missedKeys union failed: ${JSON.stringify(mergeCheck)}`);
+    console.log("[browser] PASS: mergeProgress missedKeys union & correct <= total invariants.");
+
+    // Test instant coaching + zero double-XP in smart/daily/missed modes
+    const coachingCheck = await cdp.evaluate(`
+      (async () => {
+        const qe = await import("/assets/js/quiz-engine.js?v=83");
+        const results = {};
+        for (const mode of ["smart", "daily"]) {
+          window.state.analytics.xp = 0;
+          qe.startSession(mode);
+          const s = window.state.session;
+          // Force Q0 to be single-choice with known correct answer
+          const q = window.state.bank.find(x => x.type === "single" && Array.isArray(x.correct));
+          s.questions[0] = q;
+          s.idx = 0;
+          s.answers[0] = q.correct[0];
+          s.statsApplied = {};
+          qe.renderQuestion();
+          qe.instantStudyFeedback(null);
+          const xpAfterInstant = window.state.analytics.xp;
+          const hasExpl = Boolean(document.querySelector("#questionArea .expl-panel"));
+          // Re-trigger feedback & submit session -> XP must NOT double-award for Q0!
+          qe.instantStudyFeedback(null);
+          const xpAfterRepeat = window.state.analytics.xp;
+          qe.submitSession(true);
+          const xpAfterSubmit = window.state.analytics.xp;
+          results[mode] = { hasExpl, xpAfterInstant, xpAfterRepeat, xpAfterSubmit };
+        }
+        return results;
+      })()
+    `);
+    for (const mode of ["smart", "daily"]) {
+      const r = coachingCheck[mode];
+      assert(r.hasExpl, `${mode} mode did not show .expl-panel on instant feedback`);
+      assert(r.xpAfterInstant === 10 && r.xpAfterRepeat === 10 && r.xpAfterSubmit === 10, `${mode} mode double-awarded XP: ${JSON.stringify(r)}`);
+    }
+    console.log("[browser] PASS: Instant coaching feedback & zero double-XP in smart/daily modes.");
+
+    // Test SM-2 prioritization in startSession("missed")
+    const srsOrderCheck = await cdp.evaluate(`
+      (async () => {
+        const qe = await import("/assets/js/quiz-engine.js?v=83");
+        const core = await import("/assets/js/core.js?v=78");
+        const srs = await import("/assets/js/srs.js?v=93");
+        const qA = window.state.bank[0];
+        const qB = window.state.bank[1];
+        const kA = core.getQuestionKey(qA);
+        const kB = core.getQuestionKey(qB);
+        const now = Date.now();
+        const store = {};
+        // qB due far in the future, qA overdue by 3 days with 2 lapses
+        store[kB] = { reps: 3, intervalDays: 10, ease: 2.5, lapses: 0, dueAt: now + 10 * 86400000, lastReviewedAt: now };
+        store[kA] = { reps: 0, intervalDays: 0, ease: 1.8, lapses: 2, dueAt: now - 3 * 86400000, lastReviewedAt: now - 3 * 86400000 };
+        srs.saveSrsStore(store, null);
+        window.state.analytics.missedIds = [qB.id, qA.id];
+        window.state.analytics.missedKeys = [kB, kA];
+        qe.startSession("missed");
+        const firstId = window.state.session.questions[0]?.id;
+        return { expectedFirst: qA.id, actualFirst: firstId, secondId: window.state.session.questions[1]?.id, qBId: qB.id };
+      })()
+    `);
+    assert(srsOrderCheck.actualFirst === srsOrderCheck.expectedFirst, `SM-2 did not prioritize overdue card first: ${JSON.stringify(srsOrderCheck)}`);
+    console.log("[browser] PASS: SM-2 prioritizes overdue/lapsed questions ahead of future-scheduled cards.");
+
+    // Test Cross-Tab BroadcastChannel Sync & Offline Dirty Queue
+    const syncCheck = await cdp.evaluate(`
+      (async () => {
+        const sync = await import("/assets/js/sync-engine.js?v=93");
+        // Dirty queue
+        sync.markCloudDirty("test_uid_1");
+        const dirtySet = sync.hasCloudDirty("test_uid_1");
+        sync.clearCloudDirty("test_uid_1");
+        const dirtyCleared = !sync.hasCloudDirty("test_uid_1");
+
+        // Cross-tab BroadcastChannel merge
+        const prevXp = window.state.analytics.xp || 0;
+        const targetXp = prevXp + 250;
+        const ch = new BroadcastChannel("netops_state_sync_v1");
+        ch.postMessage({
+          type: "analytics_updated",
+          tabId: "simulated-peer-tab",
+          uid: "guest",
+          data: {
+            totalQ: window.state.analytics.totalQ || 0,
+            correct: window.state.analytics.correct || 0,
+            xp: targetXp,
+            completedLabIds: [9]
+          },
+          ts: Date.now()
+        });
+        await new Promise(r => setTimeout(r, 120));
+        ch.close();
+        return {
+          dirtySet,
+          dirtyCleared,
+          prevXp,
+          targetXp,
+          mergedXp: window.state.analytics.xp,
+          hasLab9: (window.state.analytics.completedLabIds || []).includes(9)
+        };
+      })()
+    `);
+    assert(syncCheck.dirtySet && syncCheck.dirtyCleared, `Dirty queue check failed: ${JSON.stringify(syncCheck)}`);
+    assert(syncCheck.mergedXp === syncCheck.targetXp && syncCheck.hasLab9, `BroadcastChannel cross-tab sync failed: ${JSON.stringify(syncCheck)}`);
+    console.log("[browser] PASS: Offline dirty queue & BroadcastChannel cross-tab sync merge verified.");
+
+    assert(cdp.consoleErrors.length === 0, `Unexpected console errors: ${JSON.stringify(cdp.consoleErrors)}`);
+    assert(cdp.pageExceptions.length === 0, `Unexpected page exceptions: ${JSON.stringify(cdp.pageExceptions)}`);
+    console.log("[browser] PASS: 0 console errors, 0 uncaught exceptions.");
+  } finally {
+    if (cdp) cdp.close();
+    chromeProc.kill();
+    server.close();
+    try { fs.rmSync(userDataDir, { recursive: true, force: true }); } catch {}
+  }
+}
+
+(async () => {
+  await runUnitTests();
+  await runBrowserTests();
+  console.log("ALL ARCHITECTURE CHECKS PASSED!");
+})().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
