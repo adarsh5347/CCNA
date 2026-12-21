@@ -1,7 +1,7 @@
 /**
  * NetOps Command - Virtual IOS Labs UI Controller
  */
-import { state, byId, playNetSound, gainXP, saveAnalytics, safeHTML, shuffle } from "./core.js?v=78";
+import { state, byId, playNetSound, gainXP, saveAnalytics, safeHTML, shuffle, showToast } from "./core.js?v=78";
 import { labs } from "./labs.js?v=77";
 import { renderHome, updateStreakOnAttempt } from "./quiz-engine.js?v=83";
 
@@ -763,6 +763,93 @@ function renderExamMatchInterface(lab) {
           feedback.textContent = `Exam verification failed: ${correctCount}/${total} correct matches. Adjust mismatches and resubmit.`;
         }
         renderLabInspector(lab, "error", `${correctCount}/${total} matched correctly`);
+      }
+    });
+  }
+}
+
+let _manualControlsBound = false;
+
+export function setupManualLabControls() {
+  if (_manualControlsBound) return;
+  _manualControlsBound = true;
+
+  const labManualInput = byId("labManualCliInput");
+  const btnLabRunManual = byId("btnLabRunManual");
+  const btnLabHint = byId("btnLabHint");
+  const normalizeLabCmd = (str) =>
+    String(str || "")
+      .trim()
+      .toLowerCase()
+      .replace(/\bgigabitethernet\s*/g, "gi")
+      .replace(/\bfastethernet\s*/g, "fa")
+      .replace(/\binterface\s+/g, "int ")
+      .replace(/\bswitchport\s+/g, "sw ")
+      .replace(/\bno\s+shutdown\b/g, "no shut")
+      .replace(/\s+/g, " ");
+
+  const labCmdHistory = [];
+  let labHistoryIdx = -1;
+
+  const submitManualLabCmd = () => {
+    if (!labManualInput) return;
+    const raw = labManualInput.value.trim();
+    if (!raw) return;
+    if (labCmdHistory[labCmdHistory.length - 1] !== raw) {
+      labCmdHistory.push(raw);
+    }
+    labHistoryIdx = labCmdHistory.length;
+    const lab = labs.find((l) => l.id === state.lab.currentLabId) || labs[0];
+    if (!lab || !lab.commands) return;
+    const nextIdx = state.lab.userCommands.length;
+    const expectedObj = lab.commands[nextIdx];
+    let cmdToPass = raw;
+    if (expectedObj && normalizeLabCmd(raw) === normalizeLabCmd(expectedObj.cmd)) {
+      cmdToPass = expectedObj.cmd;
+    }
+    handleLabCommandClick(cmdToPass, lab);
+    labManualInput.value = "";
+  };
+
+  if (btnLabRunManual) {
+    btnLabRunManual.addEventListener("click", submitManualLabCmd);
+  }
+  if (labManualInput) {
+    labManualInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        submitManualLabCmd();
+      } else if (e.key === "ArrowUp") {
+        if (labCmdHistory.length > 0) {
+          e.preventDefault();
+          labHistoryIdx = Math.max(0, labHistoryIdx - 1);
+          labManualInput.value = labCmdHistory[labHistoryIdx] || "";
+        }
+      } else if (e.key === "ArrowDown") {
+        if (labCmdHistory.length > 0) {
+          e.preventDefault();
+          labHistoryIdx = Math.min(labCmdHistory.length, labHistoryIdx + 1);
+          labManualInput.value = labCmdHistory[labHistoryIdx] || "";
+        }
+      }
+    });
+  }
+  if (btnLabHint) {
+    btnLabHint.addEventListener("click", () => {
+      playNetSound("click");
+      const lab = labs.find((l) => l.id === state.lab.currentLabId) || labs[0];
+      if (!lab || !lab.commands) return;
+      const nextIdx = state.lab.userCommands.length;
+      if (nextIdx >= lab.commands.length) {
+        showToast("All lab steps are already completed!", "ok", 2500);
+        return;
+      }
+      const nextStep = lab.commands[nextIdx];
+      const feedback = byId("labFeedbackBox");
+      if (feedback) {
+        feedback.style.display = "block";
+        feedback.className = "lab-feedback-box is-hint";
+        feedback.textContent = `Hint (Step ${nextIdx + 1}/${lab.commands.length}): ${nextStep.desc} — ${nextStep.cmd}`;
       }
     });
   }

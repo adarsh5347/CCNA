@@ -90,6 +90,13 @@ function escapeAttr(val) {
     .replace(/>/g, "&gt;");
 }
 
+const ROUTE_MODULEPRELOADS = {
+  labs: ["assets/js/labs-ui.js?v=93", "assets/js/labs.js?v=77"],
+  subnet: ["assets/js/subnetting.js?v=78"],
+  videos: ["assets/js/videos-ui.js?v=93", "assets/js/videos.js?v=77"],
+  guide: ["assets/js/guide-ui.js?v=84"]
+};
+
 function prerenderRoutes(inlinedHomeHtml) {
   const setMeta = (html, regex, val) =>
     html.replace(regex, (_, prefix, suffix) => `${prefix}${escapeAttr(val)}${suffix}`);
@@ -100,6 +107,13 @@ function prerenderRoutes(inlinedHomeHtml) {
     const canonicalUrl = ORIGIN + meta.path;
 
     let h = inlinedHomeHtml.replace(/<head>/, '<head>\n  <base href="/" />');
+    const preloads = ROUTE_MODULEPRELOADS[slug];
+    if (Array.isArray(preloads) && preloads.length > 0) {
+      const preloadTags = preloads
+        .map((href) => `  <link rel="modulepreload" href="${escapeAttr(href)}" />`)
+        .join("\n");
+      h = h.replace("</head>", `${preloadTags}\n</head>`);
+    }
     h = h.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeAttr(meta.title)}</title>`);
     h = setMeta(h, /(<meta name="description" content=")[^"]*(")/, meta.description);
     h = setMeta(h, /(<link rel="canonical" href=")[^"]*(")/, canonicalUrl);
@@ -308,7 +322,11 @@ async function verifyBuildIntegrity(allAssetFiles) {
     "assets/js/quiz-engine.js",
     "assets/js/srs.js",
     "assets/js/sync-engine.js",
-    "assets/js/bank-meta.js"
+    "assets/js/bank-meta.js",
+    "assets/js/labs-ui.js",
+    "assets/js/videos-ui.js",
+    "assets/js/subnetting.js",
+    "assets/js/topology.js"
   ];
   for (const modPath of STATEFUL_MODULES) {
     const queries = specifierMap.get(modPath);

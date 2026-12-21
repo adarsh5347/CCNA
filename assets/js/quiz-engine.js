@@ -20,7 +20,25 @@ import {
 } from "./core.js?v=78";
 import { blueprint, BANK_STATS, loadQuestionBankModule, getCachedBankModule } from "./bank-meta.js?v=93";
 import { recordSrsReview, rankSpacedRepetitionPool, getSrsQueueStats } from "./srs.js?v=93";
-import { ccnaVideos } from "./videos.js?v=77";
+
+let _cachedVideos = null;
+let _videosLoadPromise = null;
+export function ensureVideosDataAsync() {
+  if (_cachedVideos) return Promise.resolve(_cachedVideos);
+  if (!_videosLoadPromise) {
+    _videosLoadPromise = import("./videos.js?v=77")
+      .then((mod) => {
+        _cachedVideos = mod.ccnaVideos || [];
+        return _cachedVideos;
+      })
+      .catch((err) => {
+        _videosLoadPromise = null;
+        console.warn("Lazy video catalog load failed:", err);
+        return [];
+      });
+  }
+  return _videosLoadPromise;
+}
 import {
   toMMSS,
   startSessionTimer,
@@ -182,6 +200,7 @@ export function resumeSavedSession() {
   const saved = getSavedUnfinishedSession();
   if (!saved || saved.submitted) return false;
   ensureBank();
+  ensureVideosDataAsync();
   state.session = saved;
 
   const modeTitleEl = byId("modeTitle");
@@ -521,6 +540,7 @@ export function startChapterSession(chapterId, chapterTitle = "") {
 
   const m = /^v(\d+)c(\d+)$/i.exec(chapterId);
   const label = m ? `Vol ${m[1]} Ch ${Number(m[2])}` : chapterId.toUpperCase();
+  ensureVideosDataAsync();
   const conf = {
     title: `${label}${chapterTitle ? `: ${chapterTitle}` : ""} Drill`,
     desc: `Official Cert Guide Chapter Drill (${chQs.length} questions, Easy → Medium → Hard with instant coaching).`,
@@ -594,6 +614,7 @@ export function startSession(mode) {
     return;
   }
   state.bank = shuffle(state.bank);
+  ensureVideosDataAsync();
   let conf;
   if (mode === "study") {
     conf = {
@@ -964,8 +985,12 @@ const VIDEO_TOPIC_MAP = {
 
 export function findVideoForTopic(topic) {
   if (!topic) return null;
+  if (!_cachedVideos) {
+    ensureVideosDataAsync();
+    return null;
+  }
   const want = (VIDEO_TOPIC_MAP[String(topic).toLowerCase()] || topic).toLowerCase();
-  return ccnaVideos.find((v) => String(v.topic || "").toLowerCase() === want) || null;
+  return _cachedVideos.find((v) => String(v.topic || "").toLowerCase() === want) || null;
 }
 
 function formatChapterBadge(chapterId) {

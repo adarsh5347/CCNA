@@ -26,8 +26,6 @@ import {
   updateHeaderProfile 
 } from "./auth.js?v=78";
 import { activateModalFocus, deactivateModalFocus } from "./modal-a11y.js?v=93";
-import { initLabSelector, initLabModes, renderLabCatalogue, loadLab, handleLabCommandClick } from "./labs-ui.js?v=93";
-import { initVideos, renderVideos, playVideo } from "./videos-ui.js?v=93";
 import { setupSupportDesk, setupCreatorSupport } from "./support-ui.js?v=93";
 import { triggerPwaInstallPrompt, setupMobileErgonomics } from "./mobile-ergonomics.js?v=93";
 import {
@@ -36,31 +34,6 @@ import {
   copyReadinessSummaryText,
   renderDailyChallengeCard
 } from "./daily-and-share.js?v=84";
-
-import { 
-  submitSubnet, 
-  ensureSubnetQuestion, 
-  getSubnetMultiplier, 
-  setupSubnetCalculator, 
-  updateSubnetCalculator, 
-  setupFlashcards, 
-  renderSubnetLeaderboard, 
-  updateSubnetLeaderboard,
-  makeSubnetQuestion
-} from "./subnetting.js?v=78";
-
-import { 
-  setupTraversalSimulator, 
-  setupNodeConfigInspector, 
-  renderCLI, 
-  activeTopology, 
-  switchTopology, 
-  resetTopology2Links, 
-  deviceConfigs,
-  showOsiLayerDetail,
-  updateOsiLabels,
-  highlightNode
-} from "./topology.js?v=78";
 
 import { 
   setupCanvasConstellation, 
@@ -104,7 +77,6 @@ import {
 } from "./quiz-engine.js?v=83";
 
 import { blueprint } from "./bank-meta.js?v=93";
-import { labs } from "./labs.js?v=77";
 import { isPremium } from "./subscription.js?v=78";
 import { renderAccountPage } from "./account.js?v=78";
 import { renderAdminDashboard, checkAdminStatus, setupAdminGrantForm, isAdmin } from "./admin.js?v=78";
@@ -176,8 +148,18 @@ window.startChapterSession = startChapterSession;
 window.renderHome = renderHome;
 window.renderAnalytics = renderAnalytics;
 window.renderAchievements = renderAchievements;
-window.showOsiLayerDetail = showOsiLayerDetail;
-window.updateOsiLabels = updateOsiLabels;
+window.showOsiLayerDetail = (...args) => {
+  if (_topoMod) return _topoMod.showOsiLayerDetail(...args);
+  return ensureTraversalInit().then((m) => m?.showOsiLayerDetail(...args));
+};
+window.updateOsiLabels = (...args) => {
+  if (_topoMod) return _topoMod.updateOsiLabels(...args);
+  return ensureTraversalInit().then((m) => m?.updateOsiLabels(...args));
+};
+window.ensureSubnetInit = ensureSubnetInit;
+window.ensureVideosInit = ensureVideosInit;
+window.ensureLabsInit = ensureLabsInit;
+window.ensureTraversalInit = ensureTraversalInit;
 window.toggleTimerPause = toggleTimerPause;
 window.exportAnalyticsProgress = exportAnalyticsProgress;
 window.importAnalyticsFromFile = importAnalyticsFromFile;
@@ -393,43 +375,214 @@ function handleEngineKeyDown(e) {
 }
 
 let _subnetInitialized = false;
+let _subnetMod = null;
+let _subnetPromise = null;
+
 let _videosInitialized = false;
+let _videosUiMod = null;
+let _videosUiPromise = null;
+
 let _labsInitialized = false;
+let _labsUiMod = null;
+let _labsUiPromise = null;
+
 let _traversalInitialized = false;
+let _topoMod = null;
+let _topoPromise = null;
 
-export function ensureSubnetInit() {
-  if (_subnetInitialized) return;
+function loadSubnetModule() {
+  if (_subnetMod) return Promise.resolve(_subnetMod);
+  if (!_subnetPromise) {
+    _subnetPromise = import("./subnetting.js?v=78")
+      .then((mod) => {
+        _subnetMod = mod;
+        return mod;
+      })
+      .catch((err) => {
+        _subnetPromise = null;
+        console.error("Failed to lazy-load subnetting module:", err);
+        return null;
+      });
+  }
+  return _subnetPromise;
+}
+
+export async function ensureSubnetInit() {
+  const mod = await loadSubnetModule();
+  if (!mod) return null;
+  if (_subnetInitialized) return mod;
   _subnetInitialized = true;
-  renderSubnetLeaderboard();
-  ensureSubnetQuestion(true);
-  setupSubnetCalculator();
-  setupFlashcards();
+
+  const btnEasy = byId("btnSubnetEasy");
+  const btnMedium = byId("btnSubnetMedium");
+  const btnHard = byId("btnSubnetHard");
+  const btnTimed = byId("btnSubnetTimed");
+  if (btnEasy) btnEasy.addEventListener("click", () => { playNetSound("click"); state.subnet.mode = "Easy"; mod.ensureSubnetQuestion(true); });
+  if (btnMedium) btnMedium.addEventListener("click", () => { playNetSound("click"); state.subnet.mode = "Medium"; mod.ensureSubnetQuestion(true); });
+  if (btnHard) btnHard.addEventListener("click", () => { playNetSound("click"); state.subnet.mode = "Hard"; mod.ensureSubnetQuestion(true); });
+  if (btnTimed) btnTimed.addEventListener("click", () => { playNetSound("click"); state.subnet.mode = "Timed"; mod.ensureSubnetQuestion(true); });
+
+  const subSubmit = byId("subnetSubmit");
+  if (subSubmit) subSubmit.addEventListener("click", mod.submitSubnet);
+
+  const subSkip = byId("subnetSkip");
+  if (subSkip) {
+    subSkip.addEventListener("click", () => {
+      playNetSound("click");
+      state.subnet.q = null;
+      mod.ensureSubnetQuestion(false);
+    });
+  }
+
+  const ansInput = byId("subnetAnswer");
+  if (ansInput) {
+    ansInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") mod.submitSubnet();
+    });
+  }
+
+  mod.renderSubnetLeaderboard();
+  mod.ensureSubnetQuestion(true);
+  mod.setupSubnetCalculator();
+  mod.setupFlashcards();
+  return mod;
 }
 
-export function ensureVideosInit() {
-  if (_videosInitialized) return;
-  _videosInitialized = true;
-  initVideos();
-  renderVideos();
+function loadVideosUiModule() {
+  if (_videosUiMod) return Promise.resolve(_videosUiMod);
+  if (!_videosUiPromise) {
+    _videosUiPromise = import("./videos-ui.js?v=93")
+      .then((mod) => {
+        _videosUiMod = mod;
+        return mod;
+      })
+      .catch((err) => {
+        _videosUiPromise = null;
+        console.error("Failed to lazy-load videos module:", err);
+        return null;
+      });
+  }
+  return _videosUiPromise;
 }
 
-export function ensureLabsInit() {
+export async function ensureVideosInit() {
+  const mod = await loadVideosUiModule();
+  if (!mod) return null;
+  if (!_videosInitialized) {
+    _videosInitialized = true;
+    mod.initVideos();
+  }
+  mod.renderVideos();
+  return mod;
+}
+
+function loadLabsUiModule() {
+  if (_labsUiMod) return Promise.resolve(_labsUiMod);
+  if (!_labsUiPromise) {
+    _labsUiPromise = import("./labs-ui.js?v=93")
+      .then((mod) => {
+        _labsUiMod = mod;
+        return mod;
+      })
+      .catch((err) => {
+        _labsUiPromise = null;
+        console.error("Failed to lazy-load labs module:", err);
+        return null;
+      });
+  }
+  return _labsUiPromise;
+}
+
+export async function ensureLabsInit() {
+  const mod = await loadLabsUiModule();
+  if (!mod) return null;
   if (_labsInitialized) {
-    renderLabCatalogue();
-    return;
+    mod.renderLabCatalogue();
+    return mod;
   }
   _labsInitialized = true;
-  initLabSelector();
-  initLabModes();
-  if (typeof loadLab === "function") {
-    loadLab(1);
-  }
+  mod.initLabSelector();
+  mod.initLabModes();
+  mod.setupManualLabControls();
+  mod.loadLab(1);
+  return mod;
 }
 
-export function ensureTraversalInit() {
-  if (_traversalInitialized) return;
+function loadTopoModule() {
+  if (_topoMod) return Promise.resolve(_topoMod);
+  if (!_topoPromise) {
+    _topoPromise = import("./topology.js?v=78")
+      .then((mod) => {
+        _topoMod = mod;
+        return mod;
+      })
+      .catch((err) => {
+        _topoPromise = null;
+        console.error("Failed to lazy-load topology module:", err);
+        return null;
+      });
+  }
+  return _topoPromise;
+}
+
+export async function ensureTraversalInit() {
+  const mod = await loadTopoModule();
+  if (!mod) return null;
+  if (_traversalInitialized) return mod;
   _traversalInitialized = true;
-  setupTraversalSimulator();
+  mod.setupTraversalSimulator();
+
+  const chkTrouble = byId("chkTroubleshooting");
+  if (chkTrouble) {
+    chkTrouble.addEventListener("change", () => {
+      playNetSound("click");
+      state.simBugsFixed = {};
+      if (state.inspectedNode) mod.renderCLI(state.inspectedNode);
+    });
+  }
+  const selectPacket = byId("simPacketType");
+  if (selectPacket) {
+    selectPacket.addEventListener("change", () => {
+      if (state.inspectedNode) mod.renderCLI(state.inspectedNode);
+    });
+  }
+  return mod;
+}
+
+let _homeLazyHydrationBound = false;
+function setupBelowFoldHomeHydration() {
+  if (_homeLazyHydrationBound) return;
+  _homeLazyHydrationBound = true;
+
+  const targets = [
+    [byId("nocSimulatorSection"), () => ensureTraversalInit()],
+    [byId("flashcardBox"), () => ensureSubnetInit()]
+  ].filter(([el]) => Boolean(el));
+
+  if (targets.length === 0) return;
+
+  const triggerMap = new Map(targets);
+  let observer = null;
+  if ("IntersectionObserver" in window) {
+    observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const fn = triggerMap.get(entry.target);
+            observer.unobserve(entry.target);
+            if (fn) fn();
+          }
+        }
+      },
+      { rootMargin: "200px 0px" }
+    );
+  }
+
+  for (const [el, fn] of targets) {
+    if (observer) observer.observe(el);
+    el.addEventListener("pointerdown", () => fn(), { once: true, capture: true, passive: true });
+    el.addEventListener("focusin", () => fn(), { once: true, capture: true });
+  }
 }
 
 export function setPage(page, push = true, { isInitial = false } = {}) {
@@ -853,57 +1006,6 @@ function wireEvents() {
     });
   }
 
-  const chkTrouble = byId("chkTroubleshooting");
-  if (chkTrouble) {
-    chkTrouble.addEventListener("change", () => {
-      playNetSound("click");
-      state.simBugsFixed = {};
-      if (state.inspectedNode) {
-        renderCLI(state.inspectedNode);
-      }
-    });
-  }
-
-  const selectPacket = byId("simPacketType");
-  if (selectPacket) {
-    selectPacket.addEventListener("change", () => {
-      if (state.inspectedNode) {
-        renderCLI(state.inspectedNode);
-      }
-    });
-  }
-
-  const btnEasy = byId("btnSubnetEasy");
-  const btnMedium = byId("btnSubnetMedium");
-  const btnHard = byId("btnSubnetHard");
-  const btnTimed = byId("btnSubnetTimed");
-
-  if (btnEasy) btnEasy.addEventListener("click", () => { playNetSound("click"); state.subnet.mode = "Easy"; ensureSubnetQuestion(true); });
-  if (btnMedium) btnMedium.addEventListener("click", () => { playNetSound("click"); state.subnet.mode = "Medium"; ensureSubnetQuestion(true); });
-  if (btnHard) btnHard.addEventListener("click", () => { playNetSound("click"); state.subnet.mode = "Hard"; ensureSubnetQuestion(true); });
-  if (btnTimed) btnTimed.addEventListener("click", () => { playNetSound("click"); state.subnet.mode = "Timed"; ensureSubnetQuestion(true); });
-
-  const subSubmit = byId("subnetSubmit");
-  if (subSubmit) subSubmit.addEventListener("click", submitSubnet);
-  
-  const subSkip = byId("subnetSkip");
-  if (subSkip) {
-    subSkip.addEventListener("click", () => {
-      playNetSound("click");
-      state.subnet.q = null;
-      ensureSubnetQuestion(false);
-    });
-  }
-
-  const ansInput = byId("subnetAnswer");
-  if (ansInput) {
-    ansInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        submitSubnet();
-      }
-    });
-  }
-
   const openReviewBtn = byId("openReview");
   if (openReviewBtn) openReviewBtn.addEventListener("click", openReview);
 
@@ -1134,23 +1236,8 @@ function wireEvents() {
     });
   }
 
-  // Virtual Lab Manual CLI Input, Up/Down History & Hint Controls
+  // Virtual Lab Mobile Soft-Keyboard Handler (U2) — manual CLI & Hint controls live in labs-ui.js
   const labManualInput = byId("labManualCliInput");
-  const btnLabRunManual = byId("btnLabRunManual");
-  const btnLabHint = byId("btnLabHint");
-  const normalizeLabCmd = (str) =>
-    String(str || "")
-      .trim()
-      .toLowerCase()
-      .replace(/\bgigabitethernet\s*/g, "gi")
-      .replace(/\bfastethernet\s*/g, "fa")
-      .replace(/\binterface\s+/g, "int ")
-      .replace(/\bswitchport\s+/g, "sw ")
-      .replace(/\bno\s+shutdown\b/g, "no shut")
-      .replace(/\s+/g, " ");
-
-  const labCmdHistory = [];
-  let labHistoryIdx = -1;
 
   // U2: Labs mobile soft-keyboard handling — hide #mobileBottomNav while open, keep prompt + >=3 output lines visible, clean up on route change
   if (labManualInput) {
@@ -1210,69 +1297,6 @@ function wireEvents() {
     });
   }
 
-  const submitManualLabCmd = () => {
-    if (!labManualInput) return;
-    const raw = labManualInput.value.trim();
-    if (!raw) return;
-    if (labCmdHistory[labCmdHistory.length - 1] !== raw) {
-      labCmdHistory.push(raw);
-    }
-    labHistoryIdx = labCmdHistory.length;
-    const lab = labs.find((l) => l.id === state.lab.currentLabId) || labs[0];
-    if (!lab || !lab.commands) return;
-    const nextIdx = state.lab.userCommands.length;
-    const expectedObj = lab.commands[nextIdx];
-    let cmdToPass = raw;
-    if (expectedObj && normalizeLabCmd(raw) === normalizeLabCmd(expectedObj.cmd)) {
-      cmdToPass = expectedObj.cmd;
-    }
-    handleLabCommandClick(cmdToPass, lab);
-    labManualInput.value = "";
-  };
-
-  if (btnLabRunManual) {
-    btnLabRunManual.addEventListener("click", submitManualLabCmd);
-  }
-  if (labManualInput) {
-    labManualInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        submitManualLabCmd();
-      } else if (e.key === "ArrowUp") {
-        if (labCmdHistory.length > 0) {
-          e.preventDefault();
-          labHistoryIdx = Math.max(0, labHistoryIdx - 1);
-          labManualInput.value = labCmdHistory[labHistoryIdx] || "";
-        }
-      } else if (e.key === "ArrowDown") {
-        if (labCmdHistory.length > 0) {
-          e.preventDefault();
-          labHistoryIdx = Math.min(labCmdHistory.length, labHistoryIdx + 1);
-          labManualInput.value = labCmdHistory[labHistoryIdx] || "";
-        }
-      }
-    });
-  }
-  if (btnLabHint) {
-    btnLabHint.addEventListener("click", () => {
-      playNetSound("click");
-      const lab = labs.find((l) => l.id === state.lab.currentLabId) || labs[0];
-      if (!lab || !lab.commands) return;
-      const nextIdx = state.lab.userCommands.length;
-      if (nextIdx >= lab.commands.length) {
-        showToast("All lab steps are already completed!", "ok", 2500);
-        return;
-      }
-      const nextStep = lab.commands[nextIdx];
-      const feedback = byId("labFeedbackBox");
-      if (feedback) {
-        feedback.style.display = "block";
-        feedback.className = "lab-feedback-box is-hint";
-        feedback.textContent = `Hint (Step ${nextIdx + 1}/${lab.commands.length}): ${nextStep.desc} — ${nextStep.cmd}`;
-      }
-    });
-  }
-
   const btnReset = byId("btnResetProgress");
   if (btnReset) {
     btnReset.addEventListener("click", () => {
@@ -1289,7 +1313,7 @@ function wireEvents() {
         renderHome();
         renderAnalytics();
         renderAchievements();
-        renderVideos();
+        window.renderVideos();
         showToast("Progress statistics reset. (Call undoResetProgress() in console or restore backup if needed)", "info", 5000);
       }
     });
@@ -1309,7 +1333,7 @@ function wireEvents() {
         renderHome();
         renderAnalytics();
         renderAchievements();
-        renderVideos();
+        window.renderVideos();
         showToast("Progress statistics restored from backup!", "ok", 4000);
         return true;
       }
@@ -1450,7 +1474,7 @@ document.addEventListener("click", (e) => {
     const yid = videoBtn.dataset.youtubeId;
     const title = videoBtn.dataset.videoTitle;
     const vidId = Number(videoBtn.dataset.videoId);
-    playVideo(yid, title, vidId);
+    loadVideosUiModule().then((mod) => mod?.playVideo(yid, title, vidId)).catch(() => {});
   }
 });
 
@@ -1570,12 +1594,12 @@ function init() {
     }
   }
 
-  // Defer lightweight home helpers until idle after paint; full heavy modules init lazily per route
+  // Defer lightweight home helpers until idle after paint; full heavy modules init lazily per route / viewport intersection
   const initNonCritical = () => {
     ensureBankAsync().catch(() => {});
     setupCanvasConstellation();
     watchHeaderHeight();
-    ensureTraversalInit();
+    setupBelowFoldHomeHydration();
     setupSupportDesk();
     setupCreatorSupport({ setPage, prefersReducedMotion });
     setupCommandPaletteTrigger();
@@ -1588,7 +1612,6 @@ function init() {
       isMobileViewport,
       prefersReducedMotion
     });
-    setupFlashcards();
   };
 
   if ('requestIdleCallback' in window) {
@@ -1636,13 +1659,13 @@ async function toggleOrOpenCommandPalette() {
         setPage,
         startSession,
         startDailyChallenge: () => startSession("daily"),
-        openLab: (labId) => {
-          ensureLabsInit();
-          loadLab(labId);
+        openLab: async (labId) => {
+          const mod = await ensureLabsInit();
+          mod?.loadLab(labId);
         },
-        playVideo: (yid, title, vidId) => {
-          ensureVideosInit();
-          playVideo(yid, title, vidId);
+        playVideo: async (yid, title, vidId) => {
+          const mod = await ensureVideosInit();
+          mod?.playVideo(yid, title, vidId);
         },
         openGuideChapter: async (chapterId) => {
           await ensureStudyGuideInit();
@@ -1811,5 +1834,14 @@ window.addEventListener("unhandledrejection", (event) => {
   });
 });
 
-window.renderVideos = renderVideos;
+window.renderVideos = () => {
+  if (_videosUiMod) {
+    _videosUiMod.renderVideos();
+    return Promise.resolve(_videosUiMod);
+  }
+  if (document.body?.dataset?.activePage === "videos") {
+    return ensureVideosInit();
+  }
+  return Promise.resolve(null);
+};
 init();

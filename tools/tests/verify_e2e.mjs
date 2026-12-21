@@ -781,9 +781,10 @@ async function runVerification() {
 
     // ─── FEATURE 14: Video Library ───
     const videoCheck = await cdp.evaluate(`
-      (() => {
+      (async () => {
         window.setPage("videos");
-        window.renderVideos();
+        await window.ensureVideosInit?.();
+        await window.renderVideos();
         const initialLabel = document.getElementById("videoProgressLabel")?.textContent || "";
         const cardCount = document.querySelectorAll("#videoLessonsGrid .video-card").length;
         const firstCheckbox = document.querySelector("#videoLessonsGrid .video-watch-checkbox");
@@ -797,8 +798,9 @@ async function runVerification() {
 
     // ─── FEATURE 15 & 16: Virtual IOS Labs & CLI Interaction ───
     const labsAndCliCheck = await cdp.evaluate(`
-      (() => {
+      (async () => {
         window.setPage("labs");
+        await window.ensureLabsInit?.();
         const labTitle = document.getElementById("labTitle")?.textContent || "";
         // Complete Lab 1 step-by-step via manual CLI input (#labManualCliInput + #btnLabRunManual)
         const lab1Cmds = [
@@ -824,6 +826,7 @@ async function runVerification() {
 
         // Also test Topology Device CLI & Troubleshooting CLI on Home page
         window.setPage("home");
+        await window.ensureTraversalInit?.();
         const routerNode = document.querySelector('.topo-node[data-node="router"]');
         routerNode?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
         const cmdSelect = document.getElementById("cliCommandSelect");
@@ -858,6 +861,7 @@ async function runVerification() {
       (async () => {
         const topo = await import("/assets/js/topology.js?v=78");
         window.setPage("home");
+        await window.ensureTraversalInit?.();
         topo.switchTopology(2);
         const topo2Active = document.getElementById("btnTopo2")?.classList.contains("primary");
         topo.switchTopology(1);
@@ -885,6 +889,7 @@ async function runVerification() {
     const subnetAndFcCheck = await cdp.evaluate(`
       (async () => {
         window.setPage("subnet");
+        await window.ensureSubnetInit?.();
         const sub = await import("/assets/js/subnetting.js?v=78");
         const ipIn = document.getElementById("calcIp");
         const cidrIn = document.getElementById("calcCidr");

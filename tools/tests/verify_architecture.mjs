@@ -91,6 +91,7 @@ class CDPClient {
     this.pending = new Map();
     this.consoleErrors = [];
     this.pageExceptions = [];
+    this.networkRequests = [];
   }
   async connect() {
     this.ws = new WebSocket(this.wsUrl);
@@ -109,6 +110,8 @@ class CDPClient {
         this.consoleErrors.push((msg.params.args || []).map((a) => a.value ?? a.description ?? "").join(" "));
       } else if (msg.method === "Runtime.exceptionThrown") {
         this.pageExceptions.push(msg.params.exceptionDetails?.exception?.description || msg.params.exceptionDetails?.text || "Exception");
+      } else if (msg.method === "Network.requestWillBeSent") {
+        this.networkRequests.push(msg.params.request.url);
       }
     };
   }
@@ -185,9 +188,20 @@ async function runBrowserTests() {
   assert(distIndex.includes("bank-meta.js"), "dist/index.html must preload bank-meta.js");
   assert(!distIndex.includes('href="assets/js/data.js'), "dist/index.html must NOT eagerly preload data.js");
 
+  const rootSw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
+  const cacheMatch = rootSw.match(/const\s+CACHE_NAME\s*=\s*['"]([^'"]+)['"]/);
+  const expectedCache = cacheMatch ? cacheMatch[1] : "";
+  assert(/^ccna-prep-v\d+$/.test(expectedCache), `Invalid sw.js CACHE_NAME: ${expectedCache}`);
   const distSw = fs.readFileSync(path.join(DIST, "sw.js"), "utf8");
-  assert(distSw.includes("ccna-prep-v93"), "dist/sw.js must use cache version ccna-prep-v93");
+  assert(distSw.includes(expectedCache), `dist/sw.js must use cache version ${expectedCache}`);
   assert(distSw.includes("3000") || distSw.includes("NETWORK_TIMEOUT_MS"), "dist/sw.js missing Lie-Fi timeout");
+
+  // Verify route-specific modulepreload tags are emitted ONLY on prerendered routes, not index.html
+  assert(!distIndex.includes("labs-ui.js") && !distIndex.includes("subnetting.js") && !distIndex.includes("videos-ui.js"), "dist/index.html must NOT preload route-lazy modules");
+  for (const [slug, needle] of [["labs", "labs-ui.js"], ["subnet", "subnetting.js"], ["videos", "videos-ui.js"], ["guide", "guide-ui.js"]]) {
+    const slugHtml = fs.readFileSync(path.join(DIST, slug, "index.html"), "utf8");
+    assert(slugHtml.includes(needle), `dist/${slug}/index.html missing route modulepreload for ${needle}`);
+  }
 
   const { server, port } = await startServer(DIST);
   const debugPort = 9550 + Math.floor(Math.random() * 300);
@@ -213,6 +227,8 @@ async function runBrowserTests() {
     await cdp.connect();
     await cdp.send("Page.enable");
     await cdp.send("Runtime.enable");
+    await cdp.send("Network.enable");
+    cdp.networkRequests = [];
     await cdp.send("Page.navigate", { url: `http://127.0.0.1:${port}/?page=home` });
 
     // Wait for idle lazy bank hydration
@@ -224,9 +240,33 @@ async function runBrowserTests() {
     }
     assert(hydrated, "state.bank did not asynchronously hydrate to 680 questions");
 
+    // Verify 0 eager requests for route-lazy modules on initial above-the-fold Home boot
+    const LAZY_ROUTE_MODULES = ["topology.js", "cli.js", "subnetting.js", "videos.js", "videos-ui.js", "labs.js", "labs-ui.js"];
+    const eagerHits = cdp.networkRequests.filter((u) => LAZY_ROUTE_MODULES.some((m) => u.includes("/" + m)));
+    assert(eagerHits.length === 0, `Route-lazy modules loaded eagerly on initial Home boot: ${JSON.stringify(eagerHits)}`);
+    console.log("[browser] PASS: 0 eager requests for topology/cli/subnetting/videos/labs on initial Home boot.");
+
     const homeStats = await cdp.evaluate(`document.getElementById("bankStats")?.textContent || ""`);
     assert(homeStats.includes("680") && homeStats.includes("100%"), `Unexpected #bankStats text: ${homeStats}`);
     console.log("[browser] PASS: Lazy bank boot (bank-meta preload + idle hydration to 680 questions).");
+
+    // Verify on-demand lazy hydration for all 4 route bundles
+    const lazyHydrate = await cdp.evaluate(`
+      (async () => {
+        const labsMod = await window.ensureLabsInit();
+        const subMod = await window.ensureSubnetInit();
+        const vidMod = await window.ensureVideosInit();
+        const topoMod = await window.ensureTraversalInit();
+        return {
+          labs: Boolean(labsMod && document.getElementById("labTitle")?.textContent?.includes("Lab 1:")),
+          subnet: Boolean(subMod && document.querySelectorAll("#calcBitGrid span").length >= 32),
+          videos: Boolean(vidMod && document.querySelectorAll("#videoLessonsGrid .video-card").length === 126),
+          topo: Boolean(topoMod && typeof topoMod.switchTopology === "function")
+        };
+      })()
+    `);
+    assert(lazyHydrate.labs && lazyHydrate.subnet && lazyHydrate.videos && lazyHydrate.topo, `On-demand lazy hydration failed: ${JSON.stringify(lazyHydrate)}`);
+    console.log("[browser] PASS: On-demand lazy hydration verified for labs, subnet, videos, and topology.");
 
     // Test mergeProgress invariants & missedKeys union inside browser
     const mergeCheck = await cdp.evaluate(`
