@@ -73,6 +73,60 @@ async function ensureSearchIndex() {
       meta: "Switch workspace appearance immediately",
       keywords: "theme dark light mode appearance",
       run: () => byId("btnThemeToggle")?.click()
+    },
+    {
+      id: "act-contrast",
+      category: "actions",
+      badge: "Action",
+      title: "Toggle High-Contrast Accessibility Mode",
+      meta: "Maximum WCAG AAA contrast black/white/yellow palette",
+      keywords: "contrast accessibility hc wcag a11y",
+      run: () => byId("btnToggleContrast")?.click()
+    },
+    {
+      id: "act-sound",
+      category: "actions",
+      badge: "Action",
+      title: "Toggle Sound Effects (Mute / Unmute)",
+      meta: "Enable or silence interface and quiz audio cues",
+      keywords: "sound audio mute unmute volume feedback",
+      run: () => byId("btnMuteToggle")?.click()
+    },
+    {
+      id: "act-labs",
+      category: "actions",
+      badge: "Action",
+      title: "Open Virtual IOS Labs Workstation",
+      meta: "10 guided, challenge, and exam-mode Cisco IOS CLI labs",
+      keywords: "labs ios cli router switch packet simulator",
+      run: () => _handlers.setPage?.("labs")
+    },
+    {
+      id: "act-videos",
+      category: "actions",
+      badge: "Action",
+      title: "Open Video Library (126 Lessons)",
+      meta: "Curated CCNA domain-filtered video lectures with watched tracking",
+      keywords: "videos lectures watch course jeremy",
+      run: () => _handlers.setPage?.("videos")
+    },
+    {
+      id: "act-support",
+      category: "actions",
+      badge: "Action",
+      title: "Open Support Desk & Help",
+      meta: "Submit an issue report or inspect local diagnostics",
+      keywords: "support help bug issue contact ticket",
+      run: () => _handlers.setPage?.("support")
+    },
+    {
+      id: "act-account",
+      category: "actions",
+      badge: "Action",
+      title: "Open My Account & Cloud Sync",
+      meta: "Google Sign-In, sync status, and backup portability",
+      keywords: "account profile login sync cloud backup",
+      run: () => _handlers.setPage?.("account")
     }
   ];
 
@@ -190,6 +244,15 @@ function scoreItem(item, tokens, rawQuery) {
   return score;
 }
 
+function highlightMatch(text, tokens) {
+  const safe = safeHTML(String(text || ""));
+  if (!tokens || tokens.length === 0) return safe;
+  const escaped = [...new Set(tokens.filter(Boolean).map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")))];
+  if (escaped.length === 0) return safe;
+  const re = new RegExp(`(${escaped.join("|")})`, "gi");
+  return safe.replace(re, `<mark class="cmd-hl">$1</mark>`);
+}
+
 function renderResults(query = "") {
   const listEl = byId("cmdPaletteResults");
   const countEl = byId("cmdPaletteCount");
@@ -221,7 +284,8 @@ function renderResults(query = "") {
   }
 
   if (_filtered.length === 0) {
-    listEl.innerHTML = `<div class="cmd-palette-empty">No matching chapters, IOS commands, glossary terms, videos, or labs for "<strong>${safeHTML(query)}</strong>".</div>`;
+    const scopeLabel = _activeFilter === "all" ? "chapters, IOS commands, glossary terms, videos, or labs" : `${safeHTML(_activeFilter)}`;
+    listEl.innerHTML = `<div class="cmd-palette-empty">No matching ${scopeLabel} for "<strong>${safeHTML(query)}</strong>".</div>`;
     return;
   }
 
@@ -235,7 +299,7 @@ function renderResults(query = "") {
       data-cmd-idx="${idx}"
     >
       <span class="cmd-palette-item-main">
-        <span class="cmd-palette-item-title${item.isCode ? " is-code" : ""}">${safeHTML(item.title)}</span>
+        <span class="cmd-palette-item-title${item.isCode ? " is-code" : ""}">${highlightMatch(item.title, tokens)}</span>
         <span class="cmd-palette-item-meta">${safeHTML(item.meta)}</span>
       </span>
       <span class="cmd-palette-item-badge cat-${safeHTML(item.category)}">${safeHTML(item.badge)}</span>

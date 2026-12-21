@@ -1012,6 +1012,24 @@ export function setupFlashcards() {
     }, { passive: true });
   }
 
+  const recallSec = byId("subnetRecallSection");
+  if (recallSec && !recallSec.dataset.kbBound) {
+    recallSec.dataset.kbBound = "true";
+    recallSec.addEventListener("keydown", (e) => {
+      if (e.target && e.target.closest("input, textarea, select")) return;
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        stepSub(-1);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        stepSub(1);
+      } else if (e.key === " " && !(e.target && e.target.closest("button"))) {
+        e.preventDefault();
+        flipSub();
+      }
+    });
+  }
+
   updateFlashcardUI();
   updateSubnetFlashcardUI();
 }
@@ -1155,6 +1173,63 @@ export function setupSubnetCalculator() {
     searchInput.addEventListener("input", () => {
       const currentCidr = Number(cidrInput.value);
       renderCheatSheetRows(searchInput.value, Number.isInteger(currentCidr) ? currentCidr : null);
+    });
+  }
+
+  const copySummaryBtn = byId("btnCopyVlsmSummary");
+  if (copySummaryBtn && !copySummaryBtn.dataset.bound) {
+    copySummaryBtn.dataset.bound = "true";
+    copySummaryBtn.addEventListener("click", () => {
+      const readTxt = (id) => (byId(id)?.textContent || "--").trim();
+      const ip = (byId("calcIp")?.value || "").trim();
+      const prefix = readTxt("calcCidrVal");
+      if (readTxt("calcNetwork") === "--") {
+        showToast("Enter a valid IPv4 address and CIDR prefix first.", "warn", 2200);
+        return;
+      }
+      const summary = [
+        `NetOps Command — IPv4 Subnet Summary (${ip}${prefix})`,
+        `Network Address : ${readTxt("calcNetwork")}`,
+        `Subnet Mask     : ${readTxt("calcMask")}`,
+        `Wildcard Mask   : ${readTxt("calcWildcard")}`,
+        `Usable Range    : ${readTxt("calcRange")}`,
+        `Broadcast       : ${readTxt("calcBroadcast")}`,
+        `Usable Hosts    : ${readTxt("calcHosts")} (${readTxt("calcTotalAddrs")} total)`,
+        `Class / Scope   : ${readTxt("calcClass")} · ${readTxt("calcScope")}`
+      ].join("\n");
+      const markCopied = () => {
+        playNetSound("click");
+        const prev = copySummaryBtn.textContent;
+        copySummaryBtn.textContent = "Copied!";
+        copySummaryBtn.classList.add("is-copied");
+        setTimeout(() => {
+          copySummaryBtn.textContent = prev;
+          copySummaryBtn.classList.remove("is-copied");
+        }, 1600);
+        showToast(`Copied subnet summary for ${readTxt("calcNetwork")}${prefix}`, "ok", 2200);
+      };
+      const fallback = () => {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = summary;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand("copy");
+          ta.remove();
+          if (ok) markCopied();
+          else showToast("Could not copy to clipboard.", "warn", 2200);
+        } catch {
+          showToast("Could not copy to clipboard.", "warn", 2200);
+        }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(summary).then(markCopied).catch(fallback);
+      } else {
+        fallback();
+      }
     });
   }
 
@@ -1379,7 +1454,8 @@ export function updateSubnetCalculator(source) {
     if (rowCidr === cidr) {
       row.classList.add("highlighted-row");
       if (byId("subnet")?.classList.contains("active") && source && source !== "sheet") {
-        row.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        row.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "nearest" });
       }
     } else {
       row.classList.remove("highlighted-row");

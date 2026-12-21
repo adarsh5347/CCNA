@@ -2,7 +2,23 @@ import { studyGuide, getChapterById } from "./guide/index.js?v=77";
 import { state, byId, safeHTML, showToast } from "./core.js?v=78";
 import { startChapterSession, ensureBank } from "./quiz-engine.js?v=83";
 
-let currentChapterId = "v1c01";
+const LAST_CHAPTER_KEY = "netops_last_guide_ch_v1";
+const GUIDE_REDUCED_MQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+function saveLastChapter(chId) {
+  try { localStorage.setItem(LAST_CHAPTER_KEY, String(chId || "")); } catch {}
+}
+
+function loadLastChapter() {
+  try {
+    const saved = localStorage.getItem(LAST_CHAPTER_KEY);
+    return saved && getChapterById(saved) ? saved : "v1c01";
+  } catch {
+    return "v1c01";
+  }
+}
+
+let currentChapterId = loadLastChapter();
 let currentVolumeFilter = "all"; // "all" | "1" | "2"
 let currentDomainFilter = "all";
 let currentSearchQuery = "";
@@ -53,6 +69,32 @@ function getFilteredChapters() {
   });
 }
 
+function copyTextWithFallback(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text).catch(() => legacyCopy(text));
+  }
+  return legacyCopy(text);
+}
+
+function legacyCopy(text) {
+  return new Promise((resolve, reject) => {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      ok ? resolve() : reject(new Error("copy failed"));
+    } catch (err) {
+      reject(err);
+    }
+  });
+}
+
 function bindCopyButtons(rootEl) {
   if (!rootEl) return;
   rootEl.querySelectorAll(".btn-copy-cmd").forEach((btn) => {
@@ -68,11 +110,7 @@ function bindCopyButtons(rootEl) {
         }, 1400);
         showToast(`Copied: ${cmd}`, "ok", 1800);
       };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(cmd).then(done).catch(() => showToast(`Command: ${cmd}`, "info", 2000));
-      } else {
-        showToast(`Command: ${cmd}`, "info", 2000);
-      }
+      copyTextWithFallback(cmd).then(done).catch(() => showToast(`Command: ${cmd}`, "info", 2000));
     });
   });
 }
@@ -176,6 +214,7 @@ export function renderChapterSidebar() {
     btn.addEventListener("click", () => {
       if (currentChapterId !== btn.dataset.chId) {
         currentChapterId = btn.dataset.chId;
+        saveLastChapter(currentChapterId);
         chapterFlashIndex = 0;
         chapterFlashFlipped = false;
       }
@@ -190,9 +229,13 @@ export function renderChapterSidebar() {
       renderChapterSidebar();
       renderChapterDetail();
       const readerEl = byId("guideReaderPanel");
-      if (readerEl) readerEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (readerEl) readerEl.scrollIntoView({ behavior: GUIDE_REDUCED_MQ.matches ? "auto" : "smooth", block: "start" });
     });
   });
+  const activeItem = listEl.querySelector(".guide-ch-item.active");
+  if (activeItem && window.innerWidth > 768) {
+    activeItem.scrollIntoView({ block: "nearest" });
+  }
 }
 
 function renderChapterKeyTermsSection(ch) {
@@ -403,22 +446,24 @@ export function renderChapterDetail() {
   if (btnPrev && prevCh) {
     btnPrev.addEventListener("click", () => {
       currentChapterId = prevCh.id;
+      saveLastChapter(currentChapterId);
       chapterFlashIndex = 0;
       chapterFlashFlipped = false;
       renderChapterSidebar();
       renderChapterDetail();
-      panel.scrollIntoView({ behavior: "smooth", block: "start" });
+      panel.scrollIntoView({ behavior: GUIDE_REDUCED_MQ.matches ? "auto" : "smooth", block: "start" });
     });
   }
   const btnNext = byId("btnNextCh");
   if (btnNext && nextCh) {
     btnNext.addEventListener("click", () => {
       currentChapterId = nextCh.id;
+      saveLastChapter(currentChapterId);
       chapterFlashIndex = 0;
       chapterFlashFlipped = false;
       renderChapterSidebar();
       renderChapterDetail();
-      panel.scrollIntoView({ behavior: "smooth", block: "start" });
+      panel.scrollIntoView({ behavior: GUIDE_REDUCED_MQ.matches ? "auto" : "smooth", block: "start" });
     });
   }
 
@@ -679,6 +724,7 @@ export function openGuideChapter(chapterId) {
   const ch = getChapterById(chapterId);
   if (!ch) return;
   currentChapterId = chapterId;
+  saveLastChapter(chapterId);
   chapterFlashIndex = 0;
   chapterFlashFlipped = false;
   currentVolumeFilter = "all";
@@ -751,12 +797,13 @@ export function initStudyGuide() {
     if (mobileSelect) {
       mobileSelect.addEventListener("change", () => {
         currentChapterId = mobileSelect.value;
+        saveLastChapter(currentChapterId);
         chapterFlashIndex = 0;
         chapterFlashFlipped = false;
         renderChapterSidebar();
         renderChapterDetail();
         const readerEl = byId("guideReaderPanel");
-        if (readerEl) readerEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (readerEl) readerEl.scrollIntoView({ behavior: GUIDE_REDUCED_MQ.matches ? "auto" : "smooth", block: "start" });
       });
     }
     const tocBtn = byId("btnToggleMobileToc");

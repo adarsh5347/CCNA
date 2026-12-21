@@ -2467,7 +2467,7 @@ function setupCreatorSupport() {
     if (fromFooter) {
       setPage("support");
       const sponsorCard = document.querySelector(".support-sponsor-card");
-      if (sponsorCard) sponsorCard.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (sponsorCard) sponsorCard.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "center" });
       showToast("Add your Buy Me a Coffee, Ko-fi, or Razorpay link in assets/js/config.js to activate tipping.", "info");
     } else {
       showToast("Add your Buy Me a Coffee, Ko-fi, or Razorpay URL in assets/js/config.js to enable one-click tipping.", "info");
@@ -2530,11 +2530,74 @@ async function toggleOrOpenCommandPalette() {
 function setupCommandPaletteTrigger() {
   byId("btnOpenCmdPaletteHome")?.addEventListener("click", () => toggleOrOpenCommandPalette());
   document.addEventListener("keydown", (e) => {
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+    const inEditable = tag === "input" || tag === "textarea" || tag === "select" || Boolean(e.target?.isContentEditable);
+
     if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === "k") {
       e.preventDefault();
       toggleOrOpenCommandPalette();
+      return;
+    }
+
+    // '/' quick search shortcut on desktop & hardware keyboards
+    if (!inEditable && !e.ctrlKey && !e.metaKey && !e.altKey && e.key === "/") {
+      const videoOpen = !byId("videoModal")?.classList.contains("hidden");
+      if (!videoOpen) {
+        e.preventDefault();
+        toggleOrOpenCommandPalette();
+      }
+      return;
+    }
+
+    // Video lesson modal keyboard controls (ArrowLeft / ArrowRight / W)
+    const videoModal = byId("videoModal");
+    if (videoModal && !videoModal.classList.contains("hidden") && !inEditable && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        byId("btnPrevVideoModal")?.click();
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        byId("btnNextVideoModal")?.click();
+      } else if (String(e.key).toLowerCase() === "w") {
+        e.preventDefault();
+        byId("btnToggleWatchedModal")?.click();
+      }
+      return;
+    }
+
+    // Study Guide desktop keyboard chapter navigation (outside inputs & flashcards)
+    const inFlashcard = e.target instanceof Element && Boolean(e.target.closest(".guide-flashcard-stage, .guide-flashcard-deck"));
+    if (
+      document.body.dataset.activePage === "guide" &&
+      !inEditable &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      !e.altKey &&
+      !inFlashcard
+    ) {
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        byId("btnPrevCh")?.click();
+        window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        byId("btnNextCh")?.click();
+        window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+      }
     }
   });
+
+  // Safe Service Worker update handler: never abruptly reload mid-exam or mid-lab
+  window.__onSwUpdated = (doReload) => {
+    const activePage = document.body.dataset.activePage || "home";
+    const inActiveExam = activePage === "engine" && Boolean(state.session && !state.session.submitted);
+    const inLabs = activePage === "labs";
+    if (inActiveExam || inLabs) {
+      showToast("App update ready — refresh after finishing your session for the latest fixes.", "info", 6000);
+      return;
+    }
+    doReload();
+  };
 }
 
 function setupDailyAndShareActions() {

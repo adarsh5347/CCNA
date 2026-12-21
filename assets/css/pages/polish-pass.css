@@ -639,6 +639,101 @@ body.high-contrast .video-domain-tag {
   border: 1px solid var(--primitive-neutral-0);
 }
 
+/* ==========================================================================
+   WAVE 3: COMMAND PALETTE HIGHLIGHT, VLSM COPY BUTTON & PRINT STYLESHEET
+   ========================================================================== */
+.cmd-hl {
+  background: color-mix(in srgb, var(--color-tint) 28%, transparent);
+  color: var(--color-label);
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+html[data-theme="light"] body:not(.high-contrast) .cmd-hl {
+  background: color-mix(in srgb, var(--primitive-blue-500) 20%, transparent);
+  color: var(--primitive-neutral-900);
+}
+
+body.high-contrast .cmd-hl {
+  background: var(--primitive-yellow-hc);
+  color: var(--primitive-neutral-1000);
+}
+
+.vlsm-progression-head-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.vlsm-copy-btn {
+  min-height: 34px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.vlsm-copy-btn.is-copied {
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+
+@media (max-width: 768px) {
+  .vlsm-copy-btn {
+    min-height: 44px;
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+}
+
+@media print {
+  header.topbar,
+  #mobileBottomNav,
+  #mobileMoreSheet,
+  #mobileMoreBackdrop,
+  #btnScrollTop,
+  #readingProgressBar,
+  #offlineStatusBanner,
+  #toastContainer,
+  #netCanvas,
+  #cmdPaletteModal,
+  #videoModal,
+  #examBriefModal,
+  #mobileSwipeCoach,
+  .site-footer,
+  .guide-sidebar,
+  .exam-footer {
+    display: none;
+  }
+
+  body,
+  main.container,
+  .card,
+  .hero {
+    background: #ffffff;
+    color: #000000;
+    box-shadow: none;
+    border-color: #d1d5db;
+  }
+
+  .page:not(.active) {
+    display: none;
+  }
+
+  .page.active {
+    display: block;
+    padding: 0;
+  }
+
+  pre,
+  code,
+  table,
+  .card {
+    break-inside: avoid;
+  }
+}
+
 /* U6: Non-color answer state badge (icon + visible text, rendered only after check/reveal) */
 .opt-status-tag {
   margin-left: auto;

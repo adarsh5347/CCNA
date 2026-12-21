@@ -93,7 +93,6 @@ export function setupAuth() {
 
         showToast(`Welcome back, ${user.displayName || "Engineer"}!`, "ok");
         
-        console.log("User logged in. Loading user profile progress...");
         const cloud = await loadUserProgress(user.uid);
         const userKey = `${STORE}_${user.uid}`;
         const localCached = localStorage.getItem(userKey);
@@ -119,7 +118,6 @@ export function setupAuth() {
           try {
             const parsedGuest = JSON.parse(guestRaw);
             if (parsedGuest && (parsedGuest.xp > 0 || parsedGuest.totalQ > 0 || (parsedGuest.attempts && parsedGuest.attempts.length > 0))) {
-              console.log("Merging guest progress into user profile...", parsedGuest);
               merged = mergeProgress(parsedGuest, merged);
               didMergeGuest = true;
               showToast("Merged local guest progress into your cloud profile.", "info", 4500);

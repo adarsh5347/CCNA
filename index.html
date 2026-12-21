@@ -1381,7 +1381,10 @@
         <div class="vlsm-progression-card">
           <div class="vlsm-progression-head">
             <span class="subnet-field-label">Address Space Breakdown</span>
-            <span id="vlsmProgressionSummary" class="vlsm-progression-meta">256 total addresses · 254 usable hosts</span>
+            <div class="vlsm-progression-head-right">
+              <span id="vlsmProgressionSummary" class="vlsm-progression-meta">256 total addresses · 254 usable hosts</span>
+              <button type="button" id="btnCopyVlsmSummary" class="secondary vlsm-copy-btn" aria-label="Copy CIDR subnet summary">Copy Summary</button>
+            </div>
           </div>
           <div id="vlsmProgressionBar" class="vlsm-progression-bar"></div>
         </div>
@@ -2499,8 +2502,12 @@
     let refreshing = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (hadController && !refreshing) {
-        refreshing = true;
-        window.location.reload();
+        if (typeof window.__onSwUpdated === 'function') {
+          window.__onSwUpdated(() => { refreshing = true; window.location.reload(); });
+        } else {
+          refreshing = true;
+          window.location.reload();
+        }
       }
     });
     window.addEventListener('load', () => {
