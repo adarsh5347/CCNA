@@ -2653,8 +2653,9 @@ async function triggerPwaInstallPrompt() {
 }
 
 function setupMobileErgonomics() {
-  // 1. PWA 1-Tap Install Prompt capture
+  // 1. PWA 1-Tap Install Prompt capture (mobile only — desktop uses native browser install icon)
   window.addEventListener("beforeinstallprompt", (e) => {
+    if (!isMobileViewport()) return;
     e.preventDefault();
     _deferredPwaPrompt = e;
     const installBtn = byId("btnMobileInstallPwa");

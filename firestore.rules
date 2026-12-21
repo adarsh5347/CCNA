@@ -1,6 +1,65 @@
 rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: users
+// Document ID: {userId} (Firebase Auth UID)
+// Client-writable fields (owner only; create requires both, update validates affectedKeys):
+//   - analytics: map (validated telemetry object matching createDefaultAnalytics() in core.js)
+//       * bankVersion: int/float (optional, 0..1000)
+//       * attempts: list (optional, max 100 entries; app retains last 40)
+//       * domain: map (optional, max 50 keys)
+//       * topic: map (optional, max 500 keys)
+//       * chapter: map (optional, max 200 keys)
+//       * totalQ: int/float (optional, 0..1000000)
+//       * correct: int/float (optional, 0..1000000)
+//       * totalTime: int/float (optional, 0..100000000 seconds)
+//       * studyMin: int/float (optional, 0..10000000 minutes)
+//       * xp: int/float (optional, 0..100000000)
+//       * streak: int/float (optional, 0..10000)
+//       * lastAttemptDate: null | string (optional, max 64 chars)
+//       * labsCompleted: int/float (optional, 0..1000)
+//       * completedLabIds: list (optional, max 200 entries)
+//       * lastWatchedVideoId: null | string (max 128 chars) | int (0..1000000) (optional)
+//       * subnetMaxStreak: int/float (optional, 0..100000)
+//       * ach: map (optional, max 200 keys)
+//       * simPathsRun: map (optional, max 50 keys)
+//       * missedIds: list (optional, max 5000 entries)
+//       * missedKeys: list (optional, max 5000 entries)
+//       * watchedVideos: list (optional, max 1000 entries)
+//   - updatedAt: string ISO 8601 (max 64 chars) when written by client
+// Server-only / legacy fields (never writable by client; preserved on update):
+//   - plan, premiumSince, displayName, email, photoURL, createdAt, lastLogin, uid, subscription, etc.
+//
+// Subcollections under users/{userId}:
+//   - subscription/{subDoc}: owner/admin read, Cloud Functions write only
+//   - payments/{paymentId}: owner/admin read, Cloud Functions write only
+//   - orders/{orderId}: owner/admin read, Cloud Functions write only
+//
+// Collection: supportTickets
+// Document ID: {ticketId}
+//   - Validated create; read/update/delete restricted to Platform Admin.
+//
+// Collection: admin
+// Document ID: {document=**}
+//   - Platform Admin read only; Cloud Functions write only.
+//
+// ===============================================================
+
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // Helper: Check if the caller is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Helper: Check if the caller owns the user-scoped document
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
 
     // Helper: Platform Admin check (strictly verified owner email + UID or custom admin claim defense-in-depth)
     function isPlatformAdmin() {
@@ -13,24 +72,72 @@ service cloud.firestore {
         );
     }
 
-    // Helper: Validate user telemetry write schema and prevent privilege escalation
-    function isValidUserWrite() {
+    // Helper: Validate finite numeric value (int or float) within [minVal, maxVal]
+    // Bounds reject NaN, Infinity, negative values, and overflows.
+    function isBoundedNumber(val, minVal, maxVal) {
+      return (val is int || val is float) && val >= minVal && val <= maxVal;
+    }
+
+    // Helper: Validate ISO 8601 timestamp string written by client (e.g., new Date().toISOString())
+    function isValidUpdatedAt(val) {
+      return val is string && val.size() <= 64 &&
+        val.matches('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})?$');
+    }
+
+    // Helper: Validate analytics telemetry map matching createDefaultAnalytics() in assets/js/core.js
+    function isValidAnalytics(a) {
+      let allowedAnalyticsKeys = [
+        'bankVersion', 'attempts', 'domain', 'topic', 'chapter',
+        'totalQ', 'correct', 'totalTime', 'studyMin', 'xp',
+        'streak', 'lastAttemptDate', 'labsCompleted', 'completedLabIds',
+        'lastWatchedVideoId', 'subnetMaxStreak', 'ach', 'simPathsRun',
+        'missedIds', 'missedKeys', 'watchedVideos'
+      ];
+      return a is map &&
+        a.keys().hasOnly(allowedAnalyticsKeys) &&
+        (!('bankVersion' in a) || isBoundedNumber(a.bankVersion, 0, 1000)) &&
+        (!('attempts' in a) || (a.attempts is list && a.attempts.size() <= 100)) &&
+        (!('domain' in a) || (a.domain is map && a.domain.size() <= 50)) &&
+        (!('topic' in a) || (a.topic is map && a.topic.size() <= 500)) &&
+        (!('chapter' in a) || (a.chapter is map && a.chapter.size() <= 200)) &&
+        (!('totalQ' in a) || isBoundedNumber(a.totalQ, 0, 1000000)) &&
+        (!('correct' in a) || isBoundedNumber(a.correct, 0, 1000000)) &&
+        (!('totalTime' in a) || isBoundedNumber(a.totalTime, 0, 100000000)) &&
+        (!('studyMin' in a) || isBoundedNumber(a.studyMin, 0, 10000000)) &&
+        (!('xp' in a) || isBoundedNumber(a.xp, 0, 100000000)) &&
+        (!('streak' in a) || isBoundedNumber(a.streak, 0, 10000)) &&
+        (!('lastAttemptDate' in a) || a.lastAttemptDate == null || (a.lastAttemptDate is string && a.lastAttemptDate.size() <= 64)) &&
+        (!('labsCompleted' in a) || isBoundedNumber(a.labsCompleted, 0, 1000)) &&
+        (!('completedLabIds' in a) || (a.completedLabIds is list && a.completedLabIds.size() <= 200)) &&
+        (!('lastWatchedVideoId' in a) || a.lastWatchedVideoId == null || (a.lastWatchedVideoId is string && a.lastWatchedVideoId.size() <= 128) || (a.lastWatchedVideoId is int && a.lastWatchedVideoId >= 0 && a.lastWatchedVideoId <= 1000000)) &&
+        (!('subnetMaxStreak' in a) || isBoundedNumber(a.subnetMaxStreak, 0, 100000)) &&
+        (!('ach' in a) || (a.ach is map && a.ach.size() <= 200)) &&
+        (!('simPathsRun' in a) || (a.simPathsRun is map && a.simPathsRun.size() <= 50)) &&
+        (!('missedIds' in a) || (a.missedIds is list && a.missedIds.size() <= 5000)) &&
+        (!('missedKeys' in a) || (a.missedKeys is list && a.missedKeys.size() <= 5000)) &&
+        (!('watchedVideos' in a) || (a.watchedVideos is list && a.watchedVideos.size() <= 1000));
+    }
+
+    // Helper: Validate user document creation (clients may only set analytics and updatedAt;
+    // blocks setting plan, premiumSince, role, isAdmin, admin, or arbitrary fields).
+    function isValidUserCreate() {
       let data = request.resource.data;
-      let allowedKeys = ['analytics', 'updatedAt', 'plan', 'premiumSince'];
-      let hasOnlyAllowed = data.keys().hasOnly(allowedKeys);
-      let noPrivilegeEscalation = !('role' in data) && !('isAdmin' in data) && !('admin' in data)
-        && (!('plan' in data) || (resource != null && 'plan' in resource.data && data.plan == resource.data.plan));
-      let validUpdatedAt = !('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64);
-      let validAnalytics = !('analytics' in data) || (
-        data.analytics is map &&
-        (!('totalQ' in data.analytics) || (data.analytics.totalQ is number && data.analytics.totalQ >= 0 && data.analytics.totalQ <= 1000000)) &&
-        (!('correct' in data.analytics) || (data.analytics.correct is number && data.analytics.correct >= 0 && data.analytics.correct <= 1000000)) &&
-        (!('xp' in data.analytics) || (data.analytics.xp is number && data.analytics.xp >= 0 && data.analytics.xp <= 100000000)) &&
-        (!('studyMin' in data.analytics) || (data.analytics.studyMin is number && data.analytics.studyMin >= 0 && data.analytics.studyMin <= 10000000)) &&
-        (!('labsCompleted' in data.analytics) || (data.analytics.labsCompleted is number && data.analytics.labsCompleted >= 0 && data.analytics.labsCompleted <= 1000)) &&
-        (!('streak' in data.analytics) || (data.analytics.streak is number && data.analytics.streak >= 0 && data.analytics.streak <= 10000))
-      );
-      return hasOnlyAllowed && noPrivilegeEscalation && validUpdatedAt && validAnalytics;
+      return data.keys().hasOnly(['analytics', 'updatedAt']) &&
+        data.keys().hasAll(['analytics', 'updatedAt']) &&
+        isValidUpdatedAt(data.updatedAt) &&
+        isValidAnalytics(data.analytics);
+    }
+
+    // Helper: Validate user document update via affectedKeys().
+    // Allows { merge: true } telemetry saves when pre-existing server/legacy fields
+    // (plan, premiumSince, displayName, email, photoURL, createdAt, lastLogin, uid, subscription, etc.)
+    // are present on the stored document, while preventing clients from adding, modifying, or deleting
+    // any field outside ['analytics', 'updatedAt'] or deleting analytics/updatedAt themselves.
+    function isValidUserUpdate() {
+      let affected = request.resource.data.diff(resource.data).affectedKeys();
+      return affected.hasOnly(['analytics', 'updatedAt']) &&
+        (!('updatedAt' in affected) || ('updatedAt' in request.resource.data && isValidUpdatedAt(request.resource.data.updatedAt))) &&
+        (!('analytics' in affected) || ('analytics' in request.resource.data && isValidAnalytics(request.resource.data.analytics)));
     }
 
     // Helper: Validate IT support ticket creation
@@ -50,8 +157,9 @@ service cloud.firestore {
     // Each user can read and create/update their own telemetry document; platform admin can read for support.
     // Client-side deletion is strictly forbidden.
     match /users/{userId} {
-      allow read: if request.auth != null && (request.auth.uid == userId || isPlatformAdmin());
-      allow create, update: if request.auth != null && request.auth.uid == userId && isValidUserWrite();
+      allow read: if isOwner(userId) || isPlatformAdmin();
+      allow create: if isOwner(userId) && isValidUserCreate();
+      allow update: if isOwner(userId) && isValidUserUpdate();
       allow delete: if false;
 
       // ─── Subscription subcollection ─────────────────────────────────

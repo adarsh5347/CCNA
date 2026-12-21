@@ -163,6 +163,7 @@ export function setupAuth() {
         saveUserProgress(user.uid, state.analytics)
           .then((synced) => {
             if (synced) showToast("Telemetry synced to Cloud", "ok");
+            else showToast("Saved locally (cloud sync pending)", "warn", 3500);
           })
           .catch((err) => {
             console.error("Cloud sync failed on login/merge:", err);

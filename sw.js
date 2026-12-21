@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ccna-prep-v91';
+const CACHE_NAME = 'ccna-prep-v92';
 const ASSETS = [
   '/',
   '/index.html',

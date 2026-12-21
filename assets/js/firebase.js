@@ -164,6 +164,8 @@ export function onAuthChange(callback) {
 
 export async function saveUserProgress(userId, data) {
   if (!isFirebaseConfigured() || !userId) return false;
+  const cachedAuth = getCachedFirebaseAuth();
+  if (!cachedAuth?.currentUser || cachedAuth.currentUser.uid !== userId) return false;
   const fs = await loadFirestoreModule();
   if (!fs || !fs.db) return false;
   try {
@@ -178,7 +180,11 @@ export async function saveUserProgress(userId, data) {
     );
     return true;
   } catch (error) {
-    console.warn("Error saving user progress:", error?.message || error);
+    console.warn(
+      "Error saving user progress:",
+      error?.code ? `[${error.code}]` : "",
+      error?.message || error
+    );
     return false;
   }
 }
