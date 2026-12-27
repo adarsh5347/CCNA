@@ -442,6 +442,49 @@ async function runBrowserTests() {
     assert(wave5Check.hudOpened && wave5Check.hudClosed, `Shortcut HUD modal check failed: ${JSON.stringify(wave5Check)}`);
     console.log("[browser] PASS: Study Coach Command Deck, Exam Countdown, Daily Activity, Session Streak Pill & ? Shortcut HUD verified.");
 
+    // Test Wave 6: Distractor Strike-Through, Question Bookmarks + Bookmark Deck, Topic Radar & Topic Drill
+    const wave6Check = await cdp.evaluate(`
+      (async () => {
+        const qe = await import("/assets/js/quiz-engine.js?v=83");
+        qe.startSession("study");
+        const q = window.state.bank.find(x => x.type === "single" && Array.isArray(x.options) && x.options.length >= 4);
+        window.state.session.questions[0] = q;
+        window.state.session.idx = 0;
+        window.state.session.answers[0] = null;
+        window.state.session.feedback = {};
+        window.state.session.revealed = {};
+        qe.renderQuestion();
+
+        // 1. Strike out option 0 without selecting it
+        const elimBtn = document.querySelector('#questionArea .opt-elim-btn[data-elim="0"]');
+        elimBtn?.click();
+        const opt0Eliminated = document.querySelector('#questionArea label.opt[data-idx="0"]')?.classList.contains("eliminated");
+        const notSelected = window.state.session.answers[0] === null;
+
+        // 2. Bookmark question -> appears on Home Coach Deck -> launch Saved Bookmarks session
+        document.getElementById("btnBookmarkQ")?.click();
+        const bookmarkedState = document.getElementById("btnBookmarkQ")?.getAttribute("aria-pressed") === "true";
+        window.setPage("home");
+        const coachHasBookmarkBtn = Boolean(document.getElementById("btnCoachBookmarks"));
+        window.startBookmarkSession();
+        const bookmarkSessionActive = window.state.session?.title === "Saved Bookmarks Review" && window.state.session?.questions?.length >= 1;
+
+        // 3. Analytics Topic Radar & one-click Topic Drill
+        window.setPage("analytics");
+        const radarCards = document.querySelectorAll("#analyticsTopicRadar .topic-radar-card").length;
+        const firstDrillBtn = document.querySelector("#analyticsTopicRadar .topic-drill-btn");
+        const drillTopic = firstDrillBtn?.dataset?.drillTopic || "";
+        firstDrillBtn?.click();
+        const topicDrillStarted = document.body.dataset.activePage === "engine" && String(window.state.session?.title || "").includes(drillTopic);
+
+        return { opt0Eliminated, notSelected, bookmarkedState, coachHasBookmarkBtn, bookmarkSessionActive, radarCards, topicDrillStarted };
+      })()
+    `);
+    assert(wave6Check.opt0Eliminated && wave6Check.notSelected, `Distractor strike-through failed: ${JSON.stringify(wave6Check)}`);
+    assert(wave6Check.bookmarkedState && wave6Check.coachHasBookmarkBtn && wave6Check.bookmarkSessionActive, `Question bookmark workflow failed: ${JSON.stringify(wave6Check)}`);
+    assert(wave6Check.radarCards >= 1 && wave6Check.topicDrillStarted, `Topic Radar / Topic Drill failed: ${JSON.stringify(wave6Check)}`);
+    console.log("[browser] PASS: Distractor strike-through, Question Bookmarks deck, and Analytics Topic Radar + Laser Drill verified.");
+
     assert(cdp.consoleErrors.length === 0, `Unexpected console errors: ${JSON.stringify(cdp.consoleErrors)}`);
     assert(cdp.pageExceptions.length === 0, `Unexpected page exceptions: ${JSON.stringify(cdp.pageExceptions)}`);
     console.log("[browser] PASS: 0 console errors, 0 uncaught exceptions.");

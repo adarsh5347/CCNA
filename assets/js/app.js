@@ -372,6 +372,12 @@ function handleEngineKeyDown(e) {
       }
       break;
     }
+    case "KeyB": {
+      e.preventDefault();
+      const bb = byId("btnBookmarkQ");
+      if (bb && !bb.disabled) bb.click();
+      break;
+    }
   }
 }
 
@@ -1624,6 +1630,7 @@ function init() {
       startSession,
       resumeSavedSession,
       startDomainDrill: window.startDomainDrill,
+      startBookmarkSession: window.startBookmarkSession,
       ensureLabsInit
     });
     byId("btnCloseShortcutHud")?.addEventListener("click", () => closeShortcutHudModal(true));

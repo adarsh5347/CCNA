@@ -23,6 +23,39 @@ import { getTodayDailyRecord } from "./daily-and-share.js?v=84";
 const DAILY_ACTIVITY_KEY = "netops_daily_activity_v1";
 const STUDY_PLAN_KEY = "ccna_study_plan";
 const LAST_WORKSPACE_KEY = "netops_last_workspace";
+const BOOKMARKS_PREFIX = "netops_bookmarks_v1";
+
+function getBookmarksKey() {
+  const uid = state?.user?.uid || "guest";
+  return `${BOOKMARKS_PREFIX}_${uid}`;
+}
+
+export function getQuestionBookmarks() {
+  try {
+    if (typeof localStorage === "undefined") return [];
+    const raw = localStorage.getItem(getBookmarksKey());
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter((x) => typeof x === "string" && x.length > 0) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function isQuestionBookmarked(qKey) {
+  if (!qKey) return false;
+  return getQuestionBookmarks().includes(qKey);
+}
+
+export function toggleQuestionBookmark(qKey) {
+  if (!qKey || typeof localStorage === "undefined") return false;
+  const list = getQuestionBookmarks();
+  const exists = list.includes(qKey);
+  const next = exists ? list.filter((k) => k !== qKey) : [...list, qKey].slice(-200);
+  safeSetStorage(localStorage, getBookmarksKey(), JSON.stringify(next));
+  _lastCoachRenderSig = "";
+  renderStudyCoachDeck();
+  return !exists;
+}
 
 const WORKSPACE_LABELS = {
   guide: "Study Guide",
@@ -301,6 +334,7 @@ export function renderStudyCoachDeck() {
   const maxBar = Math.max(dailyGoal, ...activity.map((d) => d.solved), 1);
   const weekTotal = activity.reduce((sum, d) => sum + d.solved, 0);
   const lastWs = getLastWorkspace();
+  const bookmarkCount = getQuestionBookmarks().length;
 
   const sig = JSON.stringify({
     rec,
@@ -308,6 +342,7 @@ export function renderStudyCoachDeck() {
     todaySolved,
     weekTotal,
     lastWs,
+    bookmarkCount,
     datePickerOpen: _datePickerOpen
   });
   if (sig === _lastCoachRenderSig && deck.dataset.hydrated === "1") return;
@@ -340,6 +375,7 @@ export function renderStudyCoachDeck() {
         <p class="coach-action-reason">${safeHTML(rec.reason)}</p>
         <div class="coach-action-row">
           <button type="button" id="btnCoachPrimaryAction" class="btn btn-primary coach-primary-btn" data-coach-action="${safeHTML(rec.action)}" data-coach-meta="${safeHTML(String(rec.meta ?? ""))}">${safeHTML(rec.ctaLabel)}</button>
+          ${bookmarkCount > 0 ? `<button type="button" id="btnCoachBookmarks" class="btn btn-secondary coach-secondary-btn">Saved (${bookmarkCount})</button>` : ""}
           ${lastWs ? `<button type="button" id="btnCoachResumeLast" class="btn btn-secondary coach-secondary-btn" data-page="${safeHTML(lastWs.page)}">Resume ${safeHTML(lastWs.label)}</button>` : ""}
         </div>
       </div>
@@ -441,6 +477,17 @@ export function wireStudyCoachEvents(handlers = {}) {
         }
       } else {
         _coachHandlers.startSession?.("study");
+      }
+      return;
+    }
+
+    const bookmarkBtn = e.target.closest("#btnCoachBookmarks");
+    if (bookmarkBtn) {
+      playNetSound("click");
+      if (typeof _coachHandlers.startBookmarkSession === "function") {
+        _coachHandlers.startBookmarkSession();
+      } else if (typeof window.startBookmarkSession === "function") {
+        window.startBookmarkSession();
       }
       return;
     }

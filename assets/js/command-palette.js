@@ -39,6 +39,15 @@ async function ensureSearchIndex() {
       run: () => _handlers.startSession?.("study")
     },
     {
+      id: "act-bookmarks",
+      category: "actions",
+      badge: "Action",
+      title: "Review Saved Bookmarked Questions",
+      meta: "Drill your personally bookmarked high-yield CCNA cram deck",
+      keywords: "bookmarks saved star cram review deck favorites",
+      run: () => window.startBookmarkSession?.()
+    },
+    {
       id: "act-exam",
       category: "actions",
       badge: "Action",

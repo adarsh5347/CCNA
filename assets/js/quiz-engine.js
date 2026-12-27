@@ -20,7 +20,13 @@ import {
 } from "./core.js?v=78";
 import { blueprint, BANK_STATS, loadQuestionBankModule, getCachedBankModule } from "./bank-meta.js?v=93";
 import { recordSrsReview, rankSpacedRepetitionPool, getSrsQueueStats } from "./srs.js?v=93";
-import { recordDailyQuestionSolved, renderStudyCoachDeck } from "./study-coach.js?v=95";
+import {
+  recordDailyQuestionSolved,
+  renderStudyCoachDeck,
+  isQuestionBookmarked,
+  toggleQuestionBookmark,
+  getQuestionBookmarks
+} from "./study-coach.js?v=95";
 
 let _cachedVideos = null;
 let _videosLoadPromise = null;
@@ -514,6 +520,160 @@ export function ensureBankAsync() {
 }
 
 let _pendingSessionLaunch = false;
+
+export function startTopicSession(topicName) {
+  if (!topicName) return;
+  ensureBank();
+  if (!state.bank || state.bank.length === 0) {
+    if (_pendingSessionLaunch) return;
+    _pendingSessionLaunch = true;
+    showToast("Loading question bank...", "info", 1800);
+    ensureBankAsync()
+      .then(() => {
+        _pendingSessionLaunch = false;
+        startTopicSession(topicName);
+      })
+      .catch(() => {
+        _pendingSessionLaunch = false;
+        showToast("Unable to load question bank.", "error", 3500);
+      });
+    return;
+  }
+  const want = String(topicName).toLowerCase();
+  const topicQs = shuffle(state.bank.filter((q) => String(q.topic || "").toLowerCase() === want)).slice(0, 20);
+  if (!topicQs.length) {
+    showToast(`No practice questions found for topic "${topicName}".`, "warn", 3200);
+    return;
+  }
+  topicQs.sort((a, b) => (DIFF_ORDER[a.difficulty] || 2) - (DIFF_ORDER[b.difficulty] || 2));
+  ensureVideosDataAsync();
+  stopSessionTimer();
+  const minutes = Math.max(12, topicQs.length * 2);
+  const totalDurationSec = minutes * 60;
+  const conf = {
+    title: `${topicName} Topic Drill`,
+    desc: `Laser-focused drill on ${topicName} (${topicQs.length} questions, Easy → Hard with instant coaching).`,
+    showFeedback: true,
+    hideScoreUntilEnd: false,
+    minutes,
+    questions: topicQs
+  };
+  state.session = {
+    mode: "study",
+    topicFilter: topicName,
+    ...conf,
+    idx: 0,
+    answers: new Array(conf.questions.length).fill(null),
+    flagged: {},
+    eliminated: {},
+    revealed: {},
+    feedback: {},
+    statsApplied: {},
+    startedAt: Date.now(),
+    qStartAt: Date.now(),
+    totalDurationSec,
+    timeLeft: totalDurationSec,
+    deadlineAt: Date.now() + totalDurationSec * 1000,
+    timerPaused: false,
+    pausedAt: null,
+    timer: null,
+    submitted: false
+  };
+  persistSession();
+  const modeTitleEl = byId("modeTitle");
+  if (modeTitleEl) modeTitleEl.textContent = conf.title;
+  const modeDescEl = byId("modeDesc");
+  if (modeDescEl) modeDescEl.textContent = conf.desc;
+  syncEngineModeChrome(state.session);
+  byId("timer")?.classList.remove("hidden");
+  startSessionTimer();
+  setPage("engine");
+  byId("reviewArea")?.classList.add("hidden");
+  byId("resultArea")?.classList.add("hidden");
+  byId("questionArea")?.classList.remove("hidden");
+  const examFooter = byId("examFooter") || document.querySelector(".exam-footer");
+  if (examFooter) examFooter.style.display = "flex";
+  renderNavigator();
+  renderQuestion();
+  showToast(`${conf.title} initiated (${topicQs.length} Qs).`, "info", 2800);
+}
+
+export function startBookmarkSession() {
+  ensureBank();
+  if (!state.bank || state.bank.length === 0) {
+    if (_pendingSessionLaunch) return;
+    _pendingSessionLaunch = true;
+    showToast("Loading question bank...", "info", 1800);
+    ensureBankAsync()
+      .then(() => {
+        _pendingSessionLaunch = false;
+        startBookmarkSession();
+      })
+      .catch(() => {
+        _pendingSessionLaunch = false;
+        showToast("Unable to load question bank.", "error", 3500);
+      });
+    return;
+  }
+  const savedKeys = new Set(getQuestionBookmarks());
+  const bookmarkedQs = shuffle(state.bank.filter((q) => savedKeys.has(getQuestionKey(q))));
+  if (!bookmarkedQs.length) {
+    showToast("No bookmarked questions yet. Tap Save on any quiz question to build your cram deck.", "info", 3500);
+    return;
+  }
+  ensureVideosDataAsync();
+  stopSessionTimer();
+  const minutes = Math.max(10, bookmarkedQs.length * 2);
+  const totalDurationSec = minutes * 60;
+  const conf = {
+    title: "Saved Bookmarks Review",
+    desc: `Reviewing your ${bookmarkedQs.length} bookmarked high-yield CCNA questions with instant explanations.`,
+    showFeedback: true,
+    hideScoreUntilEnd: false,
+    minutes,
+    questions: bookmarkedQs
+  };
+  state.session = {
+    mode: "study",
+    ...conf,
+    idx: 0,
+    answers: new Array(conf.questions.length).fill(null),
+    flagged: {},
+    eliminated: {},
+    revealed: {},
+    feedback: {},
+    statsApplied: {},
+    startedAt: Date.now(),
+    qStartAt: Date.now(),
+    totalDurationSec,
+    timeLeft: totalDurationSec,
+    deadlineAt: Date.now() + totalDurationSec * 1000,
+    timerPaused: false,
+    pausedAt: null,
+    timer: null,
+    submitted: false
+  };
+  persistSession();
+  const modeTitleEl = byId("modeTitle");
+  if (modeTitleEl) modeTitleEl.textContent = conf.title;
+  const modeDescEl = byId("modeDesc");
+  if (modeDescEl) modeDescEl.textContent = conf.desc;
+  syncEngineModeChrome(state.session);
+  byId("timer")?.classList.remove("hidden");
+  startSessionTimer();
+  setPage("engine");
+  byId("reviewArea")?.classList.add("hidden");
+  byId("resultArea")?.classList.add("hidden");
+  byId("questionArea")?.classList.remove("hidden");
+  const examFooter = byId("examFooter") || document.querySelector(".exam-footer");
+  if (examFooter) examFooter.style.display = "flex";
+  renderNavigator();
+  renderQuestion();
+  showToast(`Loaded ${bookmarkedQs.length} bookmarked question${bookmarkedQs.length > 1 ? "s" : ""}.`, "info", 2800);
+}
+
+window.startTopicSession = startTopicSession;
+window.startBookmarkSession = startBookmarkSession;
 
 export function startChapterSession(chapterId, chapterTitle = "") {
   ensureBank();
@@ -1053,7 +1213,7 @@ export function explanationBlock(q, ok, forceShow = false) {
         </div>
         <p>${md(e.text)}</p>
         ${e.tip ? `<div class="expl-tip-box"><strong>Exam Tip:</strong> ${md(e.tip)}</div>` : ""}
-        ${cmds.length > 0 ? `<div class="expl-cmds-row"><strong>IOS Commands:</strong> ${cmds.map(x => `<code class="expl-cmd-chip">${safeHTML(x)}</code>`).join(" ")}</div>` : ""}
+        ${cmds.length > 0 ? `<div class="expl-cmds-row"><strong>IOS Commands:</strong> ${cmds.map(x => `<button type="button" class="expl-cmd-chip" data-copy-cmd="${safeHTML(x)}" title="Copy command to clipboard"><code>${safeHTML(x)}</code></button>`).join(" ")}</div>` : ""}
         ${videoBtnHtml ? `<div class="expl-resource-actions">${videoBtnHtml}</div>` : ""}
       </section>
     `;
@@ -1070,7 +1230,7 @@ export function explanationBlock(q, ok, forceShow = false) {
       ${e.tip ? `<div class="expl-tip-box"><strong>Cisco Exam Tip:</strong> ${md(e.tip)}</div>` : ""}
       ${e.memory ? `<div class="expl-memory-box"><strong>Memory Aid:</strong> ${md(e.memory)}</div>` : ""}
       ${e.real ? `<div class="expl-real-box"><strong>Production Scenario:</strong> ${md(e.real)}</div>` : ""}
-      ${cmds.length > 0 ? `<div class="expl-cmds-row"><strong>Related IOS Commands:</strong> ${cmds.map(x => `<code class="expl-cmd-chip">${safeHTML(x)}</code>`).join(" ")}</div>` : ""}
+      ${cmds.length > 0 ? `<div class="expl-cmds-row"><strong>Related IOS Commands:</strong> ${cmds.map(x => `<button type="button" class="expl-cmd-chip" data-copy-cmd="${safeHTML(x)}" title="Copy command to clipboard"><code>${safeHTML(x)}</code></button>`).join(" ")}</div>` : ""}
       ${videoBtnHtml ? `<div class="expl-resource-actions">${videoBtnHtml}</div>` : ""}
     </section>
   `;
@@ -1093,6 +1253,10 @@ export function renderQuestion() {
   if (!s.revealed) s.revealed = {};
   if (!s.flagged) s.flagged = {};
   if (!s.feedback) s.feedback = {};
+  if (!s.eliminated) s.eliminated = {};
+  const elimSet = new Set(Array.isArray(s.eliminated[s.idx]) ? s.eliminated[s.idx] : []);
+  const qKey = getQuestionKey(q);
+  const isBookmarked = isQuestionBookmarked(qKey);
 
   const isRevealed = Boolean(s.revealed[s.idx]);
   const isFlagged = Boolean(s.flagged[s.idx]);
@@ -1170,26 +1334,36 @@ export function renderQuestion() {
     html += `<div class="options-list" role="group" aria-label="Multiple choice answer options">` + q.options.map((o, i) => {
       const letter = String.fromCharCode(65 + i);
       const isSelected = selected.includes(i);
+      const isElim = elimSet.has(i) && !highlightOptions;
       const stCls = stateClass(i, isSelected);
-      return `<label class="opt opt-multi${isSelected ? ' selected' : ''}${stCls}${inputsDisabled ? ' disabled' : ''}" data-idx="${i}">
+      const elimBtnHtml = !inputsDisabled && !highlightOptions
+        ? `<button type="button" class="opt-elim-btn${isElim ? " is-active" : ""}" data-elim="${i}" aria-pressed="${isElim ? "true" : "false"}" aria-label="${isElim ? "Restore" : "Strike out"} option ${letter}" title="${isElim ? "Restore option" : "Strike out distractor (or right-click)"}">✕</button>`
+        : "";
+      return `<label class="opt opt-multi${isSelected ? ' selected' : ''}${isElim ? ' eliminated' : ''}${stCls}${inputsDisabled ? ' disabled' : ''}" data-idx="${i}">
         <input type="checkbox" value="${i}" ${isSelected ? "checked" : ""} ${inputsDisabled ? "disabled" : ""} aria-checked="${isSelected ? "true" : "false"}" aria-label="Option ${letter}">
         <span class="opt-key" aria-hidden="true">${letter}</span>
         <span class="opt-text">${md(o)}</span>
         ${renderOptStateBadge(stCls)}
+        ${elimBtnHtml}
       </label>`;
     }).join("") + `</div>`;
   } else if (q.type === "single" || q.type === "scenario") {
     const v = s.answers[s.idx];
-    html += `<div class="q-format-instruction"><span>Choose the single best option (Keyboard <kbd>A</kbd>–<kbd>D</kbd>).</span></div>`;
+    html += `<div class="q-format-instruction"><span>Choose the single best option (Keyboard <kbd>A</kbd>–<kbd>D</kbd> · Right-click to strike out).</span></div>`;
     html += `<div class="options-list" role="radiogroup" aria-label="Answer options">` + q.options.map((o, i) => {
       const letter = String.fromCharCode(65 + i);
       const isSelected = v === i;
+      const isElim = elimSet.has(i) && !highlightOptions;
       const stCls = stateClass(i, isSelected);
-      return `<label class="opt opt-single${isSelected ? ' selected' : ''}${stCls}${inputsDisabled ? ' disabled' : ''}" data-idx="${i}">
+      const elimBtnHtml = !inputsDisabled && !highlightOptions
+        ? `<button type="button" class="opt-elim-btn${isElim ? " is-active" : ""}" data-elim="${i}" aria-pressed="${isElim ? "true" : "false"}" aria-label="${isElim ? "Restore" : "Strike out"} option ${letter}" title="${isElim ? "Restore option" : "Strike out distractor (or right-click)"}">✕</button>`
+        : "";
+      return `<label class="opt opt-single${isSelected ? ' selected' : ''}${isElim ? ' eliminated' : ''}${stCls}${inputsDisabled ? ' disabled' : ''}" data-idx="${i}">
         <input type="radio" name="single" value="${i}" ${isSelected ? "checked" : ""} ${inputsDisabled ? "disabled" : ""} aria-checked="${isSelected ? "true" : "false"}" aria-label="Option ${letter}">
         <span class="opt-key" aria-hidden="true">${letter}</span>
         <span class="opt-text">${md(o)}</span>
         ${renderOptStateBadge(stCls)}
+        ${elimBtnHtml}
       </label>`;
     }).join("") + `</div>`;
   } else if (q.type === "matching") {
@@ -1264,6 +1438,7 @@ export function renderQuestion() {
       <div class="question-action-bar">
         ${needsCheckBtn ? `<button type="button" id="btnCheckAnswer" class="primary" ${isPaused ? "disabled" : ""}>Check Answer</button>` : ""}
         ${!isExamMode && !isRevealed && !isChecked ? `<button type="button" id="showAnswerBtn" class="secondary" ${isPaused ? "disabled" : ""} aria-label="Show correct answer (marks question as revealed and excludes from score)">👁️ Show Answer</button>` : ""}
+        <button type="button" id="btnBookmarkQ" class="secondary btn-bookmark-q${isBookmarked ? " is-bookmarked" : ""}" aria-pressed="${isBookmarked ? "true" : "false"}" aria-label="${isBookmarked ? "Remove question bookmark (Shortcut B)" : "Bookmark question for review (Shortcut B)"}">${isBookmarked ? "★ Saved" : "☆ Save"}</button>
         ${isExamMode ? `<span class="exam-lock-pill">Answer Key Locked Until Submission</span>` : ""}
         ${isRevealed ? `<span class="badge revealed-notice" role="status" aria-live="polite">Answer Revealed — Excluded from Score</span>` : ""}
         <button type="button" id="pauseTimerBtn" class="secondary" aria-pressed="${isPaused ? "true" : "false"}" aria-label="${isPaused ? "Resume quiz timer (Shortcut P)" : "Pause quiz timer (Shortcut P)"}">${isPaused ? "▶️ Resume Timer" : "⏸️ Pause Timer"}</button>
@@ -1508,6 +1683,74 @@ export function wireQuestionInputs() {
       returnToResults();
     });
   }
+
+  // Distractor Strike-Through (click .opt-elim-btn or right-click option)
+  const toggleEliminateOption = (optIdx) => {
+    if (s.timerPaused || s.submitted || s.revealed?.[s.idx]) return;
+    if (!s.eliminated) s.eliminated = {};
+    const cur = Array.isArray(s.eliminated[s.idx]) ? [...s.eliminated[s.idx]] : [];
+    const pos = cur.indexOf(optIdx);
+    if (pos >= 0) cur.splice(pos, 1);
+    else cur.push(optIdx);
+    s.eliminated[s.idx] = cur;
+    persistSession();
+    const lbl = qa.querySelector(`label.opt[data-idx="${optIdx}"]`);
+    const btn = lbl?.querySelector(".opt-elim-btn");
+    const isNowElim = pos < 0;
+    if (lbl) lbl.classList.toggle("eliminated", isNowElim);
+    if (btn) {
+      btn.classList.toggle("is-active", isNowElim);
+      btn.setAttribute("aria-pressed", isNowElim ? "true" : "false");
+    }
+    playNetSound("click");
+  };
+
+  qa.querySelectorAll(".opt-elim-btn").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleEliminateOption(Number(btn.dataset.elim));
+    });
+  });
+
+  qa.querySelectorAll("label.opt[data-idx]").forEach((lbl) => {
+    lbl.addEventListener("contextmenu", (e) => {
+      if (s.timerPaused || s.submitted || s.revealed?.[s.idx] || s.feedback?.[s.idx] != null) return;
+      e.preventDefault();
+      toggleEliminateOption(Number(lbl.dataset.idx));
+    });
+  });
+
+  // Save / Bookmark Question toggle
+  const bookmarkBtn = byId("btnBookmarkQ");
+  if (bookmarkBtn) {
+    bookmarkBtn.addEventListener("click", () => {
+      const qKey = getQuestionKey(q);
+      const saved = toggleQuestionBookmark(qKey);
+      bookmarkBtn.classList.toggle("is-bookmarked", saved);
+      bookmarkBtn.setAttribute("aria-pressed", saved ? "true" : "false");
+      bookmarkBtn.textContent = saved ? "★ Saved" : "☆ Save";
+      playNetSound("click");
+      showToast(saved ? "Question saved to your Bookmarks deck" : "Removed from Bookmarks", "info", 1800);
+    });
+  }
+
+  // One-click copy for IOS command chips in explanations
+  qa.querySelectorAll(".expl-cmd-chip[data-copy-cmd]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const cmd = btn.dataset.copyCmd || "";
+      if (!cmd) return;
+      const done = () => {
+        playNetSound("click");
+        showToast(`Copied: ${cmd}`, "ok", 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(cmd).then(done).catch(() => showToast(`Command: ${cmd}`, "info", 2000));
+      } else {
+        showToast(`Command: ${cmd}`, "info", 2000);
+      }
+    });
+  });
 }
 
 function syncMissedQuestion(q, shouldQueue) {
@@ -2103,6 +2346,55 @@ export function renderAnalytics() {
         }).join("")}
       </div>
     `;
+  }
+
+  // Render Topic Mastery & Weakness Radar (#analyticsTopicRadar)
+  const topicRadarEl = byId("analyticsTopicRadar");
+  if (topicRadarEl) {
+    const topicMap = state.analytics.topic || {};
+    const attemptedTopics = Object.entries(topicMap)
+      .filter(([, v]) => v && v.total > 0)
+      .map(([name, v]) => ({
+        name,
+        total: v.total,
+        correct: v.correct || 0,
+        acc: Math.round(((v.correct || 0) / v.total) * 100)
+      }))
+      .sort((a, b) => (a.acc !== b.acc ? a.acc - b.acc : b.total - a.total));
+
+    const STARTER_TOPICS = ["OSPF", "Subnetting", "VLANs", "STP", "ACLs", "NAT"];
+    const displayTopics = attemptedTopics.length > 0
+      ? attemptedTopics.slice(0, 8)
+      : STARTER_TOPICS.map((name) => ({ name, total: 0, correct: 0, acc: null }));
+
+    topicRadarEl.innerHTML = `
+      <div class="topic-radar-grid">
+        ${displayTopics.map((t) => {
+          const isUntested = t.acc === null;
+          const tone = isUntested ? "neutral" : (t.acc >= 80 ? "strong" : t.acc >= 60 ? "mid" : "weak");
+          const badgeTxt = isUntested ? "High-Yield" : `${t.acc}%`;
+          const metaTxt = isUntested ? "0 attempts · Starter drill" : `${t.correct}/${t.total} correct`;
+          const fillW = isUntested ? 0 : Math.min(100, t.acc);
+          return `
+            <div class="topic-radar-card is-${tone}">
+              <div class="topic-radar-top">
+                <strong class="topic-radar-name">${safeHTML(t.name)}</strong>
+                <span class="topic-radar-pill is-${tone}">${badgeTxt}</span>
+              </div>
+              <div class="topic-radar-meta">${metaTxt}</div>
+              <div class="topic-radar-track"><div class="topic-radar-fill is-${tone}" style="width: ${fillW}%;"></div></div>
+              <button type="button" class="btn btn-secondary btn-sm topic-drill-btn" data-drill-topic="${safeHTML(t.name)}">Drill ${safeHTML(t.name)} →</button>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `;
+    topicRadarEl.querySelectorAll(".topic-drill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        playNetSound("click");
+        startTopicSession(btn.dataset.drillTopic);
+      });
+    });
   }
 
   // Render Trend Chart & Recent Sessions

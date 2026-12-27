@@ -3,7 +3,37 @@ import { state, byId, safeHTML, showToast } from "./core.js?v=78";
 import { startChapterSession, ensureBank } from "./quiz-engine.js?v=83";
 
 const LAST_CHAPTER_KEY = "netops_last_guide_ch_v1";
+const GUIDE_BOOKMARKS_KEY = "netops_guide_bookmarks_v1";
 const GUIDE_REDUCED_MQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+function loadGuideBookmarks() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(GUIDE_BOOKMARKS_KEY) || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function toggleGuideBookmark(chId) {
+  const list = loadGuideBookmarks();
+  const exists = list.includes(chId);
+  const next = exists ? list.filter((id) => id !== chId) : [...list, chId];
+  try { localStorage.setItem(GUIDE_BOOKMARKS_KEY, JSON.stringify(next)); } catch {}
+  return !exists;
+}
+
+function estimateReadMinutes(ch) {
+  const textParts = [
+    ch.summary || "",
+    ...(ch.keyPoints || []),
+    ...(ch.tips || []),
+    ...(ch.keyTerms || []).map((t) => `${t.term} ${t.def}`),
+    ...(ch.commands || []).map((c) => `${c.cmd} ${c.desc}`)
+  ];
+  const words = textParts.join(" ").trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(2, Math.round(words / 180));
+}
 
 function saveLastChapter(chId) {
   try { localStorage.setItem(LAST_CHAPTER_KEY, String(chId || "")); } catch {}
@@ -153,10 +183,12 @@ function renderSidebarItem(ch) {
     badgeText = `${stats.acc}%`;
   }
 
+  const isStarred = loadGuideBookmarks().includes(ch.id);
+
   return `
     <button type="button" class="guide-ch-item${active ? " active" : ""}" data-ch-id="${safeHTML(ch.id)}" data-domain-accent="${domainSlug}" aria-current="${active ? "true" : "false"}">
       <div class="guide-ch-item-top">
-        <span class="guide-ch-vol">Vol ${ch.volume} · Ch ${String(ch.chapter).padStart(2, "0")}</span>
+        <span class="guide-ch-vol">${isStarred ? "★ " : ""}Vol ${ch.volume} · Ch ${String(ch.chapter).padStart(2, "0")}</span>
         <span class="${badgeClass}">${badgeText}</span>
       </div>
       <div class="guide-ch-title">${safeHTML(ch.title)}</div>
@@ -293,6 +325,8 @@ export function renderChapterDetail() {
   const nextCh = idx >= 0 && idx < studyGuide.length - 1 ? studyGuide[idx + 1] : null;
   const chapterPct = Math.round(((idx + 1) / studyGuide.length) * 100);
   const domainSlug = getDomainSlug(ch.domain);
+  const readMins = estimateReadMinutes(ch);
+  const isChapterSaved = loadGuideBookmarks().includes(ch.id);
 
   let masteryBadge = `<span class="guide-status-pill neutral">Not Practiced Yet</span>`;
   if (stats.acc !== null) {
@@ -378,6 +412,7 @@ export function renderChapterDetail() {
             <span class="guide-meta-pill guide-meta-vol">Official Cert Guide · Vol ${ch.volume} · Ch ${ch.chapter}</span>
             <span class="guide-meta-pill" data-domain-accent="${domainSlug}">${safeHTML(ch.domain)}</span>
             <span class="guide-meta-pill">Pages ${safeHTML(ch.pages)}</span>
+            <span class="guide-meta-pill">~${readMins} min read</span>
             ${masteryBadge}
           </div>
           <h2 class="guide-chapter-title">${safeHTML(ch.title)}</h2>
@@ -386,6 +421,9 @@ export function renderChapterDetail() {
         <div class="guide-chapter-cta-col">
           <button type="button" id="btnPracticeChapter" class="primary">
             Practice This Chapter (${stats.qCount} Qs)
+          </button>
+          <button type="button" id="btnBookmarkChapter" class="secondary guide-bookmark-btn${isChapterSaved ? " is-saved" : ""}" aria-pressed="${isChapterSaved ? "true" : "false"}">
+            ${isChapterSaved ? "★ Bookmarked" : "☆ Bookmark"}
           </button>
         </div>
       </header>
@@ -441,6 +479,13 @@ export function renderChapterDetail() {
   const btnBot = byId("btnPracticeChapterBottom");
   if (btnTop) btnTop.addEventListener("click", launchDrill);
   if (btnBot) btnBot.addEventListener("click", launchDrill);
+
+  byId("btnBookmarkChapter")?.addEventListener("click", () => {
+    const saved = toggleGuideBookmark(ch.id);
+    showToast(saved ? `Bookmarked Vol ${ch.volume} Ch ${ch.chapter}` : "Chapter bookmark removed", "info", 1800);
+    renderChapterSidebar();
+    renderChapterDetail();
+  });
 
   const btnPrev = byId("btnPrevCh");
   if (btnPrev && prevCh) {

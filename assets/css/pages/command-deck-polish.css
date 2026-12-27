@@ -498,3 +498,220 @@ html[data-theme="light"] .session-streak-pill {
   color: #14532d;
 }
 
+
+/* ─── 8. Wave 6: Distractor Strike-Through, Bookmarks, Copyable IOS Chips & Topic Radar ─── */
+.opt.eliminated .opt-text {
+  text-decoration: line-through;
+  opacity: 0.48;
+}
+
+.opt.eliminated .opt-key {
+  opacity: 0.45;
+}
+
+.opt-elim-btn {
+  margin-left: auto;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-secondary-label);
+  font-size: 13px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+@media (hover: hover) {
+  .opt-elim-btn:hover {
+    background: color-mix(in srgb, var(--color-danger, #ff453a) 14%, transparent);
+    border-color: color-mix(in srgb, var(--color-danger, #ff453a) 36%, transparent);
+    color: var(--color-label);
+  }
+}
+
+.opt-elim-btn.is-active {
+  background: color-mix(in srgb, var(--color-danger, #ff453a) 18%, var(--surface-card));
+  border-color: color-mix(in srgb, var(--color-danger, #ff453a) 45%, transparent);
+  color: var(--color-label);
+}
+
+.btn-bookmark-q.is-bookmarked,
+.guide-bookmark-btn.is-saved {
+  border-color: color-mix(in srgb, var(--color-warning, #ff9f0a) 55%, var(--color-separator));
+  background: color-mix(in srgb, var(--color-warning, #ff9f0a) 14%, var(--surface-card));
+  color: var(--color-label);
+}
+
+button.expl-cmd-chip {
+  font-family: var(--font-mono);
+  cursor: pointer;
+  border: 1px solid var(--color-separator);
+  background: color-mix(in srgb, var(--color-tint) 10%, var(--surface-card));
+  color: var(--color-label);
+  padding: 4px 9px;
+  border-radius: 7px;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  vertical-align: middle;
+}
+
+button.expl-cmd-chip code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+}
+
+@media (hover: hover) {
+  button.expl-cmd-chip:hover {
+    border-color: var(--color-tint);
+    background: color-mix(in srgb, var(--color-tint) 18%, var(--surface-card));
+  }
+}
+
+/* Analytics Topic Mastery & Weakness Radar */
+.topic-radar-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.topic-radar-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--color-separator);
+  background: color-mix(in srgb, var(--color-label) 2%, var(--surface-card));
+  min-width: 0;
+}
+
+.topic-radar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.topic-radar-name {
+  font-size: 14px;
+  color: var(--color-label);
+  overflow-wrap: anywhere;
+}
+
+.topic-radar-pill {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.topic-radar-pill.is-weak {
+  background: color-mix(in srgb, var(--color-danger, #ff453a) 18%, var(--surface-card));
+  color: var(--color-label);
+}
+
+.topic-radar-pill.is-mid {
+  background: color-mix(in srgb, var(--color-warning, #ff9f0a) 18%, var(--surface-card));
+  color: var(--color-label);
+}
+
+.topic-radar-pill.is-strong {
+  background: color-mix(in srgb, var(--color-success, #30d158) 18%, var(--surface-card));
+  color: var(--color-label);
+}
+
+.topic-radar-pill.is-neutral {
+  background: color-mix(in srgb, var(--color-tint) 14%, var(--surface-card));
+  color: var(--color-label);
+}
+
+.topic-radar-meta {
+  font-size: 12px;
+  color: var(--color-secondary-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.topic-radar-track {
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-label) 10%, transparent);
+  overflow: hidden;
+}
+
+.topic-radar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--color-tint);
+}
+
+.topic-radar-fill.is-weak {
+  background: var(--color-danger, #ff453a);
+}
+
+.topic-radar-fill.is-mid {
+  background: var(--color-warning, #ff9f0a);
+}
+
+.topic-radar-fill.is-strong {
+  background: var(--color-success, #30d158);
+}
+
+.topic-drill-btn {
+  margin-top: auto;
+  width: 100%;
+  justify-content: center;
+}
+
+.guide-bookmark-btn {
+  margin-top: 8px;
+}
+
+@media (max-width: 768px) {
+  .opt-elim-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .btn-bookmark-q,
+  .guide-bookmark-btn,
+  .topic-drill-btn,
+  button.expl-cmd-chip {
+    min-height: 44px;
+  }
+
+  .topic-radar-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+html[data-theme="light"] .topic-radar-card {
+  background: #ffffff;
+}
+
+html[data-theme="light"] button.expl-cmd-chip {
+  background: rgba(0, 91, 181, 0.08);
+  color: #0f172a;
+}
+
+html[data-theme="light"] .btn-bookmark-q.is-bookmarked,
+html[data-theme="light"] .guide-bookmark-btn.is-saved {
+  background: rgba(217, 119, 6, 0.12);
+  border-color: rgba(217, 119, 6, 0.45);
+  color: #78350f;
+}
