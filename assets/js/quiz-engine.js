@@ -20,6 +20,7 @@ import {
 } from "./core.js?v=78";
 import { blueprint, BANK_STATS, loadQuestionBankModule, getCachedBankModule } from "./bank-meta.js?v=93";
 import { recordSrsReview, rankSpacedRepetitionPool, getSrsQueueStats } from "./srs.js?v=93";
+import { recordDailyQuestionSolved, renderStudyCoachDeck } from "./study-coach.js?v=95";
 
 let _cachedVideos = null;
 let _videosLoadPromise = null;
@@ -401,6 +402,7 @@ export function renderHome() {
   }
 
   renderDailyChallengeCard();
+  renderStudyCoachDeck();
   if (window.updateHeaderProfile) window.updateHeaderProfile();
 }
 
@@ -824,6 +826,27 @@ export function renderNavigator() {
   if (navMetaEl) {
     navMetaEl.textContent = `Answered: ${answeredCount} | Flagged: ${flaggedCount}${revealedCount ? ` | Revealed: ${revealedCount}` : ""}`;
   }
+  const streakPill = byId("sessionStreakPill");
+  if (streakPill) {
+    if (!s.showFeedback || s.mode === "exam") {
+      streakPill.classList.add("hidden");
+    } else {
+      const fbEntries = Object.entries(s.feedback || {}).sort((a, b) => Number(a[0]) - Number(b[0]));
+      const evaluated = fbEntries.length;
+      if (evaluated === 0) {
+        streakPill.classList.add("hidden");
+      } else {
+        const rightCount = fbEntries.filter(([, v]) => v === true).length;
+        let runStreak = 0;
+        for (let k = fbEntries.length - 1; k >= 0; k--) {
+          if (fbEntries[k][1] === true) runStreak++;
+          else break;
+        }
+        streakPill.textContent = runStreak >= 2 ? `✓ ${rightCount}/${evaluated} · ${runStreak} Streak` : `✓ ${rightCount}/${evaluated}`;
+        streakPill.classList.remove("hidden");
+      }
+    }
+  }
 }
 
 export function markCurrent() {
@@ -963,6 +986,7 @@ export function applyStats(q, ok, sec = 0) {
     a.chapter[q.chapter].total += 1;
     if (ok) a.chapter[q.chapter].correct += 1;
   }
+  recordDailyQuestionSolved(Boolean(ok));
 }
 
 // Question topic -> video hub topic. Question topics come from the blueprint; video topics use

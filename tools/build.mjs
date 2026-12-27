@@ -97,6 +97,31 @@ const ROUTE_MODULEPRELOADS = {
   guide: ["assets/js/guide-ui.js?v=84"]
 };
 
+export function minifyHtml(html) {
+  const preserved = [];
+  const token = (i) => `__NETOPS_KEEP_${i}__`;
+  // Shield <script>, <style>, <pre>, <textarea>, and <code> blocks verbatim
+  let out = html.replace(
+    /<(script|style|pre|textarea|code)\b[^>]*>[\s\S]*?<\/\1>/gi,
+    (match) => {
+      const idx = preserved.length;
+      preserved.push(match);
+      return token(idx);
+    }
+  );
+  // Strip HTML comments (keep DOCTYPE)
+  out = out.replace(/<!--[\s\S]*?-->/g, "");
+  // Trim leading/trailing line indentation and blank lines while preserving inline spacing
+  out = out
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0)
+    .join("\n");
+  // Restore shielded blocks
+  out = out.replace(/__NETOPS_KEEP_(\d+)__/g, (_, i) => preserved[Number(i)]);
+  return out;
+}
+
 function prerenderRoutes(inlinedHomeHtml) {
   const setMeta = (html, regex, val) =>
     html.replace(regex, (_, prefix, suffix) => `${prefix}${escapeAttr(val)}${suffix}`);
@@ -233,11 +258,14 @@ async function build() {
     } else if (file === "index.html") {
       const html = fs.readFileSync(srcPath, "utf8");
       const inlinedHtml = inlineCssIntoHtml(html, minifiedStylesCss);
-      fs.writeFileSync(destPath, inlinedHtml, "utf8");
+      const rawHtmlBytes = Buffer.byteLength(inlinedHtml, "utf8");
+      const minifiedHtml = minifyHtml(inlinedHtml);
+      const minHtmlBytes = Buffer.byteLength(minifiedHtml, "utf8");
+      fs.writeFileSync(destPath, minifiedHtml, "utf8");
       console.log(
-        `[inline-css] dist/index.html: inlined ${(Buffer.byteLength(minifiedStylesCss, "utf8") / 1024).toFixed(1)} KiB minified CSS (0 render-blocking CSS, 0 CLS)`
+        `[inline-css] dist/index.html: inlined ${(Buffer.byteLength(minifiedStylesCss, "utf8") / 1024).toFixed(1)} KiB minified CSS; HTML ${(rawHtmlBytes / 1024).toFixed(1)} KiB -> ${(minHtmlBytes / 1024).toFixed(1)} KiB`
       );
-      prerenderRoutes(inlinedHtml);
+      prerenderRoutes(minifiedHtml);
     } else {
       fs.copyFileSync(srcPath, destPath);
     }
@@ -326,7 +354,8 @@ async function verifyBuildIntegrity(allAssetFiles) {
     "assets/js/labs-ui.js",
     "assets/js/videos-ui.js",
     "assets/js/subnetting.js",
-    "assets/js/topology.js"
+    "assets/js/topology.js",
+    "assets/js/study-coach.js"
   ];
   for (const modPath of STATEFUL_MODULES) {
     const queries = specifierMap.get(modPath);

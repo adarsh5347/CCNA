@@ -394,6 +394,54 @@ async function runBrowserTests() {
     assert(syncCheck.mergedXp === syncCheck.targetXp && syncCheck.hasLab9, `BroadcastChannel cross-tab sync failed: ${JSON.stringify(syncCheck)}`);
     console.log("[browser] PASS: Offline dirty queue & BroadcastChannel cross-tab sync merge verified.");
 
+    // Test Wave 5: Smart Study Coach Command Deck, Exam Countdown, Daily Activity, Session Streak Pill & ? Shortcut HUD
+    const wave5Check = await cdp.evaluate(`
+      (async () => {
+        window.setPage("home");
+        const deck = document.getElementById("studyCoachDeck");
+        const hasDeck = Boolean(deck && deck.querySelector("#btnCoachPrimaryAction") && deck.querySelectorAll(".coach-bar-col").length === 7);
+        // Set 30-day exam countdown via UI
+        document.getElementById("btnCoachSetDate")?.click();
+        document.querySelector('.coach-preset-btn[data-coach-days="30"]')?.click();
+        const countdownText = document.querySelector("#studyCoachDeck .coach-countdown-val")?.textContent || "";
+        const savedPlan = JSON.parse(localStorage.getItem("ccna_study_plan") || "{}");
+
+        // Verify daily activity recorded under dedicated key (not state.analytics)
+        const actStore = JSON.parse(localStorage.getItem("netops_daily_activity_v1") || "{}");
+        const hasActivity = Object.keys(actStore.days || {}).length >= 1;
+        const analyticsKeysClean = !("dailyActivity" in window.state.analytics) && !("srs" in window.state.analytics);
+
+        // Verify #sessionStreakPill hidden in exam mode and visible in study mode after feedback
+        const qe = await import("/assets/js/quiz-engine.js?v=83");
+        qe.startSession("exam");
+        const hiddenInExam = document.getElementById("sessionStreakPill")?.classList.contains("hidden");
+        qe.startSession("study");
+        const q = window.state.bank.find(x => x.type === "single" && Array.isArray(x.correct));
+        window.state.session.questions[0] = q;
+        window.state.session.idx = 0;
+        window.state.session.answers[0] = q.correct[0];
+        qe.renderQuestion();
+        qe.instantStudyFeedback(null);
+        qe.renderNavigator();
+        const visibleInStudy = !document.getElementById("sessionStreakPill")?.classList.contains("hidden");
+        const pillText = document.getElementById("sessionStreakPill")?.textContent || "";
+
+        // Verify ? key opens #shortcutHudModal and Escape closes it
+        window.setPage("home");
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "?", bubbles: true }));
+        const hudOpened = !document.getElementById("shortcutHudModal")?.classList.contains("hidden");
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        const hudClosed = document.getElementById("shortcutHudModal")?.classList.contains("hidden");
+
+        return { hasDeck, countdownText, hasPlanDate: Boolean(savedPlan.targetDateStr), hasActivity, analyticsKeysClean, hiddenInExam, visibleInStudy, pillText, hudOpened, hudClosed };
+      })()
+    `);
+    assert(wave5Check.hasDeck && wave5Check.countdownText.includes("D-30") && wave5Check.hasPlanDate, `Study Coach deck check failed: ${JSON.stringify(wave5Check)}`);
+    assert(wave5Check.hasActivity && wave5Check.analyticsKeysClean, `Daily activity / Firestore schema isolation check failed: ${JSON.stringify(wave5Check)}`);
+    assert(wave5Check.hiddenInExam && wave5Check.visibleInStudy && wave5Check.pillText.includes("1/1"), `Session streak pill check failed: ${JSON.stringify(wave5Check)}`);
+    assert(wave5Check.hudOpened && wave5Check.hudClosed, `Shortcut HUD modal check failed: ${JSON.stringify(wave5Check)}`);
+    console.log("[browser] PASS: Study Coach Command Deck, Exam Countdown, Daily Activity, Session Streak Pill & ? Shortcut HUD verified.");
+
     assert(cdp.consoleErrors.length === 0, `Unexpected console errors: ${JSON.stringify(cdp.consoleErrors)}`);
     assert(cdp.pageExceptions.length === 0, `Unexpected page exceptions: ${JSON.stringify(cdp.pageExceptions)}`);
     console.log("[browser] PASS: 0 console errors, 0 uncaught exceptions.");

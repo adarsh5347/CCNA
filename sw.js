@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ccna-prep-v94';
+const CACHE_NAME = 'ccna-prep-v95';
 const NETWORK_TIMEOUT_MS = 3000;
 const ASSETS = [
   '/',
@@ -15,6 +15,7 @@ const ASSETS = [
   '/assets/css/styles.css',
   '/assets/js/app.js',
   '/assets/js/bank-meta.js',
+  '/assets/js/study-coach.js',
   '/assets/js/srs.js',
   '/assets/js/sync-engine.js',
   '/assets/js/modal-a11y.js',

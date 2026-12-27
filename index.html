@@ -58,6 +58,7 @@
   <link rel="modulepreload" href="assets/js/core.js?v=78" />
   <link rel="modulepreload" href="assets/js/quiz-engine.js?v=83" />
   <link rel="modulepreload" href="assets/js/bank-meta.js?v=93" />
+  <link rel="modulepreload" href="assets/js/study-coach.js?v=95" />
   <!-- INLINE_CSS_START -->
   <style id="critical-css">:root{--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--safe-left:env(safe-area-inset-left,0px);--safe-right:env(safe-area-inset-right,0px);--text:#f5f5f7;--muted:#a1a1a6;--line:rgba(255,255,255,.1);--brand:#0071e3;--ok:#10b981;--warn:#f59e0b;--danger:#f43f5e;--bg-dark:#000;--bg-panel:rgba(22,22,23,.82);--bg-panel-solid:#161617;--bg-card:#161617;--border-color:rgba(255,255,255,.1);--text-main:#f5f5f7;--text-muted:#a1a1a6;--color-ok:#10b981;--color-danger:#f43f5e;--color-warn:#f59e0b;--color-info:#0071e3;--accent-color:var(--color-info);--bg-elevated:#1d1d1f;--surface-2:rgba(255,255,255,.04);--surface-3:rgba(255,255,255,.07);--accent-orange:#0071e3;--accent-cyan:#0071e3;--font-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--font-sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Roboto,sans-serif;--font-display:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Roboto,sans-serif;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--radius-sm:6px;--radius-md:10px}html[data-theme="light"]{--text:#1d1d1f;--muted:#86868b;--line:rgba(0,0,0,.08);--brand:#0071e3;--bg-dark:#f5f5f7;--bg-panel:rgba(255,255,255,.82);--bg-panel-solid:#fff;--bg-card:#fff;--border-color:rgba(0,0,0,.08);--text-main:#1d1d1f;--text-muted:#86868b;--surface-2:rgba(0,0,0,.03);--surface-3:rgba(0,0,0,.06);--bg-elevated:#f5f5f7}*{box-sizing:border-box;margin:0;padding:0}html{scrollbar-gutter:stable}html,body{overflow-x:hidden;max-width:100%;width:100%}body{font-family:var(--font-sans);color:var(--text-main);background:var(--bg-dark);min-height:100vh;line-height:1.6;-webkit-font-smoothing:antialiased}#netCanvas,#heroInteractiveSphere,.cyber-grid,.hero-graphics{display:none!important}.topbar{position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:52px;padding:8px 24px;border-bottom:1px solid var(--border-color);background:var(--bg-panel);backdrop-filter:saturate(180%) blur(20px);max-width:100vw;overflow:hidden}.brand{display:flex;align-items:center;gap:10px;flex-shrink:0}.logo-container{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:8px;padding:5px}.brand h1,.brand .brand-title{font-family:var(--font-sans);letter-spacing:-.015em;font-size:15px;font-weight:600;color:var(--text-main)}.brand p:not(.brand-title){font-size:11px;color:var(--text-muted)}nav,.topbar-utils{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}.nav-btn{display:inline-flex;flex-direction:row;align-items:center;gap:6px;padding:6px 11px;background:transparent;border:1px solid transparent;color:var(--text-muted);font-size:13px;font-weight:500}.nav-btn svg{width:15px;height:15px;stroke:currentColor;fill:none}button{border:1px solid var(--border-color);border-radius:10px;background:var(--surface-2);color:var(--text-main);font-family:var(--font-sans);font-size:13px;cursor:pointer;padding:8px 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px}button.primary{background:var(--brand);color:#fff;font-weight:600;border-color:transparent}.container{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:24px}.page{display:none}.page.active{display:block}.hidden,.sr-only,.btn-mobile-text,.mobile-bottom-nav{display:none!important}.hero,.card{border:1px solid var(--border-color);border-radius:16px;background:var(--bg-card);padding:24px;margin-bottom:20px}.grid{display:grid;gap:16px}.stat{padding:16px;border-radius:12px;border:1px solid var(--border-color);background:var(--surface-2)}.stat .k{font-size:11px;text-transform:uppercase;color:var(--text-muted)}.stat .v{font-family:var(--font-sans);font-size:26px;font-weight:700;color:var(--text-main)}@media(max-width:768px){.btn-full-text,header.topbar nav{display:none!important}.btn-mobile-text{display:inline!important}.mobile-bottom-nav{display:grid!important}}</style>
   <link rel="preload" href="assets/css/styles.css?v=79" as="style" onload="this.onload=null;this.rel='stylesheet'" />
@@ -351,6 +352,59 @@
           </div>
         </div>
       </article>
+
+      <!-- ─── 2c. Smart Study Coach, Exam Countdown & 7-Day Activity Deck ─── -->
+      <section id="studyCoachDeck" class="card study-coach-deck" aria-label="Smart Study Coach and Exam Countdown">
+        <div class="coach-deck-grid">
+          <div class="coach-col coach-col-action">
+            <div class="coach-col-head">
+              <span class="badge badge-accent coach-priority-badge">DAILY SPRINT</span>
+              <span class="coach-eyebrow">NEXT BEST ACTION</span>
+            </div>
+            <h2 class="coach-action-title">Complete Today's 5-Question CCNA Sprint</h2>
+            <p class="coach-action-reason">5 balanced blueprint questions in 8 minutes to lock in your daily streak.</p>
+            <div class="coach-action-row">
+              <button type="button" id="btnCoachPrimaryAction" class="btn btn-primary coach-primary-btn" data-coach-action="daily" data-coach-meta="">Start Daily 5 →</button>
+            </div>
+          </div>
+          <div class="coach-col coach-col-countdown">
+            <div class="coach-col-head">
+              <span class="coach-eyebrow">EXAM COUNTDOWN &amp; GOAL</span>
+              <button type="button" id="btnCoachSetDate" class="coach-inline-link" aria-expanded="false">Set Date</button>
+            </div>
+            <div class="coach-countdown-val">No Exam Date Set</div>
+            <p class="coach-countdown-sub">Daily target: 20 Qs · Set your exam date to pace prep</p>
+            <div class="coach-goal-block">
+              <div class="coach-goal-meta">
+                <span>Today's Progress</span>
+                <strong>0 / 20 Qs (0%)</strong>
+              </div>
+              <div class="progress coach-goal-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Daily study goal progress">
+                <div class="coach-goal-fill" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+          <div class="coach-col coach-col-activity">
+            <div class="coach-col-head">
+              <span class="coach-eyebrow">7-DAY ACTIVITY</span>
+              <span class="coach-week-total">0 Qs</span>
+            </div>
+            <div class="coach-sparkbar" role="img" aria-label="7-day study activity: 0 questions solved this week">
+              <div class="coach-bar-col"><div class="coach-bar-track"><div class="coach-bar-fill" style="height: 6%;"></div></div><span class="coach-bar-day">Mo</span></div>
+              <div class="coach-bar-col"><div class="coach-bar-track"><div class="coach-bar-fill" style="height: 6%;"></div></div><span class="coach-bar-day">Tu</span></div>
+              <div class="coach-bar-col"><div class="coach-bar-track"><div class="coach-bar-fill" style="height: 6%;"></div></div><span class="coach-bar-day">We</span></div>
+              <div class="coach-bar-col"><div class="coach-bar-track"><div class="coach-bar-fill" style="height: 6%;"></div></div><span class="coach-bar-day">Th</span></div>
+              <div class="coach-bar-col"><div class="coach-bar-track"><div class="coach-bar-fill" style="height: 6%;"></div></div><span class="coach-bar-day">Fr</span></div>
+              <div class="coach-bar-col"><div class="coach-bar-track"><div class="coach-bar-fill" style="height: 6%;"></div></div><span class="coach-bar-day">Sa</span></div>
+              <div class="coach-bar-col is-today"><div class="coach-bar-track"><div class="coach-bar-fill" style="height: 6%;"></div></div><span class="coach-bar-day">Su</span></div>
+            </div>
+            <div class="coach-activity-foot">
+              <span>Offline-first telemetry</span>
+              <button type="button" class="coach-inline-link" data-page="analytics">Full Analytics →</button>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <!-- ─── 3. Preparation Telemetry & Readiness Section ─── -->
       <section class="home-status-section" aria-label="Preparation Telemetry">
@@ -2088,6 +2142,7 @@
               <div id="progressFill" style="width: 0%;"></div>
             </div>
             <span id="progressPct">0%</span>
+            <span id="sessionStreakPill" class="badge session-streak-pill hidden" aria-live="polite"></span>
           </div>
 
           <div class="exam-header-right">
@@ -2412,6 +2467,26 @@
     </div>
   </div>
 
+  <!-- Keyboard Shortcuts HUD Modal (triggered via ? key) -->
+  <div id="shortcutHudModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="shortcutHudTitle">
+    <div class="card shortcut-hud-card">
+      <div class="shortcut-hud-head">
+        <h2 id="shortcutHudTitle">Keyboard Shortcuts</h2>
+        <button type="button" id="btnCloseShortcutHud" class="ghost" aria-label="Close keyboard shortcuts">✕</button>
+      </div>
+      <div class="shortcut-hud-grid">
+        <div class="shortcut-hud-row"><span>Quick Search</span><kbd>Ctrl K /</kbd></div>
+        <div class="shortcut-hud-row"><span>Select Answer</span><kbd>A – D</kbd></div>
+        <div class="shortcut-hud-row"><span>Next Question</span><kbd>N / →</kbd></div>
+        <div class="shortcut-hud-row"><span>Previous Question</span><kbd>←</kbd></div>
+        <div class="shortcut-hud-row"><span>Flag for Review</span><kbd>F</kbd></div>
+        <div class="shortcut-hud-row"><span>Pause / Resume Timer</span><kbd>P</kbd></div>
+        <div class="shortcut-hud-row"><span>Guide Prev / Next Ch</span><kbd>← / →</kbd></div>
+        <div class="shortcut-hud-row"><span>Close Overlay</span><kbd>Esc</kbd></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Pre-Examination Briefing & Confirmation Modal -->
   <div id="examBriefModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="examBriefTitle">
     <div class="card exam-brief-card">
@@ -2542,6 +2617,7 @@
     <span>Study</span>
   </button>
   <button type="button" class="mobile-nav-item" data-mobile-nav="practice" aria-label="Practice and Exams">
+    <span id="mobilePracticeBadge" class="mobile-nav-badge hidden" aria-hidden="true"></span>
     <svg viewBox="0 0 20 20" stroke-width="1.5" aria-hidden="true"><path d="M9 2L4 11h5l-1 7 7-10h-5l1-6z" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span>Practice</span>
   </button>

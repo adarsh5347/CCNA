@@ -28,6 +28,7 @@ import {
 import { activateModalFocus, deactivateModalFocus } from "./modal-a11y.js?v=93";
 import { setupSupportDesk, setupCreatorSupport } from "./support-ui.js?v=93";
 import { triggerPwaInstallPrompt, setupMobileErgonomics } from "./mobile-ergonomics.js?v=93";
+import { renderStudyCoachDeck, wireStudyCoachEvents } from "./study-coach.js?v=95";
 import {
   copyDailyShareResult,
   downloadReadinessCardPNG,
@@ -1562,7 +1563,47 @@ function renderPricingPage() {
 
 window.renderPricingPage = renderPricingPage;
 
+function prefetchRouteModule(page) {
+  if (page === "labs") loadLabsUiModule();
+  else if (page === "subnet") loadSubnetModule();
+  else if (page === "videos") loadVideosUiModule();
+  else if (page === "guide" && !_guideUiPromise) {
+    _guideUiPromise = import("./guide-ui.js?v=84");
+  }
+}
+
+function setupIntentRoutePrefetch() {
+  const onIntent = (e) => {
+    const target = e.target instanceof Element ? e.target.closest("[data-page], [data-mobile-nav], [data-more-action]") : null;
+    if (!target) return;
+    const raw = target.dataset.page || target.dataset.mobileNav || target.dataset.moreAction || "";
+    const pageMap = { study: "guide", labs: "labs", subnet: "subnet", vlsm: "subnet", flashcards: "subnet", videos: "videos", guide: "guide" };
+    const mapped = pageMap[raw] || raw;
+    if (mapped) prefetchRouteModule(mapped);
+  };
+  document.addEventListener("pointerenter", onIntent, { capture: true, passive: true });
+  document.addEventListener("touchstart", onIntent, { capture: true, passive: true });
+}
+
+function openShortcutHudModal() {
+  const modal = byId("shortcutHudModal");
+  if (!modal) return;
+  document.body.classList.add("modal-open");
+  modal.classList.remove("hidden");
+  activateModalFocus(modal, byId("btnCloseShortcutHud"), closeShortcutHudModal);
+}
+
+function closeShortcutHudModal(restoreFocus = true) {
+  const modal = byId("shortcutHudModal");
+  if (!modal) return;
+  modal.classList.add("hidden");
+  document.body.classList.remove("modal-open");
+  deactivateModalFocus(modal, restoreFocus);
+}
+
 function init() {
+  document.body.classList.add("is-initial-boot");
+  requestAnimationFrame(() => document.body.classList.remove("is-initial-boot"));
   applyTheme(getEffectiveTheme(), false);
   state.analytics = loadAnalytics();
   navSetup();
@@ -1600,6 +1641,18 @@ function init() {
     setupCanvasConstellation();
     watchHeaderHeight();
     setupBelowFoldHomeHydration();
+    setupIntentRoutePrefetch();
+    wireStudyCoachEvents({
+      setPage,
+      startSession,
+      resumeSavedSession,
+      startDomainDrill: window.startDomainDrill,
+      ensureLabsInit
+    });
+    byId("btnCloseShortcutHud")?.addEventListener("click", () => closeShortcutHudModal(true));
+    byId("shortcutHudModal")?.addEventListener("click", (e) => {
+      if (e.target === byId("shortcutHudModal")) closeShortcutHudModal(true);
+    });
     setupSupportDesk();
     setupCreatorSupport({ setPage, prefersReducedMotion });
     setupCommandPaletteTrigger();
@@ -1730,6 +1783,15 @@ function setupCommandPaletteTrigger() {
         e.preventDefault();
         byId("btnToggleWatchedModal")?.click();
       }
+      return;
+    }
+
+    // ? key opens Keyboard Shortcuts HUD (outside editable inputs)
+    if (e.key === "?" && !inEditable && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      const hud = byId("shortcutHudModal");
+      if (hud && !hud.classList.contains("hidden")) closeShortcutHudModal(true);
+      else openShortcutHudModal();
       return;
     }
 

@@ -1,0 +1,529 @@
+/* ==========================================================================
+   NetOps Command — Wave 5: Command Deck, Rendering Virtualization & UX Polish
+   Zero !important · Strict WCAG 2.2 AA (Dark / Light / High-Contrast)
+   ========================================================================== */
+
+/* ─── 1. Tabular Numerals for Precision Telemetry Counters ─── */
+#heroReadiness,
+#heroQuestions,
+#heroQuizzes,
+#heroLabs,
+#timer,
+#qCounter,
+#progressPct,
+.coach-countdown-val,
+.coach-week-total,
+.coach-goal-meta strong,
+.session-streak-pill {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─── 2. Hardware-Accelerated SPA Page Entrance (disabled on initial paint & reduced motion) ─── */
+@keyframes pageEnterFade {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+body:not(.is-initial-boot) .page.active {
+  animation: pageEnterFade 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:not(.is-initial-boot) .page.active {
+    animation: none;
+  }
+}
+
+/* ─── 3. Off-Screen Rendering Virtualization (content-visibility: auto) ─── */
+#nocSimulatorSection {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}
+
+/* ─── 4. Smart Study Coach Command Deck (#studyCoachDeck) ─── */
+.study-coach-deck {
+  margin-top: var(--space-4, 16px);
+  padding: 20px 22px;
+  border-radius: var(--radius-lg, 14px);
+  border: 1px solid var(--color-separator);
+  border-top-color: color-mix(in srgb, var(--color-tint) 38%, var(--color-separator));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-tint) 6%, var(--surface-card)) 0%,
+    var(--surface-card) 55%
+  );
+  min-height: 176px;
+}
+
+.coach-deck-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 0.92fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.coach-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.coach-col-countdown,
+.coach-col-activity {
+  padding-left: 20px;
+  border-left: 1px solid var(--color-separator);
+}
+
+.coach-col-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.coach-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--color-secondary-label);
+}
+
+.coach-priority-badge {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+}
+
+.coach-action-title {
+  margin: 2px 0 0;
+  font-size: 18px;
+  line-height: 1.28;
+  font-weight: 700;
+  color: var(--color-label);
+}
+
+.coach-action-reason {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.48;
+  color: var(--color-secondary-label);
+}
+
+.coach-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.coach-primary-btn,
+.coach-secondary-btn {
+  min-height: 40px;
+  font-size: 13.5px;
+}
+
+.coach-countdown-val {
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--color-label);
+}
+
+.coach-countdown-sub {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--color-secondary-label);
+}
+
+.coach-goal-block {
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.coach-goal-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--color-secondary-label);
+  margin-bottom: 6px;
+}
+
+.coach-goal-meta strong {
+  color: var(--color-label);
+  font-family: var(--font-mono);
+}
+
+.coach-goal-track {
+  height: 7px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-label) 12%, transparent);
+}
+
+.coach-goal-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--color-tint);
+  transition: width 220ms ease;
+}
+
+.coach-inline-link {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--color-tint);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .coach-inline-link:hover {
+    background: color-mix(in srgb, var(--color-tint) 12%, transparent);
+  }
+}
+
+.coach-date-popover {
+  margin-top: 8px;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--color-separator);
+  background: var(--surface-elevated, var(--surface-card));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.coach-date-popover.hidden {
+  display: none;
+}
+
+.coach-date-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.coach-preset-btn {
+  flex: 1 1 auto;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--color-separator);
+  background: var(--surface-card);
+  color: var(--color-label);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.coach-date-custom {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.coach-date-custom input[type="date"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 38px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--color-separator);
+  background: var(--surface-card);
+  color: var(--color-label);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+/* 7-Day Activity Sparkbar */
+.coach-week-total {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-label);
+}
+
+.coach-sparkbar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  align-items: end;
+  height: 76px;
+  padding: 6px 2px 0;
+  margin-top: 4px;
+}
+
+.coach-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  height: 100%;
+  min-width: 0;
+}
+
+.coach-bar-track {
+  width: 100%;
+  max-width: 24px;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: flex-end;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--color-label) 8%, transparent);
+  overflow: hidden;
+}
+
+.coach-bar-fill {
+  width: 100%;
+  border-radius: 5px 5px 2px 2px;
+  background: color-mix(in srgb, var(--color-tint) 62%, transparent);
+  transition: height 220ms ease;
+}
+
+.coach-bar-col.is-today .coach-bar-fill {
+  background: var(--color-tint);
+}
+
+.coach-bar-col.is-goal-met .coach-bar-fill {
+  background: var(--color-success, #30d158);
+}
+
+.coach-bar-day {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--color-secondary-label);
+}
+
+.coach-bar-col.is-today .coach-bar-day {
+  color: var(--color-label);
+  font-weight: 700;
+}
+
+.coach-activity-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 4px;
+  font-size: 12px;
+  color: var(--color-secondary-label);
+}
+
+/* ─── 5. Live Session Streak Pill & Keyboard Shortcut HUD Modal ─── */
+.session-streak-pill {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--color-success, #30d158) 45%, var(--color-separator));
+  background: color-mix(in srgb, var(--color-success, #30d158) 14%, var(--surface-card));
+  color: var(--color-label);
+  white-space: nowrap;
+}
+
+.shortcut-hud-card {
+  max-width: 520px;
+  width: min(520px, calc(100vw - 32px));
+  padding: 22px 24px;
+}
+
+.shortcut-hud-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.shortcut-hud-head h2 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--color-label);
+}
+
+.shortcut-hud-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+}
+
+.shortcut-hud-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--color-separator);
+  background: color-mix(in srgb, var(--color-label) 3%, var(--surface-card));
+  font-size: 13px;
+  color: var(--color-label);
+}
+
+.shortcut-hud-row kbd {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--color-separator);
+  background: var(--surface-card);
+  color: var(--color-label);
+}
+
+/* Mobile bottom nav pending review indicator dot */
+#mobileBottomNav [data-mobile-nav="practice"] {
+  position: relative;
+}
+
+.mobile-nav-badge {
+  position: absolute;
+  top: 6px;
+  right: calc(50% - 14px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-tint);
+  box-shadow: 0 0 0 2px var(--surface-card);
+}
+
+.mobile-nav-badge.hidden {
+  display: none;
+}
+
+/* ─── 6. Responsive Breakpoints (Tablet & Mobile) ─── */
+@media (max-width: 1023px) {
+  .coach-deck-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .coach-col-activity {
+    grid-column: 1 / -1;
+    padding-left: 0;
+    padding-top: 14px;
+    border-left: none;
+    border-top: 1px solid var(--color-separator);
+  }
+}
+
+@media (max-width: 768px) {
+  .study-coach-deck {
+    padding: 16px;
+    min-height: 320px;
+  }
+
+  .coach-deck-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .coach-col-countdown,
+  .coach-col-activity {
+    padding-left: 0;
+    padding-top: 14px;
+    border-left: none;
+    border-top: 1px solid var(--color-separator);
+  }
+
+  .coach-action-row {
+    flex-direction: column;
+  }
+
+  .coach-primary-btn,
+  .coach-secondary-btn,
+  .coach-preset-btn,
+  .coach-inline-link,
+  .coach-date-custom input[type="date"],
+  #btnCoachSaveDate,
+  #btnCloseShortcutHud {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .coach-primary-btn,
+  .coach-secondary-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .shortcut-hud-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ─── 7. Light Theme & High-Contrast WCAG 2.2 AA Parity ─── */
+html[data-theme="light"] .study-coach-deck {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-tint) 5%, #ffffff) 0%,
+    #ffffff 60%
+  );
+  border-color: var(--color-separator);
+}
+
+html[data-theme="light"] .coach-inline-link {
+  color: #005bb5;
+}
+
+html[data-theme="light"] .coach-bar-track {
+  background: rgba(15, 23, 42, 0.08);
+}
+
+html[data-theme="light"] .coach-bar-fill {
+  background: #005bb5;
+}
+
+html[data-theme="light"] .session-streak-pill {
+  background: rgba(21, 128, 61, 0.1);
+  border-color: rgba(21, 128, 61, 0.35);
+  color: #14532d;
+}
+
+body.high-contrast .study-coach-deck,
+body.high-contrast .coach-date-popover,
+body.high-contrast .shortcut-hud-row {
+  background: #000000;
+  border: 2px solid #ffffff;
+  color: #ffffff;
+}
+
+body.high-contrast .coach-eyebrow,
+body.high-contrast .coach-action-reason,
+body.high-contrast .coach-countdown-sub,
+body.high-contrast .coach-goal-meta,
+body.high-contrast .coach-bar-day,
+body.high-contrast .coach-activity-foot {
+  color: #ffffff;
+}
+
+body.high-contrast .coach-inline-link,
+body.high-contrast .coach-preset-btn,
+body.high-contrast .session-streak-pill {
+  background: #000000;
+  color: #ffff00;
+  border: 1px solid #ffff00;
+}
+
+body.high-contrast .coach-goal-fill,
+body.high-contrast .coach-bar-fill {
+  background: #ffff00;
+}
