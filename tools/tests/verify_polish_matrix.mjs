@@ -30,7 +30,7 @@ const outArg = process.argv.find((a) => a.startsWith("--out="));
 const OUT_FILE = outArg ? outArg.slice(6) : null;
 
 const WIDTHS = [[320, 640], [360, 740], [390, 844], [412, 915], [768, 1024], [1024, 768], [1440, 900], [1920, 1080]];
-const THEMES = ["dark", "light", "hc"];
+const THEMES = ["dark", "light"];
 const ROUTES = ["home", "quiz", "subnet", "labs"];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -290,9 +290,8 @@ const REFINE = {
 };
 
 const THEME_JS = {
-  dark: `document.documentElement.setAttribute('data-theme','dark');document.body.setAttribute('data-theme','dark');document.body.classList.remove('high-contrast');`,
-  light: `document.documentElement.setAttribute('data-theme','light');document.body.setAttribute('data-theme','light');document.body.classList.remove('high-contrast');`,
-  hc: `document.documentElement.setAttribute('data-theme','dark');document.body.setAttribute('data-theme','dark');document.body.classList.add('high-contrast');`
+  dark: `document.documentElement.setAttribute('data-theme','dark');document.body.setAttribute('data-theme','dark');`,
+  light: `document.documentElement.setAttribute('data-theme','light');document.body.setAttribute('data-theme','light');`
 };
 
 async function setViewport(cdp, w, h) {

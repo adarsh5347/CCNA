@@ -807,17 +807,6 @@ function updateMuteButton() {
   }
 }
 
-function updateContrastButton() {
-  document.body.classList.toggle("high-contrast", state.highContrast);
-  const btn = byId("btnToggleContrast");
-  if (btn) {
-    const label = state.highContrast ? "Disable high contrast mode" : "Enable high contrast mode";
-    btn.setAttribute("title", label);
-    btn.setAttribute("aria-label", label);
-    btn.setAttribute("aria-pressed", state.highContrast ? "true" : "false");
-  }
-}
-
 function openExamBriefingModal() {
   const modal = byId("examBriefModal");
   if (!modal) {
@@ -941,17 +930,6 @@ function wireEvents() {
       safeSetStorage(localStorage, "ccna_muted", state.muted);
       updateMuteButton();
       playNetSound("click");
-    });
-  }
-
-  const btnContrast = byId("btnToggleContrast");
-  if (btnContrast) {
-    btnContrast.addEventListener("click", () => {
-      state.highContrast = !state.highContrast;
-      safeSetStorage(localStorage, "ccna_high_contrast", state.highContrast);
-      updateContrastButton();
-      playNetSound("click");
-      showToast(state.highContrast ? "High contrast mode on" : "High contrast mode off", "info", 2000);
     });
   }
 
@@ -1617,7 +1595,6 @@ function init() {
   authReady.then(() => checkAdminStatus());
   
   updateMuteButton();
-  updateContrastButton();
   updateThemeButton();
   syncShortcutControls();
 

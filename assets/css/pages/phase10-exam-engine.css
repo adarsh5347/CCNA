@@ -678,9 +678,9 @@
   color: #7dd3fc;
 }
 
-html[data-theme="light"] body:not(.high-contrast) #questionArea .opt-text code,
-html[data-theme="light"] body:not(.high-contrast) #questionArea .drag-step-text code,
-html[data-theme="light"] body:not(.high-contrast) #questionArea .match-left code {
+html[data-theme="light"] body #questionArea .opt-text code,
+html[data-theme="light"] body #questionArea .drag-step-text code,
+html[data-theme="light"] body #questionArea .match-left code {
   background: #e0f2fe;
   color: #0369a1;
 }
@@ -1244,186 +1244,168 @@ html[data-theme="light"] body:not(.high-contrast) #questionArea .match-left code
 }
 
 /* ─── 8. Light Theme Overrides ──────────────────────────────────────────── */
-html[data-theme="light"] body:not(.high-contrast) .exam-brief-card {
+html[data-theme="light"] body .exam-brief-card {
   background: #ffffff;
   color: #0f172a;
   border-color: rgba(15, 23, 42, 0.16);
 }
 
-html[data-theme="light"] body:not(.high-contrast) .exam-brief-head h2,
-html[data-theme="light"] body:not(.high-contrast) .exam-spec-pill strong {
+html[data-theme="light"] body .exam-brief-head h2,
+html[data-theme="light"] body .exam-spec-pill strong {
   color: #0f172a;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .exam-brief-eyebrow,
-html[data-theme="light"] body:not(.high-contrast) .exam-drawer-eyebrow,
-html[data-theme="light"] body:not(.high-contrast) .exam-sub-kicker,
-html[data-theme="light"] body:not(.high-contrast) .exam-mode-kicker,
-html[data-theme="light"] body:not(.high-contrast) .section-quiz-summary,
-html[data-theme="light"] body:not(.high-contrast) .exam-brief-domains strong {
+html[data-theme="light"] body .exam-brief-eyebrow,
+html[data-theme="light"] body .exam-drawer-eyebrow,
+html[data-theme="light"] body .exam-sub-kicker,
+html[data-theme="light"] body .exam-mode-kicker,
+html[data-theme="light"] body .section-quiz-summary,
+html[data-theme="light"] body .exam-brief-domains strong {
   color: #0369a1;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .exam-spec-pill,
-html[data-theme="light"] body:not(.high-contrast) .exam-brief-domains > div,
-html[data-theme="light"] body:not(.high-contrast) .exam-brief-shortcuts > div,
-html[data-theme="light"] body:not(.high-contrast) .erm-cell,
-html[data-theme="light"] body:not(.high-contrast) .er-kpi {
+html[data-theme="light"] body .exam-spec-pill,
+html[data-theme="light"] body .exam-brief-domains > div,
+html[data-theme="light"] body .exam-brief-shortcuts > div,
+html[data-theme="light"] body .erm-cell,
+html[data-theme="light"] body .er-kpi {
   background: #f8fafc;
   border-color: rgba(15, 23, 42, 0.12);
   color: #0f172a;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .exam-brief-section h3,
-html[data-theme="light"] body:not(.high-contrast) .exam-brief-list,
-html[data-theme="light"] body:not(.high-contrast) .exam-confirm-copy p,
-html[data-theme="light"] body:not(.high-contrast) .exam-spec-pill span,
-html[data-theme="light"] body:not(.high-contrast) .q-format-instruction {
+html[data-theme="light"] body .exam-brief-section h3,
+html[data-theme="light"] body .exam-brief-list,
+html[data-theme="light"] body .exam-confirm-copy p,
+html[data-theme="light"] body .exam-spec-pill span,
+html[data-theme="light"] body .q-format-instruction {
   color: #334155;
 }
 
-html[data-theme="light"] body:not(.high-contrast) #engine .exam-shell,
-html[data-theme="light"] body:not(.high-contrast) #engine .exam-main-column {
+html[data-theme="light"] body #engine .exam-shell,
+html[data-theme="light"] body #engine .exam-main-column {
   background: #f8fafc !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) #engine .exam-header,
-html[data-theme="light"] body:not(.high-contrast) #engine .exam-footer {
+html[data-theme="light"] body #engine .exam-header,
+html[data-theme="light"] body #engine .exam-footer {
   background: #ffffff !important;
   border-color: rgba(15, 23, 42, 0.14) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) #modeTitle,
-html[data-theme="light"] body:not(.high-contrast) .q-prompt-heading,
-html[data-theme="light"] body:not(.high-contrast) #examNavigator .drawer-header h2,
-html[data-theme="light"] body:not(.high-contrast) #examNavigator .drawer-header h3,
-html[data-theme="light"] body:not(.high-contrast) .erm-cell strong,
-html[data-theme="light"] body:not(.high-contrast) .er-kpi .v,
-html[data-theme="light"] body:not(.high-contrast) .exam-score-num {
+html[data-theme="light"] body #modeTitle,
+html[data-theme="light"] body .q-prompt-heading,
+html[data-theme="light"] body #examNavigator .drawer-header h2,
+html[data-theme="light"] body #examNavigator .drawer-header h3,
+html[data-theme="light"] body .erm-cell strong,
+html[data-theme="light"] body .er-kpi .v,
+html[data-theme="light"] body .exam-score-num {
   color: #0f172a !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .exam-header #qCounter {
+html[data-theme="light"] body .exam-header #qCounter {
   color: #1e293b;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .q-prompt-heading code {
+html[data-theme="light"] body .q-prompt-heading code {
   background: #e0f2fe;
   color: #0369a1;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .q-badge-num {
+html[data-theme="light"] body .q-badge-num {
   background: #e0f2fe !important;
   border-color: #7dd3fc !important;
   color: #0369a1 !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) #questionArea .opt {
+html[data-theme="light"] body #questionArea .opt {
   background: #ffffff !important;
   border-color: rgba(15, 23, 42, 0.16) !important;
   color: #0f172a !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) #questionArea .opt.selected {
+html[data-theme="light"] body #questionArea .opt.selected {
   background: rgba(2, 132, 199, 0.09) !important;
   border-color: #0284c7 !important;
   box-shadow: inset 3px 0 0 #0284c7 !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) #questionArea .opt.correct {
+html[data-theme="light"] body #questionArea .opt.correct {
   background: rgba(16, 185, 129, 0.12) !important;
   border-color: #059669 !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) #questionArea .opt.wrong {
+html[data-theme="light"] body #questionArea .opt.wrong {
   background: rgba(244, 63, 94, 0.1) !important;
   border-color: #e11d48 !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .match-num,
-html[data-theme="light"] body:not(.high-contrast) .drag-pos,
-html[data-theme="light"] body:not(.high-contrast) .multi-count-pill {
+html[data-theme="light"] body .match-num,
+html[data-theme="light"] body .drag-pos,
+html[data-theme="light"] body .multi-count-pill {
   background: #f1f5f9;
   border-color: rgba(15, 23, 42, 0.16);
   color: #334155;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .multi-count-pill.is-complete {
+html[data-theme="light"] body .multi-count-pill.is-complete {
   background: #d1fae5;
   border-color: #10b981;
   color: #065f46;
 }
 
 /* Preserve dark obsidian exhibit panels even in Light Theme */
-html[data-theme="light"] body:not(.high-contrast) .exam-exhibit {
+html[data-theme="light"] body .exam-exhibit {
   background: #0b1120 !important;
   border-color: rgba(15, 23, 42, 0.24) !important;
   color: #f8fafc !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .expl-panel {
+html[data-theme="light"] body .expl-panel {
   background: #ffffff !important;
   color: #0f172a !important;
   border-color: rgba(15, 23, 42, 0.16) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .expl-tip-box,
-html[data-theme="light"] body:not(.high-contrast) .expl-memory-box,
-html[data-theme="light"] body:not(.high-contrast) .expl-real-box {
+html[data-theme="light"] body .expl-tip-box,
+html[data-theme="light"] body .expl-memory-box,
+html[data-theme="light"] body .expl-real-box {
   background: #f8fafc;
   border-color: rgba(15, 23, 42, 0.12);
   color: #334155;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .review-card-item {
+html[data-theme="light"] body .review-card-item {
   background: #ffffff !important;
   color: #0f172a !important;
   border-color: rgba(15, 23, 42, 0.14) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .review-answer-row {
+html[data-theme="light"] body .review-answer-row {
   background: #f8fafc !important;
   color: #0f172a !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .review-answer-row.ans-ok .review-answer-label { color: #047857 !important; }
-html[data-theme="light"] body:not(.high-contrast) .review-answer-row.ans-bad .review-answer-label { color: #be123c !important; }
-html[data-theme="light"] body:not(.high-contrast) .review-answer-row.ans-correct .review-answer-label { color: #0369a1 !important; }
-html[data-theme="light"] body:not(.high-contrast) .review-card-exp { color: #334155 !important; }
-html[data-theme="light"] body:not(.high-contrast) .review-status-pill.correct { background: #d1fae5; color: #065f46; border-color: #10b981; }
-html[data-theme="light"] body:not(.high-contrast) .review-status-pill.incorrect { background: #ffe4e6; color: #9f1239; border-color: #f43f5e; }
-html[data-theme="light"] body:not(.high-contrast) .review-status-pill.flagged,
-html[data-theme="light"] body:not(.high-contrast) .review-status-pill.revealed { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+html[data-theme="light"] body .review-answer-row.ans-ok .review-answer-label { color: #047857 !important; }
+html[data-theme="light"] body .review-answer-row.ans-bad .review-answer-label { color: #be123c !important; }
+html[data-theme="light"] body .review-answer-row.ans-correct .review-answer-label { color: #0369a1 !important; }
+html[data-theme="light"] body .review-card-exp { color: #334155 !important; }
+html[data-theme="light"] body .review-status-pill.correct { background: #d1fae5; color: #065f46; border-color: #10b981; }
+html[data-theme="light"] body .review-status-pill.incorrect { background: #ffe4e6; color: #9f1239; border-color: #f43f5e; }
+html[data-theme="light"] body .review-status-pill.flagged,
+html[data-theme="light"] body .review-status-pill.revealed { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
 
-html[data-theme="light"] body:not(.high-contrast) .exam-score-callout {
+html[data-theme="light"] body .exam-score-callout {
   background: #f8fafc;
 }
 
-html[data-theme="light"] body:not(.high-contrast) #toggleMark.is-flagged {
+html[data-theme="light"] body #toggleMark.is-flagged {
   background: #fef3c7 !important;
   border-color: #d97706 !important;
   color: #92400e !important;
 }
 
 /* ─── 9. High Contrast & Reduced Motion ─────────────────────────────────── */
-body.high-contrast #engine .exam-shell,
-body.high-contrast #engine .exam-header,
-body.high-contrast #engine .exam-footer,
-body.high-contrast #examNavigator,
-body.high-contrast .exam-brief-card,
-body.high-contrast #questionArea .opt,
-body.high-contrast .exam-exhibit,
-body.high-contrast .expl-panel,
-body.high-contrast .review-card-item {
-  background: #000000 !important;
-  color: #ffffff !important;
-  border: 2px solid #ffffff !important;
-}
-
-body.high-contrast #questionArea .opt.selected {
-  border-color: #38bdf8 !important;
-  box-shadow: inset 4px 0 0 #38bdf8 !important;
-}
 
 @media (prefers-reduced-motion: reduce) {
   #engine *,

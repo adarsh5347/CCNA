@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ccna-prep-v95';
+const CACHE_NAME = 'ccna-prep-v96';
 const NETWORK_TIMEOUT_MS = 3000;
 const ASSETS = [
   '/',

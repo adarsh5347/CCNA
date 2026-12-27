@@ -759,10 +759,10 @@
 .legend-chip.legend-last  { color: #fbbf24; border-color: rgba(251, 191, 36, 0.3); }
 .legend-chip.legend-bcast { color: #f87171; border-color: rgba(248, 113, 113, 0.3); }
 
-html[data-theme="light"] body:not(.high-contrast) .legend-chip.legend-net   { color: #0369a1; }
-html[data-theme="light"] body:not(.high-contrast) .legend-chip.legend-first { color: #047857; }
-html[data-theme="light"] body:not(.high-contrast) .legend-chip.legend-last  { color: #b45309; }
-html[data-theme="light"] body:not(.high-contrast) .legend-chip.legend-bcast { color: #c2410c; }
+html[data-theme="light"] body .legend-chip.legend-net   { color: #0369a1; }
+html[data-theme="light"] body .legend-chip.legend-first { color: #047857; }
+html[data-theme="light"] body .legend-chip.legend-last  { color: #b45309; }
+html[data-theme="light"] body .legend-chip.legend-bcast { color: #c2410c; }
 
 .subnet-diagram-banner {
   display: flex;
@@ -1538,197 +1538,159 @@ html[data-theme="light"] body:not(.high-contrast) .legend-chip.legend-bcast { co
 }
 
 /* ─── 6. Light Theme Overrides (Clean Precision Engineering) ────────────── */
-html[data-theme="light"] body:not(.high-contrast) .flashcard-front,
-html[data-theme="light"] body:not(.high-contrast) .flashcard-back {
+html[data-theme="light"] body .flashcard-front,
+html[data-theme="light"] body .flashcard-back {
   background: #f8fafc !important;
   border-color: rgba(15, 23, 42, 0.15) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .flashcard-question-text {
+html[data-theme="light"] body .flashcard-question-text {
   color: #0f172a;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .flashcard-topic-tag,
-html[data-theme="light"] body:not(.high-contrast) .flashcard-kicker,
-html[data-theme="light"] body:not(.high-contrast) .subnet-eyebrow,
-html[data-theme="light"] body:not(.high-contrast) .subnet-section-kicker,
-html[data-theme="light"] body:not(.high-contrast) .subnet-hero-accent,
-html[data-theme="light"] body:not(.high-contrast) .vlsm-val-accent,
-html[data-theme="light"] body:not(.high-contrast) .vlsm-cidr-badge,
-html[data-theme="light"] body:not(.high-contrast) .subnet-metric-cell-xp .subnet-metric-val {
+html[data-theme="light"] body .flashcard-topic-tag,
+html[data-theme="light"] body .flashcard-kicker,
+html[data-theme="light"] body .subnet-eyebrow,
+html[data-theme="light"] body .subnet-section-kicker,
+html[data-theme="light"] body .subnet-hero-accent,
+html[data-theme="light"] body .vlsm-val-accent,
+html[data-theme="light"] body .vlsm-cidr-badge,
+html[data-theme="light"] body .subnet-metric-cell-xp .subnet-metric-val {
   color: var(--primitive-blue-700);
 }
 
-html[data-theme="light"] body:not(.high-contrast) .flashcard-count-pill,
-html[data-theme="light"] body:not(.high-contrast) .subnet-exam-pill {
+html[data-theme="light"] body .flashcard-count-pill,
+html[data-theme="light"] body .subnet-exam-pill {
   background: #e0f2fe;
   border-color: #7dd3fc;
   color: #0369a1;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .flashcard-answer-label,
-html[data-theme="light"] body:not(.high-contrast) .flashcard-answer-val,
-html[data-theme="light"] body:not(.high-contrast) .vlsm-val-green {
+html[data-theme="light"] body .flashcard-answer-label,
+html[data-theme="light"] body .flashcard-answer-val,
+html[data-theme="light"] body .vlsm-val-green {
   color: #047857 !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .flashcard-note-text {
+html[data-theme="light"] body .flashcard-note-text {
   color: #334155;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .subnet-metric-cell,
-html[data-theme="light"] body:not(.high-contrast) .subnet-range-diagram,
-html[data-theme="light"] body:not(.high-contrast) .subnet-lb-row,
-html[data-theme="light"] body:not(.high-contrast) .vlsm-output-group,
-html[data-theme="light"] body:not(.high-contrast) .subnet-filter-chip {
+html[data-theme="light"] body .subnet-metric-cell,
+html[data-theme="light"] body .subnet-range-diagram,
+html[data-theme="light"] body .subnet-lb-row,
+html[data-theme="light"] body .vlsm-output-group,
+html[data-theme="light"] body .subnet-filter-chip {
   background: #f8fafc;
   border-color: rgba(15, 23, 42, 0.12);
 }
 
-html[data-theme="light"] body:not(.high-contrast) .subnet-jump-pill {
+html[data-theme="light"] body .subnet-jump-pill {
   background: #ffffff;
   color: #475569;
   border-color: rgba(15, 23, 42, 0.14);
 }
 
-html[data-theme="light"] body:not(.high-contrast) .calc-preset-btn {
+html[data-theme="light"] body .calc-preset-btn {
   background: #ffffff !important;
   border-color: rgba(15, 23, 42, 0.16) !important;
   color: #334155 !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .subnet-action-row button.ghost {
+html[data-theme="light"] body .subnet-action-row button.ghost {
   background: #f8fafc !important;
   border-color: rgba(15, 23, 42, 0.18) !important;
   color: #1e293b !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .subnet-jump-pill.is-active,
-html[data-theme="light"] body:not(.high-contrast) .subnet-filter-chip.is-active,
-html[data-theme="light"] body:not(.high-contrast) .calc-preset-btn.is-active {
+html[data-theme="light"] body .subnet-jump-pill.is-active,
+html[data-theme="light"] body .subnet-filter-chip.is-active,
+html[data-theme="light"] body .calc-preset-btn.is-active {
   background: #e0f2fe !important;
   border-color: #0284c7 !important;
   color: #0369a1 !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .subnet-badge-amber,
-html[data-theme="light"] body:not(.high-contrast) .vlsm-val-amber {
+html[data-theme="light"] body .subnet-badge-amber,
+html[data-theme="light"] body .vlsm-val-amber {
   color: #b45309 !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .subnet-diagram-banner {
+html[data-theme="light"] body .subnet-diagram-banner {
   background: #e0f2fe;
   color: #0369a1;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .subnet-diagram-table .val-net { color: #0369a1; }
-html[data-theme="light"] body:not(.high-contrast) .subnet-diagram-table .val-host { color: #047857; }
-html[data-theme="light"] body:not(.high-contrast) .subnet-diagram-table .val-wild { color: #b45309; }
-html[data-theme="light"] body:not(.high-contrast) .subnet-diagram-table .val-bcast { color: #c2410c; }
+html[data-theme="light"] body .subnet-diagram-table .val-net { color: #0369a1; }
+html[data-theme="light"] body .subnet-diagram-table .val-host { color: #047857; }
+html[data-theme="light"] body .subnet-diagram-table .val-wild { color: #b45309; }
+html[data-theme="light"] body .subnet-diagram-table .val-bcast { color: #c2410c; }
 
-html[data-theme="light"] body:not(.high-contrast) .vlsm-progression-bar {
+html[data-theme="light"] body .vlsm-progression-bar {
   background: #f1f5f9;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .vlsm-prog-net {
+html[data-theme="light"] body .vlsm-prog-net {
   background: #e0f2fe;
   color: #0369a1;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .vlsm-prog-host {
+html[data-theme="light"] body .vlsm-prog-host {
   background: #dcfce7;
   color: #047857;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .vlsm-prog-bcast {
+html[data-theme="light"] body .vlsm-prog-bcast {
   background: #ffedd5;
   color: #c2410c;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .vlsm-validation-banner {
+html[data-theme="light"] body .vlsm-validation-banner {
   background: #fff7ed;
   border-color: #fb923c;
   color: #9a3412;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .vlsm-special-callout {
+html[data-theme="light"] body .vlsm-special-callout {
   background: #ecfdf5;
   border-color: #34d399;
   color: #065f46;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .subnet-arcade-hud {
+html[data-theme="light"] body .subnet-arcade-hud {
   background: #f8fafc;
   border-color: rgba(2, 132, 199, 0.35);
 }
 
-html[data-theme="light"] body:not(.high-contrast) .subnet-arcade-label { color: #475569; }
-html[data-theme="light"] body:not(.high-contrast) .subnet-arcade-timer { color: #0369a1; }
-html[data-theme="light"] body:not(.high-contrast) .subnet-arcade-score { color: #047857; }
-html[data-theme="light"] body:not(.high-contrast) .subnet-arcade-mult { color: #b45309; }
+html[data-theme="light"] body .subnet-arcade-label { color: #475569; }
+html[data-theme="light"] body .subnet-arcade-timer { color: #0369a1; }
+html[data-theme="light"] body .subnet-arcade-score { color: #047857; }
+html[data-theme="light"] body .subnet-arcade-mult { color: #b45309; }
 
-html[data-theme="light"] body:not(.high-contrast) .cheat-sheet-table {
+html[data-theme="light"] body .cheat-sheet-table {
   background: #ffffff;
   color: #0f172a;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .cheat-sheet-table th {
+html[data-theme="light"] body .cheat-sheet-table th {
   background: #f1f5f9;
   color: #0369a1;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .cheat-sheet-row td {
+html[data-theme="light"] body .cheat-sheet-row td {
   color: #0f172a;
   border-bottom-color: rgba(15, 23, 42, 0.08);
 }
 
-html[data-theme="light"] body:not(.high-contrast) .cheat-sheet-row.highlighted-row {
+html[data-theme="light"] body .cheat-sheet-row.highlighted-row {
   background: #e0f2fe !important;
   color: #0369a1;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .cheat-val-hosts { color: #047857 !important; }
-html[data-theme="light"] body:not(.high-contrast) .cheat-val-size { color: #0369a1 !important; }
+html[data-theme="light"] body .cheat-val-hosts { color: #047857 !important; }
+html[data-theme="light"] body .cheat-val-size { color: #0369a1 !important; }
 
 /* ─── 7. High Contrast Mode Overrides ───────────────────────────────────── */
-body.high-contrast .subnet-hero-card,
-body.high-contrast .subnet-metric-cell,
-body.high-contrast .subnet-output-group,
-body.high-contrast .subnet-range-diagram,
-body.high-contrast .vlsm-output-group,
-body.high-contrast .subnet-filter-chip,
-body.high-contrast .flashcard-front,
-body.high-contrast .flashcard-back {
-  border: 2px solid #ffffff !important;
-  background: #000000 !important;
-  color: #ffffff !important;
-}
-
-body.high-contrast .bit-cell {
-  border-width: 2px;
-  color: #ffffff !important;
-}
-
-body.high-contrast .bit-cell.net {
-  border-color: #38bdf8 !important;
-  background: rgba(56, 189, 248, 0.22) !important;
-}
-
-body.high-contrast .bit-cell.host {
-  border-style: dashed !important;
-  border-color: #cbd5e1 !important;
-  background: #000000 !important;
-}
-
-body.high-contrast .bit-cell.is-boundary {
-  border-color: #facc15 !important;
-  box-shadow: 0 0 0 2px #facc15 !important;
-}
-
-body.high-contrast .cheat-sheet-row.highlighted-row {
-  background: #ffffff !important;
-  color: #000000 !important;
-}
 
 /* ─── 8. Responsive Breakpoints (1024px / 768px / 390px / 360px) ───────── */
 @media (max-width: 980px) {

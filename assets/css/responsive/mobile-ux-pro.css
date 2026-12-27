@@ -98,19 +98,11 @@
     color: var(--color-tint-text);
   }
 
-  body.high-contrast #mobileBottomNav .mobile-nav-item.active {
-    background: var(--primitive-neutral-1000);
-    color: var(--primitive-yellow-hc);
-  }
+  
 
-  body.high-contrast #mobileBottomNav .mobile-nav-item.active::before {
-    background: var(--primitive-yellow-hc);
-  }
+  
 
-  body.high-contrast #mobileBottomNav .mobile-nav-item.active span,
-  body.high-contrast #mobileBottomNav .mobile-nav-item.active svg {
-    color: var(--primitive-yellow-hc);
-  }
+  
 
   /* ─── 4. Mobile Home Dashboard: Compact Above-the-Fold & Snap Strips ─── */
   #home .noc-telemetry-ribbon {
@@ -729,15 +721,12 @@
       background: var(--surface-card);
     }
 
-    html[data-theme="light"] body:not(.high-contrast) header.topbar,
-    html[data-theme="light"] body:not(.high-contrast) #mobileBottomNav.mobile-bottom-nav {
+    html[data-theme="light"] body header.topbar,
+    html[data-theme="light"] body #mobileBottomNav.mobile-bottom-nav {
       background: var(--primitive-neutral-0);
     }
 
-    body.high-contrast header.topbar,
-    body.high-contrast #mobileBottomNav.mobile-bottom-nav {
-      background: var(--primitive-neutral-1000);
-    }
+    
   }
 }
 

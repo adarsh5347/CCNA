@@ -1690,99 +1690,82 @@ h4.videos-sidebar-heading {
 /* ==========================================================================
    5. LIGHT THEME OVERRIDES (Editorial Paper & Crisp Cards)
    ========================================================================== */
-html[data-theme="light"] body:not(.high-contrast) .guide-hero,
-html[data-theme="light"] body:not(.high-contrast) .videos-hero {
+html[data-theme="light"] body .guide-hero,
+html[data-theme="light"] body .videos-hero {
   background:
     radial-gradient(640px 260px at 94% -10%, rgba(0, 113, 227, 0.08), transparent 70%),
     #ffffff;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .guide-sidebar,
-html[data-theme="light"] body:not(.high-contrast) .guide-reader-panel,
-html[data-theme="light"] body:not(.high-contrast) .guide-toolbar-card,
-html[data-theme="light"] body:not(.high-contrast) .guide-explorer-card,
-html[data-theme="light"] body:not(.high-contrast) .videos-sidebar,
-html[data-theme="light"] body:not(.high-contrast) .video-card {
+html[data-theme="light"] body .guide-sidebar,
+html[data-theme="light"] body .guide-reader-panel,
+html[data-theme="light"] body .guide-toolbar-card,
+html[data-theme="light"] body .guide-explorer-card,
+html[data-theme="light"] body .videos-sidebar,
+html[data-theme="light"] body .video-card {
   background: #ffffff;
   border-color: rgba(15, 23, 42, 0.1);
 }
 
-html[data-theme="light"] body:not(.high-contrast) .guide-ch-item {
+html[data-theme="light"] body .guide-ch-item {
   background: #f8fafc;
   border-color: rgba(15, 23, 42, 0.08);
 }
 
-html[data-theme="light"] body:not(.high-contrast) .guide-ch-item:hover {
+html[data-theme="light"] body .guide-ch-item:hover {
   background: #f1f5f9;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .guide-ch-item.active {
+html[data-theme="light"] body .guide-ch-item.active {
   background: #e0f2fe;
   border-color: #0284c7;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .guide-kp-item {
+html[data-theme="light"] body .guide-kp-item {
   background: #f8fafc;
   border-color: rgba(15, 23, 42, 0.08);
   border-left: 3px solid #0071e3;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .guide-kp-text code,
-html[data-theme="light"] body:not(.high-contrast) .guide-chapter-summary code,
-html[data-theme="light"] body:not(.high-contrast) .guide-tip-text code,
-html[data-theme="light"] body:not(.high-contrast) .guide-term-def code {
+html[data-theme="light"] body .guide-kp-text code,
+html[data-theme="light"] body .guide-chapter-summary code,
+html[data-theme="light"] body .guide-tip-text code,
+html[data-theme="light"] body .guide-term-def code {
   background: #e0f2fe;
   color: #0369a1;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .guide-tip-card {
+html[data-theme="light"] body .guide-tip-card {
   background: #fffbeb;
   border-color: rgba(217, 119, 6, 0.35);
 }
 
-html[data-theme="light"] body:not(.high-contrast) .guide-tip-text {
+html[data-theme="light"] body .guide-tip-text {
   color: #78350f;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .guide-term-title {
+html[data-theme="light"] body .guide-term-title {
   color: #0369a1;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .video-filter-btn {
+html[data-theme="light"] body .video-filter-btn {
   background: #f8fafc;
   color: #334155;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .video-filter-btn.active {
+html[data-theme="light"] body .video-filter-btn.active {
   background: #e0f2fe;
   border-color: #0284c7;
   color: #0f172a;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .video-filter-btn.active .video-filter-count {
+html[data-theme="light"] body .video-filter-btn.active .video-filter-count {
   color: #0369a1;
 }
 
 /* ==========================================================================
    6. HIGH CONTRAST MODE SUPPORT
    ========================================================================== */
-body.high-contrast .guide-ch-item.active,
-body.high-contrast .video-filter-btn.active,
-body.high-contrast .guide-chip-btn.active,
-body.high-contrast .guide-alpha-btn.active,
-body.high-contrast .video-status-btn.active {
-  background: #ffffff !important;
-  color: #000000 !important;
-}
-
-body.high-contrast .guide-ch-item.active *,
-body.high-contrast .video-filter-btn.active * {
-  color: #000000 !important;
-}
-
-body.high-contrast .guide-tip-text {
-  color: #ffff00 !important;
-}
 
 /* ==========================================================================
    7. RESPONSIVE BREAKPOINTS (1024px / 768px / 480px)

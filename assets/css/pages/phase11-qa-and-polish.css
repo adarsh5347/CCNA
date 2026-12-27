@@ -801,7 +801,7 @@ body[data-active-page="engine"] .site-footer {
   background: linear-gradient(135deg, rgba(0, 113, 227, 0.08), rgba(16, 185, 129, 0.05));
 }
 
-html[data-theme="light"] body:not(.high-contrast) .daily-challenge-card {
+html[data-theme="light"] body .daily-challenge-card {
   background: linear-gradient(135deg, rgba(0, 113, 227, 0.06), rgba(16, 185, 129, 0.05));
   border-color: rgba(0, 113, 227, 0.22);
 }

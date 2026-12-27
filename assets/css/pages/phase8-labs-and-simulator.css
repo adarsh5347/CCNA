@@ -1684,49 +1684,31 @@
 /* ==========================================================================
    3. LIGHT THEME & HIGH CONTRAST HARMONY
    ========================================================================== */
-html[data-theme="light"] body:not(.high-contrast) .labs-hero,
-html[data-theme="light"] body:not(.high-contrast) .lab-catalogue-section,
-html[data-theme="light"] body:not(.high-contrast) .lab-objectives-panel,
-html[data-theme="light"] body:not(.high-contrast) .lab-brief-card,
-html[data-theme="light"] body:not(.high-contrast) .lab-inspector-panel {
+html[data-theme="light"] body .labs-hero,
+html[data-theme="light"] body .lab-catalogue-section,
+html[data-theme="light"] body .lab-objectives-panel,
+html[data-theme="light"] body .lab-brief-card,
+html[data-theme="light"] body .lab-inspector-panel {
   background: #ffffff;
   border-color: rgba(15, 23, 42, 0.1);
 }
 
-html[data-theme="light"] body:not(.high-contrast) .lab-cat-card,
-html[data-theme="light"] body:not(.high-contrast) .lab-obj-item,
-html[data-theme="light"] body:not(.high-contrast) .lab-insp-block,
-html[data-theme="light"] body:not(.high-contrast) .lab-insp-status {
+html[data-theme="light"] body .lab-cat-card,
+html[data-theme="light"] body .lab-obj-item,
+html[data-theme="light"] body .lab-insp-block,
+html[data-theme="light"] body .lab-insp-status {
   background: #f8fafc;
   border-color: rgba(15, 23, 42, 0.08);
 }
 
-html[data-theme="light"] body:not(.high-contrast) .lab-cat-card.active {
+html[data-theme="light"] body .lab-cat-card.active {
   background: #e0f2fe;
   border-color: #0284c7;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .lab-completion-banner {
+html[data-theme="light"] body .lab-completion-banner {
   background: #0d1612;
   border-color: rgba(48, 209, 88, 0.5);
-}
-
-body.high-contrast #labs .lab-cat-card.active {
-  background: #ffffff !important;
-  color: #000000 !important;
-}
-
-body.high-contrast #labs .lab-cat-card.active * {
-  color: #000000 !important;
-}
-
-body.high-contrast .noc-osi-panel .osi-layer.active {
-  background: #ffffff !important;
-  color: #000000 !important;
-}
-
-body.high-contrast .noc-osi-panel .osi-layer.active * {
-  color: #000000 !important;
 }
 
 /* ==========================================================================

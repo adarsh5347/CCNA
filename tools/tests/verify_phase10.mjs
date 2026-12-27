@@ -664,10 +664,8 @@ async function run() {
       downloadThroughput: 0,
       uploadThroughput: 0
     });
-    const offlineAndHc = await cdp.evaluate(`
+    const offlineStudy = await cdp.evaluate(`
       (() => {
-        document.body.classList.add("high-contrast");
-        const hcBg = getComputedStyle(document.body).backgroundColor;
         document.getElementById("startStudy")?.click();
         const s = window.state.session;
         const singleIdx = s.questions.findIndex(q => q.type === "single");
@@ -677,13 +675,12 @@ async function run() {
         const radio = document.querySelector('#questionArea input[type="radio"]');
         if (radio) radio.click();
         const feedbackRecorded = window.state.session.feedback[window.state.session.idx] != null;
-        document.body.classList.remove("high-contrast");
         document.documentElement.setAttribute("data-theme", "dark");
         window.applyTheme("dark", false);
-        return { hcBg, feedbackRecorded };
+        return { feedbackRecorded };
       })()
     `);
-    assert(offlineAndHc.hcBg === "rgb(0, 0, 0)" && offlineAndHc.feedbackRecorded, `Offline / High contrast failed: ${JSON.stringify(offlineAndHc)}`);
+    assert(offlineStudy.feedbackRecorded, `Offline study session failed: ${JSON.stringify(offlineStudy)}`);
     await cdp.send("Network.emulateNetworkConditions", {
       offline: false,
       latency: 0,

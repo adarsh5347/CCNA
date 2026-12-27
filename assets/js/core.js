@@ -595,7 +595,6 @@ export const state = {
     loaded: true
   },
   muted: localStorage.getItem("ccna_muted") === "true",
-  highContrast: localStorage.getItem("ccna_high_contrast") === "true",
   simBugsFixed: {}
 };
 

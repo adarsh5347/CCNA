@@ -75,15 +75,6 @@ async function ensureSearchIndex() {
       run: () => byId("btnThemeToggle")?.click()
     },
     {
-      id: "act-contrast",
-      category: "actions",
-      badge: "Action",
-      title: "Toggle High-Contrast Accessibility Mode",
-      meta: "Maximum WCAG AAA contrast black/white/yellow palette",
-      keywords: "contrast accessibility hc wcag a11y",
-      run: () => byId("btnToggleContrast")?.click()
-    },
-    {
       id: "act-sound",
       category: "actions",
       badge: "Action",

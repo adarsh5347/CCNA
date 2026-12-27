@@ -583,20 +583,10 @@ async function runPhase11Suite() {
       await cdp.saveScreenshot(r.shot);
     }
 
-    // High Contrast checks + screenshots
-    await cdp.evaluate(`window.applyTheme("dark", true); document.getElementById("btnToggleContrast")?.click(); window.setPage("support", true);`);
-    await sleep(200);
-    const hcOk = await cdp.evaluate(`({
-      hasClass: document.body.classList.contains("high-contrast"),
-      pressed: document.getElementById("btnToggleContrast")?.getAttribute("aria-pressed"),
-      bodyBg: getComputedStyle(document.body).backgroundColor,
-      emailBorder: getComputedStyle(document.getElementById("supportEmail")).borderTopColor
-    })`);
-    assert(hcOk.hasClass && hcOk.pressed === "true" && hcOk.bodyBg === "rgb(0, 0, 0)" && hcOk.emailBorder === "rgb(255, 255, 255)", `High contrast styles failed: ${JSON.stringify(hcOk)}`);
-    await cdp.saveScreenshot("support_desktop_hc.png");
-    await cdp.evaluate(`document.getElementById("btnToggleContrast")?.click();`);
+    // Return to Dark theme cleanly
+    await cdp.evaluate(`window.applyTheme("dark", true);`);
     await sleep(100);
-    pass("Check 10 (Dark/Light/HC Contrast & Heading Hierarchy)", "Light theme support/account/pricing/guide/analytics + High Contrast verified with zero skipped headings or broken images");
+    pass("Check 10 (Dark/Light Contrast & Heading Hierarchy)", "Light theme support/account/pricing/guide/analytics + Dark theme verified with zero skipped headings or broken images");
 
     // Capture Dark Desktop Labs, Subnetting, Exam Engine
     await cdp.evaluate(`window.setPage("labs", true)`);

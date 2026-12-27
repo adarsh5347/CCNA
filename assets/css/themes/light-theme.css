@@ -62,16 +62,16 @@ html[data-theme="light"] {
   color-scheme: light;
 }
 
-html[data-theme="light"] body:not(.high-contrast) {
+html[data-theme="light"] body {
   background: #f5f5f7 !important;
   color: #1d1d1f !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) #netCanvas {
+html[data-theme="light"] body #netCanvas {
   display: none !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) header.topbar {
+html[data-theme="light"] body header.topbar {
   background: rgba(255, 255, 255, 0.82) !important;
   backdrop-filter: saturate(180%) blur(20px) !important;
   -webkit-backdrop-filter: saturate(180%) blur(20px) !important;
@@ -79,9 +79,9 @@ html[data-theme="light"] body:not(.high-contrast) header.topbar {
   box-shadow: none !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) header.topbar .brand h1,
-html[data-theme="light"] body:not(.high-contrast) header.topbar .brand .brand-title,
-html[data-theme="light"] body:not(.high-contrast) header.topbar .brand strong {
+html[data-theme="light"] body header.topbar .brand h1,
+html[data-theme="light"] body header.topbar .brand .brand-title,
+html[data-theme="light"] body header.topbar .brand strong {
   background: none !important;
   -webkit-background-clip: initial !important;
   -webkit-text-fill-color: initial !important;
@@ -89,753 +89,753 @@ html[data-theme="light"] body:not(.high-contrast) header.topbar .brand strong {
   filter: none !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) nav button.active,
-html[data-theme="light"] body:not(.high-contrast) nav [data-page].active {
+html[data-theme="light"] body nav button.active,
+html[data-theme="light"] body nav [data-page].active {
   color: #1d1d1f !important;
   background: rgba(0, 0, 0, 0.06) !important;
   border-color: rgba(0, 0, 0, 0.08) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) nav button.active svg,
-html[data-theme="light"] body:not(.high-contrast) nav [data-page].active svg {
+html[data-theme="light"] body nav button.active svg,
+html[data-theme="light"] body nav [data-page].active svg {
   stroke: #0071e3 !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .xp-badge,
-html[data-theme="light"] body:not(.high-contrast) #headerXPBadge {
+html[data-theme="light"] body .xp-badge,
+html[data-theme="light"] body #headerXPBadge {
   color: #0058b0 !important;
   background: rgba(0, 113, 227, 0.08) !important;
   border-color: rgba(0, 113, 227, 0.24) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .toast {
+html[data-theme="light"] body .toast {
   background: rgba(255, 255, 255, 0.96) !important;
   color: #1d1d1f !important;
   border-color: rgba(0, 0, 0, 0.10) !important;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .card:not(.terminal-box):not(.noc-dark-surface),
-html[data-theme="light"] body:not(.high-contrast) .hero,
-html[data-theme="light"] body:not(.high-contrast) .hero-dashboard,
-html[data-theme="light"] body:not(.high-contrast) .home-hero,
-html[data-theme="light"] body:not(.high-contrast) .mode-card,
-html[data-theme="light"] body:not(.high-contrast) .blueprint-card,
-html[data-theme="light"] body:not(.high-contrast) .explore-feature-card,
-html[data-theme="light"] body:not(.high-contrast) .home-closing-cta,
-html[data-theme="light"] body:not(.high-contrast) .stat,
-html[data-theme="light"] body:not(.high-contrast) .home-stats-grouped,
-html[data-theme="light"] body:not(.high-contrast) #analyticsStats,
-html[data-theme="light"] body:not(.high-contrast) .domain-ring-card {
+html[data-theme="light"] body .card:not(.terminal-box):not(.noc-dark-surface),
+html[data-theme="light"] body .hero,
+html[data-theme="light"] body .hero-dashboard,
+html[data-theme="light"] body .home-hero,
+html[data-theme="light"] body .mode-card,
+html[data-theme="light"] body .blueprint-card,
+html[data-theme="light"] body .explore-feature-card,
+html[data-theme="light"] body .home-closing-cta,
+html[data-theme="light"] body .stat,
+html[data-theme="light"] body .home-stats-grouped,
+html[data-theme="light"] body #analyticsStats,
+html[data-theme="light"] body .domain-ring-card {
   background: #ffffff !important;
   color: #1d1d1f !important;
   border-color: rgba(0, 0, 0, 0.08) !important;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .home-stats-grouped .stat,
-html[data-theme="light"] body:not(.high-contrast) #analyticsStats .stat {
+html[data-theme="light"] body .home-stats-grouped .stat,
+html[data-theme="light"] body #analyticsStats .stat {
   background: transparent !important;
   box-shadow: none !important;
   border-color: rgba(0, 0, 0, 0.08) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .home-hero-visual:not(.noc-dark-console) {
+html[data-theme="light"] body .home-hero-visual:not(.noc-dark-console) {
   background: #f5f5f7 !important;
   border-color: rgba(0, 0, 0, 0.08) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .home-hero-visual.noc-dark-console,
-html[data-theme="light"] body:not(.high-contrast) .noc-workbench-panel,
-html[data-theme="light"] body:not(.high-contrast) .noc-system-ticker {
+html[data-theme="light"] body .home-hero-visual.noc-dark-console,
+html[data-theme="light"] body .noc-workbench-panel,
+html[data-theme="light"] body .noc-system-ticker {
   background: #090d16 !important;
   color: #f8fafc !important;
   border-color: rgba(56, 189, 248, 0.25) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .home-quick-access {
+html[data-theme="light"] body .home-quick-access {
   background: #ffffff !important;
   border-color: rgba(0, 0, 0, 0.08) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .quick-access-btn:hover {
+html[data-theme="light"] body .quick-access-btn:hover {
   background: #f5f5f7 !important;
   border-color: rgba(0, 0, 0, 0.08) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .home-hero-gradient {
+html[data-theme="light"] body .home-hero-gradient {
   background: linear-gradient(135deg, #0071e3 0%, #0284c7 100%) !important;
   -webkit-background-clip: text !important;
   -webkit-text-fill-color: transparent !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .mode-card-icon {
+html[data-theme="light"] body .mode-card-icon {
   background: #f5f5f7 !important;
   border-color: rgba(0, 0, 0, 0.08) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .stat .k {
+html[data-theme="light"] body .stat .k {
   color: #475569 !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .stat .v {
+html[data-theme="light"] body .stat .v {
   background: none !important;
   -webkit-text-fill-color: #0f172a !important;
   color: #0f172a !important;
   text-shadow: none !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .badge {
+html[data-theme="light"] body .badge {
   color: #0051a8 !important;
   background: rgba(0, 113, 227, 0.08) !important;
   border-color: rgba(0, 113, 227, 0.25) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .badge:nth-of-type(2n) {
+html[data-theme="light"] body .badge:nth-of-type(2n) {
   color: #92400e !important;
   background: rgba(245, 158, 11, 0.10) !important;
   border-color: rgba(245, 158, 11, 0.28) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .badge.badge-success,
-html[data-theme="light"] body:not(.high-contrast) .badge.status-ok {
+html[data-theme="light"] body .badge.badge-success,
+html[data-theme="light"] body .badge.status-ok {
   color: #166534 !important;
   background: rgba(34, 197, 94, 0.10) !important;
   border-color: rgba(34, 197, 94, 0.28) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .badge.badge-warning,
-html[data-theme="light"] body:not(.high-contrast) .badge.status-warn {
+html[data-theme="light"] body .badge.badge-warning,
+html[data-theme="light"] body .badge.status-warn {
   color: #92400e !important;
   background: rgba(245, 158, 11, 0.10) !important;
   border-color: rgba(245, 158, 11, 0.28) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .badge.badge-danger,
-html[data-theme="light"] body:not(.high-contrast) .badge.status-danger {
+html[data-theme="light"] body .badge.badge-danger,
+html[data-theme="light"] body .badge.status-danger {
   color: #b91c1c !important;
   background: rgba(239, 68, 68, 0.10) !important;
   border-color: rgba(239, 68, 68, 0.28) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .exam-shell,
-html[data-theme="light"] body:not(.high-contrast) .exam-shell > div > div {
+html[data-theme="light"] body .exam-shell,
+html[data-theme="light"] body .exam-shell > div > div {
   background: #f8fafc !important;
   color: #0f172a !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .exam-header,
-html[data-theme="light"] body:not(.high-contrast) .exam-footer,
-html[data-theme="light"] body:not(.high-contrast) #examNavigator {
+html[data-theme="light"] body .exam-header,
+html[data-theme="light"] body .exam-footer,
+html[data-theme="light"] body #examNavigator {
   background: rgba(255, 255, 255, 0.96) !important;
   color: #0f172a !important;
   border-color: rgba(15, 23, 42, 0.14) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) #examNavigator .drawer-header h2,
-html[data-theme="light"] body:not(.high-contrast) #examNavigator .drawer-header h3,
-html[data-theme="light"] body:not(.high-contrast) #examNavigator .drawer-header h4 {
+html[data-theme="light"] body #examNavigator .drawer-header h2,
+html[data-theme="light"] body #examNavigator .drawer-header h3,
+html[data-theme="light"] body #examNavigator .drawer-header h4 {
   color: #334155 !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .qbtn {
+html[data-theme="light"] body .qbtn {
   background: #f8fafc !important;
   color: #0f172a !important;
   border-color: rgba(15, 23, 42, 0.18) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .qbtn.current {
+html[data-theme="light"] body .qbtn.current {
   background: #e0f2fe !important;
   color: #0369a1 !important;
   border-color: #0284c7 !important;
   font-weight: 700 !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .qbtn.done {
+html[data-theme="light"] body .qbtn.done {
   background: #d1fae5 !important;
   color: #064e3b !important;
   border-color: #10b981 !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .qbtn.flagged {
+html[data-theme="light"] body .qbtn.flagged {
   background: #fef3c7 !important;
   color: #78350f !important;
   border-color: #f59e0b !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .meta > div {
+html[data-theme="light"] body .meta > div {
   background: #f8fafc !important;
   border-color: rgba(15, 23, 42, 0.14) !important;
   color: #0f172a !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .meta strong {
+html[data-theme="light"] body .meta strong {
   color: #475569 !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .review-table {
+html[data-theme="light"] body .review-table {
   background: #ffffff !important;
   border-color: rgba(15, 23, 42, 0.15) !important;
   color: #0f172a !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .review-row {
+html[data-theme="light"] body .review-row {
   border-bottom-color: rgba(15, 23, 42, 0.08) !important;
   color: #0f172a !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .review-row:hover {
+html[data-theme="light"] body .review-row:hover {
   background: #f8fafc !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .domain-item {
+html[data-theme="light"] body .domain-item {
   background: #f8fafc !important;
   border-color: rgba(15, 23, 42, 0.14) !important;
   color: #0f172a !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .domain-header span.pct {
+html[data-theme="light"] body .domain-header span.pct {
   color: #0369a1 !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .progress {
+html[data-theme="light"] body .progress {
   background: #e2e8f0 !important;
   border-color: rgba(15, 23, 42, 0.12) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) #modeTitle {
+html[data-theme="light"] body #modeTitle {
   color: #0369a1 !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) label.opt,
-html[data-theme="light"] body:not(.high-contrast) .opt {
+html[data-theme="light"] body label.opt,
+html[data-theme="light"] body .opt {
   background: #ffffff !important;
   color: #0f172a !important;
   border-color: rgba(15, 23, 42, 0.18) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) label.opt.selected {
+html[data-theme="light"] body label.opt.selected {
   background: rgba(2, 132, 199, 0.10) !important;
   border-color: #0284c7 !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) label.opt.correct,
-html[data-theme="light"] body:not(.high-contrast) .opt.correct {
+html[data-theme="light"] body label.opt.correct,
+html[data-theme="light"] body .opt.correct {
   background: rgba(16, 185, 129, 0.14) !important;
   border-color: #059669 !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) label.opt.wrong,
-html[data-theme="light"] body:not(.high-contrast) .opt.wrong {
+html[data-theme="light"] body label.opt.wrong,
+html[data-theme="light"] body .opt.wrong {
   background: rgba(244, 63, 94, 0.12) !important;
   border-color: #e11d48 !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .block:not(.cli) {
+html[data-theme="light"] body .block:not(.cli) {
   background: #f8fafc !important;
   color: #0f172a !important;
   border-color: rgba(15, 23, 42, 0.15) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) input:not([type="range"]),
-html[data-theme="light"] body:not(.high-contrast) select,
-html[data-theme="light"] body:not(.high-contrast) textarea {
+html[data-theme="light"] body input:not([type="range"]),
+html[data-theme="light"] body select,
+html[data-theme="light"] body textarea {
   background: #ffffff !important;
   color: #0f172a !important;
   border-color: rgba(15, 23, 42, 0.24) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) button.btn-primary,
-html[data-theme="light"] body:not(.high-contrast) a.btn-primary,
-html[data-theme="light"] body:not(.high-contrast) .btn-primary {
+html[data-theme="light"] body button.btn-primary,
+html[data-theme="light"] body a.btn-primary,
+html[data-theme="light"] body .btn-primary {
   background: #0071e3 !important;
   border-color: transparent !important;
   color: #ffffff !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) button.btn-primary:hover,
-html[data-theme="light"] body:not(.high-contrast) a.btn-primary:hover,
-html[data-theme="light"] body:not(.high-contrast) .btn-primary:hover {
+html[data-theme="light"] body button.btn-primary:hover,
+html[data-theme="light"] body a.btn-primary:hover,
+html[data-theme="light"] body .btn-primary:hover {
   background: #0066cc !important;
   color: #ffffff !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) button.secondary,
-html[data-theme="light"] body:not(.high-contrast) button.btn-secondary,
-html[data-theme="light"] body:not(.high-contrast) a.btn-secondary,
-html[data-theme="light"] body:not(.high-contrast) .btn-secondary {
+html[data-theme="light"] body button.secondary,
+html[data-theme="light"] body button.btn-secondary,
+html[data-theme="light"] body a.btn-secondary,
+html[data-theme="light"] body .btn-secondary {
   color: #1d1d1f;
   border-color: rgba(0, 0, 0, 0.14);
   background: rgba(0, 0, 0, 0.04);
 }
 
-html[data-theme="light"] body:not(.high-contrast) button.ghost:not(.nav-btn):not(.nav-util-btn):not(.btn-copy-cmd),
-html[data-theme="light"] body:not(.high-contrast) button.btn-ghost,
-html[data-theme="light"] body:not(.high-contrast) a.btn-ghost {
+html[data-theme="light"] body button.ghost:not(.nav-btn):not(.nav-util-btn):not(.btn-copy-cmd),
+html[data-theme="light"] body button.btn-ghost,
+html[data-theme="light"] body a.btn-ghost {
   color: var(--primitive-neutral-850);
   border-color: var(--color-separator-strong);
   background: var(--color-fill);
 }
 
-html[data-theme="light"] body:not(.high-contrast) .noc-dark-surface button.secondary,
-html[data-theme="light"] body:not(.high-contrast) .noc-dark-surface button.ghost {
+html[data-theme="light"] body .noc-dark-surface button.secondary,
+html[data-theme="light"] body .noc-dark-surface button.ghost {
   color: var(--primitive-neutral-100);
   border-color: color-mix(in srgb, var(--primitive-neutral-0) 22%, transparent);
   background: color-mix(in srgb, var(--primitive-neutral-0) 8%, transparent);
 }
 
-html[data-theme="light"] body:not(.high-contrast) .noc-dark-surface button.secondary.active {
+html[data-theme="light"] body .noc-dark-surface button.secondary.active {
   color: var(--primitive-neutral-0);
   border-color: var(--primitive-blue-400);
   background: color-mix(in srgb, var(--primitive-blue-500) 28%, transparent);
 }
 
-html[data-theme="light"] body:not(.high-contrast) .noc-dark-surface .topology-selector {
+html[data-theme="light"] body .noc-dark-surface .topology-selector {
   background: rgba(255, 255, 255, 0.05) !important;
   border-color: rgba(255, 255, 255, 0.12) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .noc-dark-surface .topology-selector button {
+html[data-theme="light"] body .noc-dark-surface .topology-selector button {
   color: #94a3b8 !important;
   background: transparent !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .noc-dark-surface .topology-selector button.primary,
-html[data-theme="light"] body:not(.high-contrast) .noc-dark-surface .topology-selector button.active {
+html[data-theme="light"] body .noc-dark-surface .topology-selector button.primary,
+html[data-theme="light"] body .noc-dark-surface .topology-selector button.active {
   background: #0071e3 !important;
   color: #ffffff !important;
   border-color: transparent !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .noc-dark-surface select {
+html[data-theme="light"] body .noc-dark-surface select {
   background: #111827 !important;
   color: #f8fafc !important;
   border-color: rgba(255, 255, 255, 0.18) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .nav-btn:not(.active),
-html[data-theme="light"] body:not(.high-contrast) .nav-util-btn {
+html[data-theme="light"] body .nav-btn:not(.active),
+html[data-theme="light"] body .nav-util-btn {
   color: #515154 !important;
   background: transparent !important;
   border-color: transparent !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .nav-btn:not(.active):hover,
-html[data-theme="light"] body:not(.high-contrast) .nav-util-btn:hover {
+html[data-theme="light"] body .nav-btn:not(.active):hover,
+html[data-theme="light"] body .nav-util-btn:hover {
   color: #1d1d1f !important;
   background: rgba(0, 0, 0, 0.04) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .lab-terminal-card .btn-lab-cmd {
+html[data-theme="light"] body .lab-terminal-card .btn-lab-cmd {
   color: #e2e8f0 !important;
   background: rgba(255, 255, 255, 0.08) !important;
   border-color: rgba(255, 255, 255, 0.16) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .lab-terminal-card button.secondary:not(.btn-lab-cmd) {
+html[data-theme="light"] body .lab-terminal-card button.secondary:not(.btn-lab-cmd) {
   color: #e2e8f0 !important;
   background: rgba(255, 255, 255, 0.1) !important;
   border-color: rgba(255, 255, 255, 0.18) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .checks {
+html[data-theme="light"] body .checks {
   background: #f8fafc !important;
   border-color: rgba(15, 23, 42, 0.14) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .checks label {
+html[data-theme="light"] body .checks label {
   background: #ffffff !important;
   color: #0f172a !important;
   border-color: rgba(15, 23, 42, 0.12) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .segmented-control,
-html[data-theme="light"] body:not(.high-contrast) .subnet-mode-tabs,
-html[data-theme="light"] body:not(.high-contrast) .topology-selector,
-html[data-theme="light"] body:not(.high-contrast) .lab-mode-group,
-html[data-theme="light"] body:not(.high-contrast) .review-filters {
+html[data-theme="light"] body .segmented-control,
+html[data-theme="light"] body .subnet-mode-tabs,
+html[data-theme="light"] body .topology-selector,
+html[data-theme="light"] body .lab-mode-group,
+html[data-theme="light"] body .review-filters {
   background: rgba(0, 0, 0, 0.05) !important;
   border-color: rgba(0, 0, 0, 0.08) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .segmented-control button,
-html[data-theme="light"] body:not(.high-contrast) .subnet-mode-tabs button,
-html[data-theme="light"] body:not(.high-contrast) .topology-selector button,
-html[data-theme="light"] body:not(.high-contrast) .lab-mode-group button,
-html[data-theme="light"] body:not(.high-contrast) .review-filters button {
+html[data-theme="light"] body .segmented-control button,
+html[data-theme="light"] body .subnet-mode-tabs button,
+html[data-theme="light"] body .topology-selector button,
+html[data-theme="light"] body .lab-mode-group button,
+html[data-theme="light"] body .review-filters button {
   color: #515154 !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .segmented-control button:hover,
-html[data-theme="light"] body:not(.high-contrast) .subnet-mode-tabs button:hover,
-html[data-theme="light"] body:not(.high-contrast) .topology-selector button:hover,
-html[data-theme="light"] body:not(.high-contrast) .lab-mode-group button:hover,
-html[data-theme="light"] body:not(.high-contrast) .review-filters button:hover {
+html[data-theme="light"] body .segmented-control button:hover,
+html[data-theme="light"] body .subnet-mode-tabs button:hover,
+html[data-theme="light"] body .topology-selector button:hover,
+html[data-theme="light"] body .lab-mode-group button:hover,
+html[data-theme="light"] body .review-filters button:hover {
   color: #1d1d1f !important;
   background: rgba(0, 0, 0, 0.04) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .segmented-control button.primary,
-html[data-theme="light"] body:not(.high-contrast) .segmented-control button.active,
-html[data-theme="light"] body:not(.high-contrast) .subnet-mode-tabs button.primary,
-html[data-theme="light"] body:not(.high-contrast) .subnet-mode-tabs button.active,
-html[data-theme="light"] body:not(.high-contrast) .topology-selector button.primary,
-html[data-theme="light"] body:not(.high-contrast) .topology-selector button.active,
-html[data-theme="light"] body:not(.high-contrast) .lab-mode-group button.primary,
-html[data-theme="light"] body:not(.high-contrast) .lab-mode-group button.active,
-html[data-theme="light"] body:not(.high-contrast) .review-filters button.active,
-html[data-theme="light"] body:not(.high-contrast) .review-filters button.primary {
+html[data-theme="light"] body .segmented-control button.primary,
+html[data-theme="light"] body .segmented-control button.active,
+html[data-theme="light"] body .subnet-mode-tabs button.primary,
+html[data-theme="light"] body .subnet-mode-tabs button.active,
+html[data-theme="light"] body .topology-selector button.primary,
+html[data-theme="light"] body .topology-selector button.active,
+html[data-theme="light"] body .lab-mode-group button.primary,
+html[data-theme="light"] body .lab-mode-group button.active,
+html[data-theme="light"] body .review-filters button.active,
+html[data-theme="light"] body .review-filters button.primary {
   background: #ffffff !important;
   color: #1d1d1f !important;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.10) !important;
   border: 1px solid rgba(0, 0, 0, 0.08) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .modal-overlay {
+html[data-theme="light"] body .modal-overlay {
   background: rgba(0, 0, 0, 0.35) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .modal-overlay .card {
+html[data-theme="light"] body .modal-overlay .card {
   background: #ffffff !important;
   color: #1d1d1f !important;
   border-color: rgba(0, 0, 0, 0.10) !important;
   box-shadow: 0 20px 48px rgba(0, 0, 0, 0.16) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .topology-canvas-wrap,
-html[data-theme="light"] body:not(.high-contrast) #labTopologyContainer {
+html[data-theme="light"] body .topology-canvas-wrap,
+html[data-theme="light"] body #labTopologyContainer {
   background: #060913 !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) #simOsiPanel .osi-layer-name {
+html[data-theme="light"] body #simOsiPanel .osi-layer-name {
   color: #f8fafc !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) #simOsiPanel .osi-layer-num {
+html[data-theme="light"] body #simOsiPanel .osi-layer-num {
   color: #94a3b8 !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) #simOsiPanel .osi-layer-desc-box {
+html[data-theme="light"] body #simOsiPanel .osi-layer-desc-box {
   color: #cbd5e1 !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) #labs aside h4 {
+html[data-theme="light"] body #labs aside h4 {
   color: #0369a1 !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .analytics-narrative {
+html[data-theme="light"] body .analytics-narrative {
   background: #f0f9ff !important;
   border-color: #bae6fd !important;
   color: #0f172a !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .analytics-narrative h2,
-html[data-theme="light"] body:not(.high-contrast) .analytics-narrative h3 {
+html[data-theme="light"] body .analytics-narrative h2,
+html[data-theme="light"] body .analytics-narrative h3 {
   color: #0369a1 !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .analytics-narrative p {
+html[data-theme="light"] body .analytics-narrative p {
   color: #334155 !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .domain-ring .ring-bg {
+html[data-theme="light"] body .domain-ring .ring-bg {
   stroke: #e2e8f0 !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .trend-row-item {
+html[data-theme="light"] body .trend-row-item {
   background: #f8fafc !important;
   border-color: rgba(15, 23, 42, 0.12) !important;
   color: #0f172a !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) #studyPlanOutput {
+html[data-theme="light"] body #studyPlanOutput {
   background: #f0f9ff !important;
   border-color: #7dd3fc !important;
   color: #0f172a !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .output:not(.terminal-box) {
+html[data-theme="light"] body .output:not(.terminal-box) {
   background: #f8fafc !important;
   border-color: rgba(15, 23, 42, 0.14) !important;
   color: #334155 !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .play-icon-overlay {
+html[data-theme="light"] body .play-icon-overlay {
   color: #38bdf8 !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) #accountPlanDetails p:first-child {
+html[data-theme="light"] body #accountPlanDetails p:first-child {
   color: #047857 !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .streak-badge.streak-low {
+html[data-theme="light"] body .streak-badge.streak-low {
   background: #e2e8f0;
   color: #0f172a;
   -webkit-text-fill-color: #0f172a;
   border-color: #94a3b8;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .streak-badge.streak-mid {
+html[data-theme="light"] body .streak-badge.streak-mid {
   background: #fef3c7;
   color: #78350f;
   -webkit-text-fill-color: #78350f;
   border-color: #f59e0b;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .streak-badge.streak-high {
+html[data-theme="light"] body .streak-badge.streak-high {
   background: #d1fae5;
   color: #064e3b;
   -webkit-text-fill-color: #064e3b;
   border-color: #10b981;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .timer.timer-circular {
+html[data-theme="light"] body .timer.timer-circular {
   background: #ecfdf5;
   color: #047857;
   border-color: #10b981;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .timer.timer-circular.warn {
+html[data-theme="light"] body .timer.timer-circular.warn {
   background: #fffbeb !important;
   color: #b45309 !important;
   border-color: #f59e0b !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .timer.timer-circular.danger {
+html[data-theme="light"] body .timer.timer-circular.danger {
   background: #fff1f2 !important;
   color: #be123c !important;
   border-color: #f43f5e !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .timer-pause-tag {
+html[data-theme="light"] body .timer-pause-tag {
   background: #fef3c7;
   color: #78350f;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .quiz-paused-overlay {
+html[data-theme="light"] body .quiz-paused-overlay {
   background: rgba(241, 245, 249, 0.86);
 }
 
-html[data-theme="light"] body:not(.high-contrast) .quiz-paused-card {
+html[data-theme="light"] body .quiz-paused-card {
   background: #ffffff;
   color: #0f172a;
   border-color: #0284c7;
   box-shadow: 0 16px 36px rgba(15, 23, 42, 0.16);
 }
 
-html[data-theme="light"] body:not(.high-contrast) .quiz-paused-card h3,
-html[data-theme="light"] body:not(.high-contrast) .quiz-paused-card h4 {
+html[data-theme="light"] body .quiz-paused-card h3,
+html[data-theme="light"] body .quiz-paused-card h4 {
   color: #0f172a;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .quiz-paused-card p {
+html[data-theme="light"] body .quiz-paused-card p {
   color: #334155;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .review-card-item {
+html[data-theme="light"] body .review-card-item {
   background: #ffffff;
   border-color: rgba(15, 23, 42, 0.15);
 }
 
-html[data-theme="light"] body:not(.high-contrast) .review-answer-row {
+html[data-theme="light"] body .review-answer-row {
   background: #f8fafc;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .review-answer-row.ans-ok .review-answer-label {
+html[data-theme="light"] body .review-answer-row.ans-ok .review-answer-label {
   color: #047857;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .review-answer-row.ans-bad .review-answer-label {
+html[data-theme="light"] body .review-answer-row.ans-bad .review-answer-label {
   color: #be123c;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .review-answer-row.ans-correct .review-answer-label {
+html[data-theme="light"] body .review-answer-row.ans-correct .review-answer-label {
   color: #0369a1;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .review-status-pill.correct {
+html[data-theme="light"] body .review-status-pill.correct {
   background: #d1fae5;
   color: #064e3b;
   border-color: #10b981;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .review-status-pill.incorrect {
+html[data-theme="light"] body .review-status-pill.incorrect {
   background: #ffe4e6;
   color: #881337;
   border-color: #f43f5e;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .review-status-pill.revealed,
-html[data-theme="light"] body:not(.high-contrast) .review-status-pill.flagged,
-html[data-theme="light"] body:not(.high-contrast) .revealed-notice {
+html[data-theme="light"] body .review-status-pill.revealed,
+html[data-theme="light"] body .review-status-pill.flagged,
+html[data-theme="light"] body .revealed-notice {
   background: #fef3c7 !important;
   color: #78350f !important;
   border-color: #f59e0b !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .review-filter-btn {
+html[data-theme="light"] body .review-filter-btn {
   background: #f1f5f9;
   color: #0f172a;
   border-color: rgba(15, 23, 42, 0.2);
 }
 
-html[data-theme="light"] body:not(.high-contrast) .review-filter-btn.active {
+html[data-theme="light"] body .review-filter-btn.active {
   background: #e0f2fe;
   color: #0369a1;
   border-color: #0284c7;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .review-card-exp {
+html[data-theme="light"] body .review-card-exp {
   color: #334155;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .mobile-bottom-nav {
+html[data-theme="light"] body .mobile-bottom-nav {
   background: rgba(255, 255, 255, 0.86) !important;
   border-color: rgba(0, 0, 0, 0.08) !important;
   color: #1d1d1f !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .mobile-more-sheet {
+html[data-theme="light"] body .mobile-more-sheet {
   background: #ffffff !important;
   border-color: rgba(0, 0, 0, 0.10) !important;
   color: #1d1d1f !important;
   box-shadow: 0 -12px 36px rgba(0, 0, 0, 0.14) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .mobile-more-card {
+html[data-theme="light"] body .mobile-more-card {
   background: #f5f5f7 !important;
   border-color: rgba(0, 0, 0, 0.06) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .mobile-more-text strong,
-html[data-theme="light"] body:not(.high-contrast) .mobile-more-header h3 {
+html[data-theme="light"] body .mobile-more-text strong,
+html[data-theme="light"] body .mobile-more-header h3 {
   color: #1d1d1f !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .hero-dashboard h2.glow-accent,
-html[data-theme="light"] body:not(.high-contrast) .hero h2.glow-accent {
+html[data-theme="light"] body .hero-dashboard h2.glow-accent,
+html[data-theme="light"] body .hero h2.glow-accent {
   color: #1d1d1f !important;
   text-shadow: none !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) #topoSvg,
-html[data-theme="light"] body:not(.high-contrast) #topoSvg2 {
+html[data-theme="light"] body #topoSvg,
+html[data-theme="light"] body #topoSvg2 {
   background: #060913 !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) #simOsiPanel div,
-html[data-theme="light"] body:not(.high-contrast) #simOsiPanel span {
+html[data-theme="light"] body #simOsiPanel div,
+html[data-theme="light"] body #simOsiPanel span {
   color: #cbd5e1;
 }
 
-html[data-theme="light"] body:not(.high-contrast) #simOsiPanel .osi-layer-name {
+html[data-theme="light"] body #simOsiPanel .osi-layer-name {
   color: #f8fafc !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) #studyPlanOutput h4,
-html[data-theme="light"] body:not(.high-contrast) #studyPlanOutput div,
-html[data-theme="light"] body:not(.high-contrast) #studyPlanOutput span {
+html[data-theme="light"] body #studyPlanOutput h4,
+html[data-theme="light"] body #studyPlanOutput div,
+html[data-theme="light"] body #studyPlanOutput span {
   color: #0f172a;
 }
 
 /* ─── Phase 6: Analytics & Readiness Dashboard Light Theme ─── */
-html[data-theme="light"] body:not(.high-contrast) .analytics-hero,
-html[data-theme="light"] body:not(.high-contrast) .readiness-hero-card,
-html[data-theme="light"] body:not(.high-contrast) .analytics-narrative-card,
-html[data-theme="light"] body:not(.high-contrast) .analytics-section-card,
-html[data-theme="light"] body:not(.high-contrast) #achievementsPanel {
+html[data-theme="light"] body .analytics-hero,
+html[data-theme="light"] body .readiness-hero-card,
+html[data-theme="light"] body .analytics-narrative-card,
+html[data-theme="light"] body .analytics-section-card,
+html[data-theme="light"] body #achievementsPanel {
   background: #ffffff !important;
   color: #1d1d1f !important;
   border-color: rgba(0, 0, 0, 0.08) !important;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .analytics-hero-title,
-html[data-theme="light"] body:not(.high-contrast) .readiness-tier-title,
-html[data-theme="light"] body:not(.high-contrast) .analytics-section-title,
-html[data-theme="light"] body:not(.high-contrast) .achievements-level-name,
-html[data-theme="light"] body:not(.high-contrast) .badge-card-title,
-html[data-theme="light"] body:not(.high-contrast) .domain-ring-info strong {
+html[data-theme="light"] body .analytics-hero-title,
+html[data-theme="light"] body .readiness-tier-title,
+html[data-theme="light"] body .analytics-section-title,
+html[data-theme="light"] body .achievements-level-name,
+html[data-theme="light"] body .badge-card-title,
+html[data-theme="light"] body .domain-ring-info strong {
   color: #1d1d1f !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .analytics-hero-desc,
-html[data-theme="light"] body:not(.high-contrast) .analytics-section-desc,
-html[data-theme="light"] body:not(.high-contrast) .readiness-eyebrow,
-html[data-theme="light"] body:not(.high-contrast) .readiness-disclaimer,
-html[data-theme="light"] body:not(.high-contrast) .analytics-meta-pill,
-html[data-theme="light"] body:not(.high-contrast) .domain-sub-metric,
-html[data-theme="light"] body:not(.high-contrast) .badge-card-desc,
-html[data-theme="light"] body:not(.high-contrast) .trend-sparkline-header,
-html[data-theme="light"] body:not(.high-contrast) .achievements-xp-meta {
+html[data-theme="light"] body .analytics-hero-desc,
+html[data-theme="light"] body .analytics-section-desc,
+html[data-theme="light"] body .readiness-eyebrow,
+html[data-theme="light"] body .readiness-disclaimer,
+html[data-theme="light"] body .analytics-meta-pill,
+html[data-theme="light"] body .domain-sub-metric,
+html[data-theme="light"] body .badge-card-desc,
+html[data-theme="light"] body .trend-sparkline-header,
+html[data-theme="light"] body .achievements-xp-meta {
   color: #515154;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .readiness-prob-box,
-html[data-theme="light"] body:not(.high-contrast) .trend-sparkline-wrap,
-html[data-theme="light"] body:not(.high-contrast) .trend-row-item,
-html[data-theme="light"] body:not(.high-contrast) .achievements-level-banner,
-html[data-theme="light"] body:not(.high-contrast) .planner-field input[type="date"],
-html[data-theme="light"] body:not(.high-contrast) .planner-field select,
-html[data-theme="light"] body:not(.high-contrast) #studyPlanOutput {
+html[data-theme="light"] body .readiness-prob-box,
+html[data-theme="light"] body .trend-sparkline-wrap,
+html[data-theme="light"] body .trend-row-item,
+html[data-theme="light"] body .achievements-level-banner,
+html[data-theme="light"] body .planner-field input[type="date"],
+html[data-theme="light"] body .planner-field select,
+html[data-theme="light"] body #studyPlanOutput {
   background: #f5f5f7 !important;
   border-color: rgba(0, 0, 0, 0.08) !important;
   color: #1d1d1f !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .badge-card {
+html[data-theme="light"] body .badge-card {
   background: #ffffff !important;
   border-color: rgba(0, 0, 0, 0.08) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .badge-card.unlocked {
+html[data-theme="light"] body .badge-card.unlocked {
   background: rgba(48, 209, 88, 0.08) !important;
   border-color: rgba(48, 209, 88, 0.35) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .badge-card.locked {
+html[data-theme="light"] body .badge-card.locked {
   background: #f5f5f7 !important;
   opacity: 0.75 !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .domain-ring .ring-bg,
-html[data-theme="light"] body:not(.high-contrast) .readiness-ring-wrap .ring-bg,
-html[data-theme="light"] body:not(.high-contrast) .domain-progress-bar,
-html[data-theme="light"] body:not(.high-contrast) .achievements-xp-bar {
+html[data-theme="light"] body .domain-ring .ring-bg,
+html[data-theme="light"] body .readiness-ring-wrap .ring-bg,
+html[data-theme="light"] body .domain-progress-bar,
+html[data-theme="light"] body .achievements-xp-bar {
   background: #e5e5ea !important;
   stroke: #e5e5ea !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .noc-telemetry-ribbon,
-html[data-theme="light"] body:not(.high-contrast) .blueprint-proto-tags span,
-html[data-theme="light"] body:not(.high-contrast) .explore-tech-preview,
-html[data-theme="light"] body:not(.high-contrast) .mode-Status-box,
-html[data-theme="light"] body:not(.high-contrast) .domain-weight-pill {
+html[data-theme="light"] body .noc-telemetry-ribbon,
+html[data-theme="light"] body .blueprint-proto-tags span,
+html[data-theme="light"] body .explore-tech-preview,
+html[data-theme="light"] body .mode-Status-box,
+html[data-theme="light"] body .domain-weight-pill {
   background: #f5f5f7 !important;
   color: #515154 !important;
   border-color: rgba(0, 0, 0, 0.08) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .explore-tech-preview code {
+html[data-theme="light"] body .explore-tech-preview code {
   color: #0051a8 !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .next-focus-box {
+html[data-theme="light"] body .next-focus-box {
   background: rgba(245, 158, 11, 0.08) !important;
   border-color: rgba(245, 158, 11, 0.35) !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .next-focus-title {
+html[data-theme="light"] body .next-focus-title {
   color: #1d1d1f !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .next-focus-desc {
+html[data-theme="light"] body .next-focus-desc {
   color: #515154 !important;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .next-focus-label,
-html[data-theme="light"] body:not(.high-contrast) .focus-acc-pill,
-html[data-theme="light"] body:not(.high-contrast) .domain-focus-pill {
+html[data-theme="light"] body .next-focus-label,
+html[data-theme="light"] body .focus-acc-pill,
+html[data-theme="light"] body .domain-focus-pill {
   color: #92400e;
   background: rgba(245, 158, 11, 0.14);
   border-color: rgba(245, 158, 11, 0.32);

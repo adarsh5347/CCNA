@@ -106,12 +106,6 @@
   }
 }
 
-body.high-contrast .icon-badge {
-  background: transparent;
-  border: 1px solid var(--primitive-neutral-0);
-  color: var(--primitive-yellow-hc);
-}
-
 /* ==========================================================================
    R4 — SUBNET BINARY GRID (/subnet, #calcBitGrid)
    4 stacked octets; 44x44px cells, 4px gap; 8x1 at >=380px inner (>=412px vw),
@@ -403,11 +397,6 @@ button.secondary:not(:disabled):active {
   outline-offset: 2px;
 }
 
-body.high-contrast :is(button, a, input, select, textarea, summary, [role="button"], [tabindex="0"]):focus-visible {
-  outline: 2px solid var(--primitive-yellow-hc);
-  outline-offset: 2px;
-}
-
 /* Reduced motion: disable lift, press, and 3D flip; preserve focus rings & color changes */
 @media (prefers-reduced-motion: reduce) {
   #labs #labCliOutput.lab-cli-output {
@@ -539,105 +528,63 @@ body.high-contrast :is(button, a, input, select, textarea, summary, [role="butto
 }
 
 /* Light theme contrast improvements */
-html[data-theme="light"] body:not(.high-contrast) {
+html[data-theme="light"] body {
   --color-tint-text: var(--primitive-blue-700);
 }
 
-html[data-theme="light"] body:not(.high-contrast) .badge.badge-neutral {
+html[data-theme="light"] body .badge.badge-neutral {
   color: var(--primitive-neutral-700);
 }
 
-html[data-theme="light"] body:not(.high-contrast) .noc-dark-surface .ticker-sep,
-html[data-theme="light"] body:not(.high-contrast) .noc-dark-surface .vlsm-bit-tip {
+html[data-theme="light"] body .noc-dark-surface .ticker-sep,
+html[data-theme="light"] body .noc-dark-surface .vlsm-bit-tip {
   color: #cbd5e1;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .guide-meta-pill[data-domain-accent],
-html[data-theme="light"] body:not(.high-contrast) .video-domain-tag {
+html[data-theme="light"] body .guide-meta-pill[data-domain-accent],
+html[data-theme="light"] body .video-domain-tag {
   color: color-mix(in srgb, var(--domain-accent, var(--primitive-blue-700)) 55%, #000000);
 }
 
-html[data-theme="light"] body:not(.high-contrast) #nocSimulatorSection button.ghost {
+html[data-theme="light"] body #nocSimulatorSection button.ghost {
   color: var(--primitive-neutral-100);
   border-color: color-mix(in srgb, var(--primitive-neutral-0) 24%, transparent);
 }
 
-html[data-theme="light"] body:not(.high-contrast) kbd,
-html[data-theme="light"] body:not(.high-contrast) .timer-value {
+html[data-theme="light"] body kbd,
+html[data-theme="light"] body .timer-value {
   color: var(--primitive-neutral-850);
 }
 
-html[data-theme="light"] body:not(.high-contrast) .labs-eyebrow,
-html[data-theme="light"] body:not(.high-contrast) .subnet-eyebrow,
-html[data-theme="light"] body:not(.high-contrast) .subnet-section-kicker,
-html[data-theme="light"] body:not(.high-contrast) .vlsm-cidr-badge {
+html[data-theme="light"] body .labs-eyebrow,
+html[data-theme="light"] body .subnet-eyebrow,
+html[data-theme="light"] body .subnet-section-kicker,
+html[data-theme="light"] body .vlsm-cidr-badge {
   color: var(--primitive-blue-700);
 }
 
-html[data-theme="light"] body:not(.high-contrast) .labs-hero-desc {
+html[data-theme="light"] body .labs-hero-desc {
   color: var(--primitive-neutral-700);
 }
 
-html[data-theme="light"] body:not(.high-contrast) .subnet-badge-amber {
+html[data-theme="light"] body .subnet-badge-amber {
   color: var(--primitive-orange-700);
   background: var(--primitive-orange-100);
   border-color: color-mix(in srgb, var(--primitive-orange-700) 35%, transparent);
 }
 
-html[data-theme="light"] body:not(.high-contrast) .subnet-jump-pill.is-active {
+html[data-theme="light"] body .subnet-jump-pill.is-active {
   background: var(--primitive-blue-700);
   color: var(--primitive-neutral-0);
   border-color: var(--primitive-blue-700);
 }
 
-html[data-theme="light"] body:not(.high-contrast) #subnet button.secondary {
+html[data-theme="light"] body #subnet button.secondary {
   color: var(--primitive-neutral-850);
   border-color: var(--primitive-neutral-400);
 }
 
 /* High-Contrast theme fixes (100% WCAG AAA contrast on black surface) */
-body.high-contrast button.secondary,
-body.high-contrast .btn-secondary {
-  background: var(--primitive-neutral-1000);
-  color: var(--primitive-neutral-0);
-  border: 2px solid var(--primitive-neutral-0);
-}
-
-body.high-contrast .stat,
-body.high-contrast .labs-stats-grouped .stat {
-  background: var(--primitive-neutral-1000);
-}
-
-body.high-contrast .stat .k,
-body.high-contrast .stat .v,
-body.high-contrast .ticker-sep,
-body.high-contrast .timer-value {
-  color: var(--primitive-neutral-0);
-}
-
-body.high-contrast .cheat-sheet-row.highlighted-row td,
-body.high-contrast .cheat-sheet-row.highlighted-row td.cheat-val-hosts,
-body.high-contrast .cheat-sheet-row.highlighted-row td.cheat-val-size {
-  color: var(--primitive-neutral-1000);
-}
-
-body.high-contrast td.cheat-val-hosts,
-body.high-contrast td.cheat-val-size {
-  color: var(--primitive-yellow-hc);
-}
-
-body.high-contrast .achievements-level-badge {
-  background: var(--primitive-neutral-0);
-  color: var(--primitive-neutral-1000);
-}
-
-body.high-contrast .resume-banner .badge,
-body.high-contrast .guide-meta-pill[data-domain-accent],
-body.high-contrast .video-domain-tag {
-  background: var(--primitive-neutral-1000);
-  color: var(--primitive-yellow-hc);
-  border: 1px solid var(--primitive-neutral-0);
-}
 
 /* ==========================================================================
    WAVE 3: COMMAND PALETTE HIGHLIGHT, VLSM COPY BUTTON & PRINT STYLESHEET
@@ -649,14 +596,9 @@ body.high-contrast .video-domain-tag {
   padding: 0 2px;
 }
 
-html[data-theme="light"] body:not(.high-contrast) .cmd-hl {
+html[data-theme="light"] body .cmd-hl {
   background: color-mix(in srgb, var(--primitive-blue-500) 20%, transparent);
   color: var(--primitive-neutral-900);
-}
-
-body.high-contrast .cmd-hl {
-  background: var(--primitive-yellow-hc);
-  color: var(--primitive-neutral-1000);
 }
 
 .vlsm-progression-head-right {
@@ -760,18 +702,13 @@ body.high-contrast .cmd-hl {
   border: 1px solid color-mix(in srgb, var(--color-danger) 45%, transparent);
 }
 
-html[data-theme="light"] body:not(.high-contrast) .opt-status-tag.is-correct {
+html[data-theme="light"] body .opt-status-tag.is-correct {
   color: var(--primitive-green-700);
   border-color: color-mix(in srgb, var(--primitive-green-700) 45%, transparent);
 }
 
-html[data-theme="light"] body:not(.high-contrast) .opt-status-tag.is-wrong {
+html[data-theme="light"] body .opt-status-tag.is-wrong {
   color: var(--primitive-red-700);
   border-color: color-mix(in srgb, var(--primitive-red-700) 45%, transparent);
 }
 
-body.high-contrast .opt-status-tag {
-  background: var(--primitive-neutral-1000);
-  color: var(--primitive-yellow-hc);
-  border: 1px solid var(--primitive-neutral-0);
-}

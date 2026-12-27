@@ -498,32 +498,3 @@ html[data-theme="light"] .session-streak-pill {
   color: #14532d;
 }
 
-body.high-contrast .study-coach-deck,
-body.high-contrast .coach-date-popover,
-body.high-contrast .shortcut-hud-row {
-  background: #000000;
-  border: 2px solid #ffffff;
-  color: #ffffff;
-}
-
-body.high-contrast .coach-eyebrow,
-body.high-contrast .coach-action-reason,
-body.high-contrast .coach-countdown-sub,
-body.high-contrast .coach-goal-meta,
-body.high-contrast .coach-bar-day,
-body.high-contrast .coach-activity-foot {
-  color: #ffffff;
-}
-
-body.high-contrast .coach-inline-link,
-body.high-contrast .coach-preset-btn,
-body.high-contrast .session-streak-pill {
-  background: #000000;
-  color: #ffff00;
-  border: 1px solid #ffff00;
-}
-
-body.high-contrast .coach-goal-fill,
-body.high-contrast .coach-bar-fill {
-  background: #ffff00;
-}
