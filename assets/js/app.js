@@ -372,7 +372,7 @@ function handleEngineKeyDown(e) {
       }
       break;
     }
-    case "KeyB": {
+    case "KeyS": {
       e.preventDefault();
       const bb = byId("btnBookmarkQ");
       if (bb && !bb.disabled) bb.click();
@@ -813,12 +813,41 @@ function updateMuteButton() {
   }
 }
 
+function syncExamBriefDomains() {
+  const sel = byId("examBlueprintVersion");
+  const ver = sel?.value || "v2";
+  const titleEl = byId("examBriefDomainsTitle");
+  const gridEl = byId("examBriefDomainsGrid");
+  if (!gridEl) return;
+  if (ver === "v2") {
+    if (titleEl) titleEl.textContent = "Official CCNA 200-301 v2.0 Five-Domain Weighting (Feb 3, 2027)";
+    gridEl.innerHTML = `
+      <div><span>1.0 Network Infrastructure &amp; Connectivity</span><strong>25%</strong></div>
+      <div><span>2.0 Switching &amp; Network Access</span><strong>25%</strong></div>
+      <div><span>3.0 IP Routing (OSPFv2/v3 &amp; FHRP)</span><strong>20%</strong></div>
+      <div><span>4.0 Network Services &amp; Security</span><strong>20%</strong></div>
+      <div><span>5.0 AI, Network Operations &amp; Management</span><strong>10%</strong></div>
+    `;
+  } else {
+    if (titleEl) titleEl.textContent = "Legacy CCNA 200-301 v1.1 Six-Domain Weighting (Retiring Feb 2, 2027)";
+    gridEl.innerHTML = `
+      <div><span>1.0 Network Fundamentals</span><strong>20%</strong></div>
+      <div><span>2.0 Network Access</span><strong>20%</strong></div>
+      <div><span>3.0 IP Connectivity</span><strong>25%</strong></div>
+      <div><span>4.0 IP Services</span><strong>10%</strong></div>
+      <div><span>5.0 Security Fundamentals</span><strong>15%</strong></div>
+      <div><span>6.0 Automation &amp; Programmability</span><strong>10%</strong></div>
+    `;
+  }
+}
+
 function openExamBriefingModal() {
   const modal = byId("examBriefModal");
   if (!modal) {
     startSession("exam");
     return;
   }
+  syncExamBriefDomains();
   document.body.classList.add("modal-open");
   modal.classList.remove("hidden");
   activateModalFocus(modal, byId("btnConfirmStartExam"), closeExamBriefingModal);
@@ -838,6 +867,8 @@ function updateSectionQuizSummary() {
   const toggleBtn = byId("btnSelectAllDomains");
   const dur = byId("quizDuration")?.value || "10";
   const cnt = byId("quizCount")?.value || "10";
+  const diff = byId("quizDifficulty")?.value || "all";
+  const pool = byId("quizFocusPool")?.value || "all";
   const allBoxes = [...document.querySelectorAll("#domainChecks .qdomain")];
   // U10: Mirror checked state onto label.is-checked for browsers without CSS :has()
   allBoxes.forEach((cb) => {
@@ -846,9 +877,16 @@ function updateSectionQuizSummary() {
   });
   const checkedCount = allBoxes.filter((el) => el.checked).length;
 
+  const extras = [];
+  if (diff !== "all") extras.push(diff);
+  if (pool === "v2new") extras.push("v2.0 New");
+  else if (pool === "exhibits") extras.push("Exhibits");
+  else if (pool === "unseen") extras.push("Unseen");
+  const extraSuffix = extras.length ? ` · ${extras.join(" · ")}` : "";
+
   if (summaryEl) {
     summaryEl.textContent = checkedCount > 0
-      ? `${cnt} Qs · ${dur} mins · ${checkedCount} ${checkedCount === 1 ? "domain" : "domains"}`
+      ? `${cnt} Qs · ${dur} mins · ${checkedCount} ${checkedCount === 1 ? "domain" : "domains"}${extraSuffix}`
       : `${cnt} Qs · ${dur} mins · Select >= 1 domain`;
     summaryEl.classList.toggle("is-empty", checkedCount === 0);
   }
@@ -873,8 +911,11 @@ function wireEvents() {
     if (e.target.id === "examBriefModal") closeExamBriefingModal();
   });
 
+  byId("examBlueprintVersion")?.addEventListener("change", syncExamBriefDomains);
   byId("quizDuration")?.addEventListener("change", updateSectionQuizSummary);
   byId("quizCount")?.addEventListener("change", updateSectionQuizSummary);
+  byId("quizDifficulty")?.addEventListener("change", updateSectionQuizSummary);
+  byId("quizFocusPool")?.addEventListener("change", updateSectionQuizSummary);
   byId("domainChecks")?.addEventListener("change", updateSectionQuizSummary);
   byId("btnSelectAllDomains")?.addEventListener("click", () => {
     const boxes = [...document.querySelectorAll("#domainChecks .qdomain")];
@@ -1631,6 +1672,7 @@ function init() {
       resumeSavedSession,
       startDomainDrill: window.startDomainDrill,
       startBookmarkSession: window.startBookmarkSession,
+      startV2DrillSession: window.startV2DrillSession,
       ensureLabsInit
     });
     byId("btnCloseShortcutHud")?.addEventListener("click", () => closeShortcutHudModal(true));

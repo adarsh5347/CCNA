@@ -18,7 +18,7 @@ import {
   getSavedUnfinishedSession,
   clearSavedSessionStorage
 } from "./core.js?v=78";
-import { blueprint, BANK_STATS, loadQuestionBankModule, getCachedBankModule } from "./bank-meta.js?v=93";
+import { blueprint, blueprintV2, mapToV2Domain, BANK_STATS, loadQuestionBankModule, getCachedBankModule } from "./bank-meta.js?v=93";
 import { recordSrsReview, rankSpacedRepetitionPool, getSrsQueueStats } from "./srs.js?v=93";
 import {
   recordDailyQuestionSolved,
@@ -445,9 +445,29 @@ export function weakTopicBoost(q) {
 
 const DIFF_ORDER = { Easy: 1, Medium: 2, Hard: 3 };
 
-export function weightedSelection(count, domains, gradualOrder = true) {
+export function weightedSelection(count, domains, gradualOrder = true, options = {}) {
   const set = domains && domains.length ? new Set(domains) : null;
-  const pool = state.bank.filter((q) => !set || set.has(q.domain));
+  const diffFilter = options.difficulty && options.difficulty !== "all" ? options.difficulty : null;
+  const focusPool = options.focusPool && options.focusPool !== "all" ? options.focusPool : null;
+  const missedSet = focusPool === "unseen" ? new Set(state.analytics?.missedIds || []) : null;
+
+  let pool = state.bank.filter((q) => {
+    if (set && !set.has(q.domain)) return false;
+    if (diffFilter && q.difficulty !== diffFilter) return false;
+    if (focusPool === "v2new" && !q.v2New) return false;
+    if (focusPool === "exhibits" && !(q.cli || q.packet || q.topology || q.aiOutput)) return false;
+    return true;
+  });
+
+  if (focusPool === "unseen" && pool.length > 0) {
+    const topicStats = state.analytics?.topic || {};
+    const unseenOrWeak = pool.filter((q) => {
+      const ts = topicStats[q.topic];
+      return !ts || ts.total === 0 || missedSet.has(q.id);
+    });
+    if (unseenOrWeak.length > 0) pool = unseenOrWeak;
+  }
+
   // Shuffle scored pool before weighted iteration to prevent deterministic ordering
   const scored = shuffle(pool.map((q) => ({ q, w: weakTopicBoost(q) })));
   const out = [];
@@ -477,7 +497,31 @@ export function weightedSelection(count, domains, gradualOrder = true) {
   return out;
 }
 
-export function examSelection() {
+export function examSelection(blueprintVersion = "v2") {
+  if (blueprintVersion === "v2") {
+    const list = [];
+    const usedIds = new Set();
+    blueprintV2.forEach((d) => {
+      const target = Math.max(1, Math.round((d.weight / 100) * 120));
+      const allInDomain = state.bank.filter((q) => (q.v2Domain || mapToV2Domain(q.domain)) === d.name);
+      // Prioritize v2.0 Feb 3 scenarios and deprioritize trimmed legacy QoS trivia
+      const v2Fresh = shuffle(allInDomain.filter((q) => q.v2New));
+      const coreRest = shuffle(allInDomain.filter((q) => !q.v2New && q.topic !== "QoS"));
+      const fallbackRest = shuffle(allInDomain.filter((q) => !q.v2New && q.topic === "QoS"));
+      const v2Quota = Math.min(v2Fresh.length, Math.max(4, Math.round(target * 0.45)));
+      const ordered = [...v2Fresh.slice(0, v2Quota), ...coreRest, ...v2Fresh.slice(v2Quota), ...fallbackRest];
+      let picked = 0;
+      for (const q of ordered) {
+        if (picked >= target) break;
+        if (usedIds.has(q.id)) continue;
+        usedIds.add(q.id);
+        list.push(q);
+        picked++;
+      }
+    });
+    return shuffle(list).slice(0, 120);
+  }
+
   const list = [];
   blueprint.forEach((d) => {
     const n = Math.round((d.weight / 100) * 120);
@@ -672,8 +716,86 @@ export function startBookmarkSession() {
   showToast(`Loaded ${bookmarkedQs.length} bookmarked question${bookmarkedQs.length > 1 ? "s" : ""}.`, "info", 2800);
 }
 
+export function startV2DrillSession(count = 20) {
+  ensureBank();
+  if (!state.bank || state.bank.length === 0) {
+    if (_pendingSessionLaunch) return;
+    _pendingSessionLaunch = true;
+    showToast("Loading CCNA v2.0 question bank...", "info", 1800);
+    ensureBankAsync()
+      .then(() => {
+        _pendingSessionLaunch = false;
+        startV2DrillSession(count);
+      })
+      .catch(() => {
+        _pendingSessionLaunch = false;
+        showToast("Unable to load question bank.", "error", 3500);
+      });
+    return;
+  }
+  const v2Pool = shuffle(state.bank.filter((q) => q.v2New));
+  const targetCount = Math.max(5, Math.min(v2Pool.length, Number(count) || 20));
+  const pickedQs = v2Pool.slice(0, targetCount);
+  if (!pickedQs.length) {
+    showToast("No CCNA v2.0 scenarios found.", "warn", 3000);
+    return;
+  }
+  pickedQs.sort((a, b) => (DIFF_ORDER[a.difficulty] || 2) - (DIFF_ORDER[b.difficulty] || 2));
+  ensureVideosDataAsync();
+  stopSessionTimer();
+  const minutes = Math.max(15, pickedQs.length * 2);
+  const totalDurationSec = minutes * 60;
+  const conf = {
+    title: "CCNA v2.0 (Feb 3) New Topics Drill",
+    desc: `Focused operational drill across ${pickedQs.length} new Feb 3, 2027 objectives: OSPFv3, Agentic AI, PCAP, SFTP/SCP, TACACS+, Storm Control & RA Guard.`,
+    showFeedback: true,
+    hideScoreUntilEnd: false,
+    minutes,
+    questions: pickedQs
+  };
+  state.session = {
+    mode: "study",
+    blueprintVersion: "v2",
+    ...conf,
+    idx: 0,
+    answers: new Array(conf.questions.length).fill(null),
+    flagged: {},
+    eliminated: {},
+    revealed: {},
+    feedback: {},
+    statsApplied: {},
+    startedAt: Date.now(),
+    qStartAt: Date.now(),
+    totalDurationSec,
+    timeLeft: totalDurationSec,
+    deadlineAt: Date.now() + totalDurationSec * 1000,
+    timerPaused: false,
+    pausedAt: null,
+    timer: null,
+    submitted: false
+  };
+  persistSession();
+  const modeTitleEl = byId("modeTitle");
+  if (modeTitleEl) modeTitleEl.textContent = conf.title;
+  const modeDescEl = byId("modeDesc");
+  if (modeDescEl) modeDescEl.textContent = conf.desc;
+  syncEngineModeChrome(state.session);
+  byId("timer")?.classList.remove("hidden");
+  startSessionTimer();
+  setPage("engine");
+  byId("reviewArea")?.classList.add("hidden");
+  byId("resultArea")?.classList.add("hidden");
+  byId("questionArea")?.classList.remove("hidden");
+  const examFooter = byId("examFooter") || document.querySelector(".exam-footer");
+  if (examFooter) examFooter.style.display = "flex";
+  renderNavigator();
+  renderQuestion();
+  showToast(`CCNA v2.0 Feb 3 Drill started (${pickedQs.length} Qs).`, "info", 2800);
+}
+
 window.startTopicSession = startTopicSession;
 window.startBookmarkSession = startBookmarkSession;
+window.startV2DrillSession = startV2DrillSession;
 
 export function startChapterSession(chapterId, chapterTitle = "") {
   ensureBank();
@@ -799,13 +921,22 @@ export function startSession(mode) {
       if (byId("quizCount")) byId("quizCount").value = 20;
     }
     const domains = [...document.querySelectorAll(".qdomain:checked")].map((x) => x.value);
+    const difficulty = byId("quizDifficulty")?.value || "all";
+    const focusPool = byId("quizFocusPool")?.value || "all";
+    const filterNotes = [];
+    if (difficulty !== "all") filterNotes.push(difficulty);
+    if (focusPool === "v2new") filterNotes.push("CCNA v2.0 New (Feb 3)");
+    else if (focusPool === "exhibits") filterNotes.push("CLI / PCAP / AI Exhibits");
+    else if (focusPool === "unseen") filterNotes.push("Unseen & Missed Priority");
     conf = {
-      title: "Section Quiz Mode",
-      desc: "Timed domain-focused quiz.",
+      title: filterNotes.length ? `Section Quiz (${filterNotes.join(" · ")})` : "Section Quiz Mode",
+      desc: filterNotes.length
+        ? `Timed domain-focused quiz filtered to ${filterNotes.join(", ")}.`
+        : "Timed domain-focused quiz.",
       showFeedback: false,
       hideScoreUntilEnd: false,
       minutes,
-      questions: weightedSelection(count, domains)
+      questions: weightedSelection(count, domains, true, { difficulty, focusPool })
     };
   } else if (mode === "smart") {
     const weakDomains = state.weakDomains || [];
@@ -854,18 +985,23 @@ export function startSession(mode) {
       questions: rankSpacedRepetitionPool(missedList, getQuestionKey, uid).slice(0, count)
     };
   } else {
+    const bpVer = byId("examBlueprintVersion")?.value || "v2";
+    const isV2 = bpVer === "v2";
     conf = {
-      title: "CCNA Certification Exam",
-      desc: "Timed 120-question exam simulation: answer keys locked until final submission.",
+      title: isV2 ? "CCNA 200-301 v2.0 Certification Exam" : "CCNA 200-301 v1.1 Certification Exam",
+      desc: isV2
+        ? "Timed 120-question exam weighted to the Feb 3, 2027 5-domain v2.0 blueprint (25/25/20/20/10%). Answer keys locked until submission."
+        : "Timed 120-question exam weighted to the classic 6-domain v1.1 blueprint. Answer keys locked until final submission.",
+      blueprintVersion: bpVer,
       showFeedback: false,
       hideScoreUntilEnd: true,
       minutes: 120,
-      questions: examSelection()
+      questions: examSelection(bpVer)
     };
   }
 
   if (!conf.questions || conf.questions.length === 0) {
-    showToast("No questions available for the selected filters. Please select at least one domain.", "warn", 4000);
+    showToast("No questions match the selected domains and filters. Try broadening Difficulty, Pool, or Domain selection.", "warn", 4200);
     return;
   }
 
@@ -1160,11 +1296,12 @@ const VIDEO_TOPIC_MAP = {
   "ipv4": "IPv4", "subnetting": "Subnetting", "ipv6": "IPv6", "wireless": "Wireless", "wlan": "Wireless",
   "virtualization": "CCNA Core", "vlans": "VLANs", "trunking": "VLANs", "dtp/vtp": "VLANs", "cdp/lldp": "CCNA Core",
   "stp": "STP", "etherchannel": "EtherChannel", "routing table": "CCNA Core", "static routes": "CCNA Core",
-  "ospf": "OSPF", "fhrp": "FHRP / HSRP", "nat": "NAT", "ntp": "NTP", "dhcp": "DHCP", "dns": "DNS",
-  "snmp": "SNMP", "syslog": "Syslog", "qos": "QoS", "ssh/tftp": "SSH", "threats": "Security", "acls": "ACLs",
-  "port security": "Security", "dhcp snooping/dai": "Security", "aaa": "Security", "vpn": "Security",
+  "ospf": "OSPF", "ospfv3": "OSPF", "fhrp": "FHRP / HSRP", "nat": "NAT", "ntp": "NTP", "dhcp": "DHCP", "dns": "DNS",
+  "snmp": "SNMP", "syslog": "Syslog", "qos": "QoS", "ssh/tftp": "SSH", "sftp/scp": "SSH", "threats": "Security", "acls": "ACLs",
+  "port security": "Security", "dhcp snooping/dai": "Security", "l2 hardening": "Security", "aaa": "Security", "vpn": "Security",
   "wireless security": "Security", "sdn": "Automation", "controllers": "Automation", "rest/json": "APIs / Data",
-  "config management": "DevOps / IAC"
+  "config management": "DevOps / IAC", "poe": "Hardware", "client connectivity": "CCNA Core", "packet capture": "CCNA Core",
+  "agentic ai": "Automation", "genai prompting": "Automation", "network management": "Automation"
 };
 
 export function findVideoForTopic(topic) {
@@ -1240,7 +1377,7 @@ function getFormatBadgeLabel(q, isMulti) {
   if (isMulti) return "Multi-Select";
   if (q.type === "matching") return "Matching Pairs";
   if (q.type === "dragdrop" || Array.isArray(q.order)) return "Sequence Ordering";
-  if (q.type === "scenario" || q.cli || q.topology || q.scenario) return "Technical Scenario";
+  if (q.type === "scenario" || q.cli || q.topology || q.packet || q.aiOutput || q.scenario) return "Technical Scenario";
   return "Single Choice";
 }
 
@@ -1288,6 +1425,7 @@ export function renderQuestion() {
         <span class="badge badge-neutral">${safeHTML(formatLabel)}</span>
         <span class="badge">${safeHTML(q.domain)}</span>
         ${q.topic ? `<span class="badge badge-neutral">${safeHTML(q.topic)}</span>` : ""}
+        ${q.v2Obj ? `<span class="badge q-badge-v2">v2.0 · ${safeHTML(q.v2Obj)}</span>` : ""}
         ${chBadge}
         <span id="qHeaderFlagBadge" class="badge badge-warning q-badge-flagged${isFlagged ? "" : " hidden"}">🚩 Flagged</span>
       </div>
@@ -1297,12 +1435,13 @@ export function renderQuestion() {
     <div class="meta">
       <div><strong>Difficulty</strong><span>${safeHTML(q.difficulty || "Standard")}</span></div>
       <div><strong>Exam Weight</strong><span>${safeHTML(q.examWeight || "Weighted")}</span></div>
-      <div><strong>Topic Domain</strong><span>${safeHTML(q.domain)}</span></div>
+      <div><strong>Topic Domain</strong><span>${safeHTML(q.v2Domain || q.domain)}</span></div>
       <div><strong>Expected Frequency</strong><span>${safeHTML(q.frequency || "Core")}</span></div>
     </div>
     ${q.topology ? `<section class="block exam-exhibit exam-exhibit-topo"><div class="exam-exhibit-head">NETWORK TOPOLOGY EXHIBIT</div><div class="exam-exhibit-body">${safeHTML(q.topology).replace(/\n/g, "<br />")}</div></section>` : ""}
     ${q.cli ? `<section class="block cli exam-exhibit exam-exhibit-cli"><div class="exam-exhibit-head">CISCO IOS CLI OUTPUT</div><div class="exam-exhibit-body">${safeHTML(q.cli).replace(/\n/g, "<br />")}</div></section>` : ""}
-    ${q.packet ? `<section class="block packet exam-exhibit exam-exhibit-packet"><div class="exam-exhibit-head">PACKET HEADER EXHIBIT</div><div class="exam-exhibit-body">${safeHTML(q.packet)}</div></section>` : ""}
+    ${q.packet ? `<section class="block packet exam-exhibit exam-exhibit-packet"><div class="exam-exhibit-head">PACKET CAPTURE (PCAP) EXHIBIT</div><div class="exam-exhibit-body">${safeHTML(q.packet).replace(/\n/g, "<br />")}</div></section>` : ""}
+    ${q.aiOutput ? `<section class="block exam-exhibit exam-exhibit-ai"><div class="exam-exhibit-head">DIGITAL NETWORK ASSISTANT OUTPUT · EVALUATE BEFORE APPLYING</div><div class="exam-exhibit-body">${safeHTML(q.aiOutput).replace(/\n/g, "<br />")}</div></section>` : ""}
   `;
 
   // U6: Highlight correct/incorrect options with color + inline SVG icon + visible text (never color alone)
@@ -1438,7 +1577,7 @@ export function renderQuestion() {
       <div class="question-action-bar">
         ${needsCheckBtn ? `<button type="button" id="btnCheckAnswer" class="primary" ${isPaused ? "disabled" : ""}>Check Answer</button>` : ""}
         ${!isExamMode && !isRevealed && !isChecked ? `<button type="button" id="showAnswerBtn" class="secondary" ${isPaused ? "disabled" : ""} aria-label="Show correct answer (marks question as revealed and excludes from score)">👁️ Show Answer</button>` : ""}
-        <button type="button" id="btnBookmarkQ" class="secondary btn-bookmark-q${isBookmarked ? " is-bookmarked" : ""}" aria-pressed="${isBookmarked ? "true" : "false"}" aria-label="${isBookmarked ? "Remove question bookmark (Shortcut B)" : "Bookmark question for review (Shortcut B)"}">${isBookmarked ? "★ Saved" : "☆ Save"}</button>
+        <button type="button" id="btnBookmarkQ" class="secondary btn-bookmark-q${isBookmarked ? " is-bookmarked" : ""}" aria-pressed="${isBookmarked ? "true" : "false"}" aria-label="${isBookmarked ? "Remove question bookmark (Shortcut S)" : "Bookmark question for review (Shortcut S)"}">${isBookmarked ? "★ Saved" : "☆ Save"}</button>
         ${isExamMode ? `<span class="exam-lock-pill">Answer Key Locked Until Submission</span>` : ""}
         ${isRevealed ? `<span class="badge revealed-notice" role="status" aria-live="polite">Answer Revealed — Excluded from Score</span>` : ""}
         <button type="button" id="pauseTimerBtn" class="secondary" aria-pressed="${isPaused ? "true" : "false"}" aria-label="${isPaused ? "Resume quiz timer (Shortcut P)" : "Pause quiz timer (Shortcut P)"}">${isPaused ? "▶️ Resume Timer" : "⏸️ Pause Timer"}</button>
@@ -1989,6 +2128,24 @@ export function submitSession(force) {
   `;
 
   if (domainEntries.length > 0) {
+    // Roll up session accuracy onto the Feb 3, 2027 5-domain CCNA v2.0 blueprint
+    const v2Rollup = {};
+    s.questions.forEach((q, i) => {
+      if (s.revealed?.[i]) return;
+      const v2Name = q.v2Domain || mapToV2Domain(q.domain);
+      if (!v2Rollup[v2Name]) v2Rollup[v2Name] = { total: 0, correct: 0 };
+      v2Rollup[v2Name].total += 1;
+      if (answerEquals(q, s.answers[i])) v2Rollup[v2Name].correct += 1;
+    });
+    const v2Rows = blueprintV2
+      .filter((d) => v2Rollup[d.name] && v2Rollup[d.name].total > 0)
+      .map((d) => {
+        const st = v2Rollup[d.name];
+        const p = Math.round((st.correct / st.total) * 100);
+        return `<div class="v2-map-pill"><span>${safeHTML(d.id)} ${safeHTML(d.name)} (${d.weight}%)</span><strong>${st.correct}/${st.total} (${p}%)</strong></div>`;
+      })
+      .join("");
+
     html += `<div class="card exam-domain-card"><h2>Domain Performance Breakdown</h2>${domainEntries.map(([d, v]) => {
       const domPct = Math.round((v.correct / v.total) * 100);
       const color = domPct >= 80 ? "#10b981" : domPct >= 50 ? "#f59e0b" : "#ef4444";
@@ -2001,7 +2158,7 @@ export function submitSession(force) {
           <div class="progress"><div style="width:${domPct}%; background:${color};"></div></div>
         </div>
       `;
-    }).join("")}</div>`;
+    }).join("")}${v2Rows ? `<div class="v2-results-map"><div class="v2-results-map-head">CCNA 200-301 v2.0 (Feb 3, 2027) 5-Domain Rollup</div><div class="v2-results-map-grid">${v2Rows}</div></div>` : ""}</div>`;
     html += `<div class="grid stats exam-focus-summary"><div class="stat"><div class="k">Weakest Domains</div><div class="v" style="font-size:15px">${weak.map((x) => `${safeHTML(x.k)} (${x.p}%)`).join("<br />") || "N/A"}</div></div><div class="stat"><div class="k">Strongest Domains</div><div class="v" style="font-size:15px">${strong.map((x) => `${safeHTML(x.k)} (${x.p}%)`).join("<br />") || "N/A"}</div></div><div class="stat"><div class="k">Recommended Next Practice</div><div class="v" style="font-size:14.5px">15 questions / 15 mins on ${weak.map((x) => safeHTML(x.k)).join(" + ") || "All Domains"}</div></div></div>`;
   }
 
@@ -2362,7 +2519,7 @@ export function renderAnalytics() {
       }))
       .sort((a, b) => (a.acc !== b.acc ? a.acc - b.acc : b.total - a.total));
 
-    const STARTER_TOPICS = ["OSPF", "Subnetting", "VLANs", "STP", "ACLs", "NAT"];
+    const STARTER_TOPICS = ["OSPFv3", "Agentic AI", "Packet capture", "AAA", "SFTP/SCP", "Subnetting"];
     const displayTopics = attemptedTopics.length > 0
       ? attemptedTopics.slice(0, 8)
       : STARTER_TOPICS.map((name) => ({ name, total: 0, correct: 0, acc: null }));

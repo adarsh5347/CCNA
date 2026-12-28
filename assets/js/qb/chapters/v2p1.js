@@ -182,7 +182,7 @@ const q02 = [
     ],
     "Standard IPv4 ACLs use simple matching logic that compares only the packet's source IPv4 address (or a portion of it using a wildcard mask). Matching destination IP addresses, protocols, or transport ports requires an extended ACL.",
     "Standard ACL = Source IP only; place close to the destination.",
-    []),
+    ["show access-lists", "show ip interface"]),
 
   c02.s("ACLs", "Easy", "Where does Cisco recommend placing a standard IPv4 ACL in a network topology, and why?",
     "As close as possible to the destination so the ACL does not unintentionally block other valid subnets",
@@ -193,7 +193,7 @@ const q02 = [
     ],
     "Because a standard ACL can only match the packet's source IPv4 address, placing it near the source would filter that host's packets toward all destinations. Placing a standard ACL close to the intended destination ensures it only filters traffic heading toward that specific destination.",
     "Standard ACL = near Destination; Extended ACL = near Source.",
-    []),
+    ["show access-lists", "show ip interface"]),
 
   c02.s("ACLs", "Easy", "What happens to an IPv4 packet entering an interface with an inbound ACL applied if the packet does not match any of the configured access-list statements?",
     "The router discards the packet because every IPv4 ACL ends with an implicit deny any action.",
@@ -202,8 +202,8 @@ const q02 = [
       ["The router holds the packet in a buffer and sends an ARP request to verify the source MAC address.", "ACLs operate at Layer 3/4 and never buffer unmatched packets for ARP verification."],
       ["The router forwards the packet but increments the implicit deny counter displayed in show ip access-lists.", "The packet is discarded, and IOS does not maintain or display a match counter for the implicit deny statement."]
     ],
-    "Every Cisco IOS IPv4 ACL includes an implicit 'deny any' at the end of the list. If a packet is compared against every configured ACE from top to bottom without a match, the router automatically drops the packet.",
-    "Every ACL ends with an unseen implicit 'deny any' (which has no match counter unless you configure an explicit 'deny any').",
+    "Every Cisco IOS IPv4 ACL includes an implicit `deny any` at the end of the list. If a packet is compared against every configured ACE from top to bottom without a match, the router automatically drops the packet.",
+    "Every ACL ends with an unseen implicit `deny any` (which has no match counter unless you configure an explicit `deny any`).",
     ["show ip access-lists"]),
 
   c02.s("ACLs", "Medium", "Which standard ACL command matches all packets sourced from hosts in subnet 172.16.8.0/22 and no other addresses?",
@@ -217,7 +217,7 @@ const q02 = [
     "Wildcard Mask = 255.255.255.255 - Subnet Mask.",
     ["access-list 10 permit 172.16.8.0 0.0.3.255"]),
 
-  c02.s("ACLs", "Medium", "What exact range of source IPv4 addresses is matched by the command 'access-list 45 permit 172.30.96.0 0.0.3.255'?",
+  c02.s("ACLs", "Medium", "What exact range of source IPv4 addresses is matched by the command `access-list 45 permit 172.30.96.0 0.0.3.255`?",
     "172.30.96.0 through 172.30.99.255",
     [
       ["172.30.96.0 through 172.30.96.3", "A wildcard mask of 0.0.0.3 would match 172.30.96.0 through 172.30.96.3; here the 3 is in the third octet."],
@@ -228,7 +228,7 @@ const q02 = [
     "High Address = Base Address + Wildcard Mask.",
     ["show ip access-lists"]),
 
-  c02.s("ACLs", "Medium", "An engineer enters 'access-list 21 permit 10.1.1.1 0.0.255.255' in global configuration mode. How does Cisco IOS store this statement in the running configuration?",
+  c02.s("ACLs", "Medium", "An engineer enters `access-list 21 permit 10.1.1.1 0.0.255.255` in global configuration mode. How does Cisco IOS store this statement in the running configuration?",
     "access-list 21 permit 10.1.0.0 0.0.255.255",
     [
       ["access-list 21 permit 10.1.1.1 0.0.255.255", "IOS automatically zeroes out any address bits/octets where the wildcard mask has binary 1s (decimal 255)."],
@@ -262,12 +262,12 @@ const q02 = [
     ["show ip access-lists 10"],
     { cli: "R1# show ip access-lists 10\nStandard IP access list 10\n    10 permit 10.1.0.0, wildcard bits 0.0.255.255\n    20 deny   10.1.1.0, wildcard bits 0.0.0.255\n    30 deny   10.1.1.15" }),
 
-  c02.s("ACLs", "Hard", "Host A (10.1.1.1/24) is connected to R1 Gi0/0. R1 connects via Serial0/0/0 to R2 Serial0/0/1, and Server S1 (10.2.2.1/24) connects to R2 Gi0/0. An engineer configures 'access-list 5 deny 10.1.1.1' and 'access-list 5 permit any' on R2, and applies 'ip access-group 5 in' on R2 Gi0/0. Why can Host A still reach Server S1?",
+  c02.s("ACLs", "Hard", "Host A (10.1.1.1/24) is connected to R1 Gi0/0. R1 connects via Serial0/0/0 to R2 Serial0/0/1, and Server S1 (10.2.2.1/24) connects to R2 Gi0/0. An engineer configures `access-list 5 deny 10.1.1.1` and `access-list 5 permit any` on R2, and applies `ip access-group 5 in` on R2 Gi0/0. Why can Host A still reach Server S1?",
     "Packets from Host A exit R2 Gi0/0 toward S1, whereas the inbound ACL on Gi0/0 only filters traffic from S1.",
     [
-      ["Standard ACLs cannot match single host addresses without the 'host' keyword explicitly shown in running-config.", "IOS accepts 'access-list 5 deny 10.1.1.1' (and actually strips the 'host' keyword in standard ACLs)."],
-      ["The 'ip access-group 5 in' command only filters TCP traffic and allows ICMP pings to pass through.", "Standard IP ACLs filter all IPv4 packets regardless of upper-layer protocol (TCP, UDP, ICMP)."],
-      ["ACL 5 must be applied to R2's VTY lines using 'access-class 5 in' before interface filtering activates.", "'access-class' only filters Telnet/SSH to the router itself; 'ip access-group' filters routed interface traffic."]
+      ["Standard ACLs cannot match single host addresses without the 'host' keyword explicitly shown in running-config.", "IOS accepts `access-list 5 deny 10.1.1.1` (and actually strips the 'host' keyword in standard ACLs)."],
+      ["The `ip access-group 5 in` command only filters TCP traffic and allows ICMP pings to pass through.", "Standard IP ACLs filter all IPv4 packets regardless of upper-layer protocol (TCP, UDP, ICMP)."],
+      ["ACL 5 must be applied to R2's VTY lines using 'access-class 5 in' before interface filtering activates.", "'access-class' only filters Telnet/SSH to the router itself; `ip access-group` filters routed interface traffic."]
     ],
     "To filter packets travelling from Host A (10.1.1.1) to Server S1 on R2's Gi0/0 interface, the ACL must be applied OUTBOUND (`ip access-group 5 out`) because those packets exit Gi0/0 onto the server LAN. Applying it inbound on Gi0/0 checks packets coming FROM the server LAN (source 10.2.2.x), which match `permit any`.",
     "Always trace the packet direction relative to the router interface: entering the port = IN; leaving the port = OUT.",
@@ -275,16 +275,16 @@ const q02 = [
 
   c02.m("ACLs", "Medium", "An administrator wants to see how many packets are dropped at the end of ACL 15 and also generate syslog messages whenever a dropped packet occurs. Which two facts explain how to achieve this?",
     [
-      "Configure an explicit 'access-list 15 deny any log' statement at the end of the access list.",
-      "The default implicit 'deny any' at the end of an ACL has no match counter in 'show ip access-lists'."
+      "Configure an explicit `access-list 15 deny any log` statement at the end of the access list.",
+      "The default implicit `deny any` at the end of an ACL has no match counter in `show ip access-lists`."
     ],
     [
-      ["The 'show ip interface' command displays packet drop counters for each ACL statement.", "'show ip interface' only shows which ACL is applied inbound or outbound; 'show ip access-lists' shows match counters."],
+      ["The `show ip interface` command displays packet drop counters for each ACL statement.", "`show ip interface` only shows which ACL is applied inbound or outbound; `show ip access-lists` shows match counters."],
       ["Adding the 'remark' keyword to the last permit statement automatically logs denied packets.", "The 'remark' keyword only adds a text comment to the configuration and has no effect on packet logging or counters."],
       ["Issuing 'logging trap 7' automatically enables per-packet ACL counters for the implicit deny statement.", "'logging trap' controls which severity levels are sent to an external syslog server, not ACL match counting."]
     ],
-    "While every IPv4 ACL has an automatic implicit 'deny any' at the end, IOS does not display a packet match counter or generate syslog messages for hits against the implicit deny. Adding an explicit `access-list 15 deny any log` at the end provides both match statistics in `show ip access-lists` and `%SEC-6-IPACCESSLOGNP` syslog messages.",
-    "Explicit 'deny any log' at the end of an ACL gives you visibility (match counters + syslog) into dropped traffic.",
+    "While every IPv4 ACL has an automatic implicit `deny any` at the end, IOS does not display a packet match counter or generate syslog messages for hits against the implicit deny. Adding an explicit `access-list 15 deny any log` at the end provides both match statistics in `show ip access-lists` and `%SEC-6-IPACCESSLOGNP` syslog messages.",
+    "Explicit `deny any log` at the end of an ACL gives you visibility (match counters + syslog) into dropped traffic.",
     ["access-list 15 deny any log", "show ip access-lists 15"]),
 
   c02.t("ACLs", "Medium", "Match each subnet mask with the exact wildcard mask used to match that subnet in an IPv4 ACL.",
@@ -314,18 +314,18 @@ const q03 = [
     ],
     "Extended numbered IPv4 ACLs use numbers 100 through 199 in the original range and 2000 through 2699 in the expanded range.",
     "Extended IPv4 ACL numbers = 100-199 and 2000-2699.",
-    []),
+    ["show access-lists", "show ip interface"]),
 
   c03.s("ACLs", "Easy", "In an extended IPv4 ACL statement, what are the three mandatory matching fields that must always be specified after the permit or deny action?",
     "Protocol, source IPv4 address/wildcard, and destination IPv4 address/wildcard",
     [
       ["Source IPv4 address, source TCP or UDP port number, and destination IPv4 address", "TCP/UDP port numbers are optional parameters; the IP protocol keyword is mandatory."],
       ["Protocol, destination IPv4 address, and destination TCP/UDP port number", "Source IPv4 address is mandatory and comes before the destination IPv4 address; port numbers are optional."],
-      ["Inbound interface name, source IPv4 address, and destination IPv4 address", "Interface names are never included inside an access-list statement; ACLs are bound to interfaces with 'ip access-group'."]
+      ["Inbound interface name, source IPv4 address, and destination IPv4 address", "Interface names are never included inside an access-list statement; ACLs are bound to interfaces with `ip access-group`."]
     ],
     "Every extended IPv4 ACE requires at minimum three matching parameters in order: the Protocol (such as `ip`, `tcp`, `udp`, or `icmp`), the Source IP address criteria, and the Destination IP address criteria. Layer 4 source and destination port operators are optional when `tcp` or `udp` is specified.",
     "Extended ACL order: permit|deny <protocol> <source-ip> [src-port] <dest-ip> [dst-port].",
-    []),
+    ["show access-lists", "show ip interface"]),
 
   c03.s("ACLs", "Easy", "Where should an extended IPv4 ACL generally be placed in a network topology?",
     "As close as possible to the traffic source, preventing unwanted packets from wasting network bandwidth",
@@ -336,13 +336,13 @@ const q03 = [
     ],
     "Because extended ACLs can match both source and destination IP addresses, protocols, and ports, they can accurately identify unwanted traffic right at its origin. Placing extended ACLs as close as possible to the source drops disallowed traffic early and saves network bandwidth.",
     "Extended ACL = close to Source; Standard ACL = close to Destination.",
-    []),
+    ["show access-lists", "show ip interface"]),
 
   c03.s("ACLs", "Medium", "Which extended ACL statement permits HTTP responses returning from web servers in subnet 172.16.5.0/24 to any web client?",
     "access-list 101 permit tcp 172.16.5.0 0.0.0.255 eq www any",
     [
       ["access-list 101 permit tcp 172.16.5.0 0.0.0.255 any eq www", "Putting 'eq www' at the end matches destination port 80, which describes packets going TO a web server, not returning FROM a web server."],
-      ["access-list 101 permit ip 172.16.5.0 0.0.0.255 eq www any", "Port operators like 'eq www' are only valid when the protocol is 'tcp' or 'udp', not 'ip'."],
+      ["access-list 101 permit ip 172.16.5.0 0.0.0.255 eq www any", "Port operators like 'eq www' are only valid when the protocol is 'tcp' or 'udp', not `ip`."],
       ["access-list 101 permit tcp any eq www 172.16.5.0 0.0.0.255", "This matches packets sourced from any IP on port 80 going to 172.16.5.0/24, which reverses the source and destination."]
     ],
     "Packets sent FROM a web server to a client originate from the server's subnet (172.16.5.0 0.0.0.255) with a TCP SOURCE port of 80 (`eq www`) and travel to any client IP address (`any`) on an ephemeral destination port. Therefore, `eq www` must immediately follow the source address.",
@@ -360,64 +360,64 @@ const q03 = [
     "Always calculate the Subnet ID (multiple of block size) and Wildcard Mask (block size - 1) before writing the ACE.",
     ["access-list 103 permit icmp 192.168.7.192 0.0.0.63 192.168.7.8 0.0.0.7"]),
 
-  c03.s("ACLs", "Medium", "An engineer configures a numbered ACL 24 using 'ip access-list standard 24', deletes sequence 20 with 'no 20', and inserts sequence 5 with '5 deny 10.1.1.1'. How does ACL 24 appear in the output of 'show running-config'?",
-    "As global 'access-list 24 ...' commands ordered by sequence number, without the sequence numbers displayed",
+  c03.s("ACLs", "Medium", "An engineer configures a numbered ACL 24 using `ip access-list standard 24`, deletes sequence 20 with `no 20`, and inserts sequence 5 with '5 deny 10.1.1.1'. How does ACL 24 appear in the output of `show running-config`?",
+    "As global `access-list 24 ...` commands ordered by sequence number, without the sequence numbers displayed",
     [
-      ["Under an 'ip access-list standard 24' submode stanza with sequence numbers 5, 10, and 30 explicitly shown", "Named ACLs appear under 'ip access-list' in running-config, but numbered ACLs are always stored as global 'access-list' commands, and sequence numbers are only shown in 'show [ip] access-lists'."],
-      ["In the exact chronological order the commands were typed, placing 'access-list 24 deny 10.1.1.1' at the bottom", "Sequence 5 places 'deny 10.1.1.1' at the top of ACL 24 in both 'show ip access-lists' and 'show running-config'."],
-      ["The changes do not appear in 'show running-config' until the ACL is removed and reapplied to an interface.", "Edits made in ACL configuration mode take effect immediately in the running configuration."]
+      ["Under an `ip access-list standard 24` submode stanza with sequence numbers 5, 10, and 30 explicitly shown", "Named ACLs appear under `ip access-list` in running-config, but numbered ACLs are always stored as global `access-list` commands, and sequence numbers are only shown in `show [ip] access-lists`."],
+      ["In the exact chronological order the commands were typed, placing `access-list 24 deny 10.1.1.1` at the bottom", "Sequence 5 places `deny 10.1.1.1` at the top of ACL 24 in both `show ip access-lists` and `show running-config`."],
+      ["The changes do not appear in `show running-config` until the ACL is removed and reapplied to an interface.", "Edits made in ACL configuration mode take effect immediately in the running configuration."]
     ],
     "Even when you create or edit a numbered ACL using the named-style submode (`ip access-list standard 24`), Cisco IOS always stores numbered ACLs in `running-config` using traditional global `access-list 24 ...` statements, ordered by their sequence numbers (while hiding the sequence numbers themselves unless you run `show ip access-lists`).",
-    "Sequence numbers show up in 'show ip access-lists' and 'show access-lists', NOT in 'show running-config'.",
+    "Sequence numbers show up in `show ip access-lists` and `show access-lists`, NOT in `show running-config`.",
     ["ip access-list standard 24", "show ip access-lists 24", "show running-config"]),
 
-  c03.s("ACLs", "Medium", "Why does Cisco recommend disabling an active ACL on an interface with 'no ip access-group' before deleting and recreating or heavily editing that ACL?",
+  c03.s("ACLs", "Medium", "Why does Cisco recommend disabling an active ACL on an interface with `no ip access-group` before deleting and recreating or heavily editing that ACL?",
     "Because once the first line of the new ACL is entered, IOS immediately filters live traffic with that line plus the implicit deny.",
     [
-      ["Because Cisco IOS refuses to allow any changes to an ACL that is currently referenced by an 'ip access-group' command.", "IOS allows live editing of active ACLs without error, which is why operational caution is required."],
-      ["Because deleting an ACL while 'ip access-group' is configured on an interface causes the interface to enter the err-disabled state.", "Deleting an ACL referenced by 'ip access-group' simply causes IOS to permit all traffic through that interface until a new statement is added."],
-      ["Because modified ACL entries are ignored by the router hardware until 'ip access-group' is toggled off and back on.", "IOS applies new ACL entries immediately as soon as each line is entered."]
+      ["Because Cisco IOS refuses to allow any changes to an ACL that is currently referenced by an `ip access-group` command.", "IOS allows live editing of active ACLs without error, which is why operational caution is required."],
+      ["Because deleting an ACL while `ip access-group` is configured on an interface causes the interface to enter the err-disabled state.", "Deleting an ACL referenced by `ip access-group` simply causes IOS to permit all traffic through that interface until a new statement is added."],
+      ["Because modified ACL entries are ignored by the router hardware until `ip access-group` is toggled off and back on.", "IOS applies new ACL entries immediately as soon as each line is entered."]
     ],
     "If you delete an ACL that is still enabled on an interface via `ip access-group`, IOS permits all packets while the ACL does not exist. However, the instant you enter the first line of the new ACL, IOS activates the list—meaning the first statement plus the implicit `deny any` immediately filters live traffic before you finish typing the rest of the ACL.",
-    "Unbind the ACL ('no ip access-group') before rebuilding it so partial ACL rules don't blackhole production traffic.",
+    "Unbind the ACL (`no ip access-group`) before rebuilding it so partial ACL rules don't blackhole production traffic.",
     ["no ip access-group"]),
 
   c03.s("ACLs", "Hard", "Examine the extended ACL configured on R1. A host at 10.1.1.5 sends a DNS query over UDP port 53 to a DNS server at 10.2.2.10. Which sequence number (or implicit action) processes this packet?",
-    "Sequence 30 permits the packet because 'permit ip' matches all IPv4 traffic, including UDP port 53.",
+    "Sequence 30 permits the packet because `permit ip` matches all IPv4 traffic, including UDP port 53.",
     [
       ["Sequence 10 denies the packet because it originates from host 10.1.1.5 and targets port 53 (domain).", "Sequence 10 specifies 'tcp', whereas the client's DNS query uses UDP, and all fields in an extended ACE must match."],
       ["Sequence 20 denies the packet because 10.1.1.5 is inside 10.1.1.0/24 and 10.2.2.10 is inside 10.2.2.0/24.", "Sequence 20 only matches UDP packets with destination port 69 (tftp), not UDP port 53."],
-      ["The implicit deny any drops the packet because no UDP port 53 statement exists in the ACL.", "Sequence 30 uses protocol 'ip' with 'any' destination, which matches all IPv4 packets including UDP port 53."]
+      ["The implicit deny any drops the packet because no UDP port 53 statement exists in the ACL.", "Sequence 30 uses protocol `ip` with 'any' destination, which matches all IPv4 packets including UDP port 53."]
     ],
     "In an extended ACL statement, EVERY parameter must match for the line to match. Sequence 10 fails to match because the packet is UDP, not TCP (`domain` = port 53). Sequence 20 fails to match because the destination port is 53, not 69 (`tftp`). Sequence 30 matches because protocol `ip` matches any IPv4 packet (including UDP) from 10.1.1.0/24 to any destination.",
-    "In an extended ACE, ALL parameters must match (Protocol + Source IP + Source Port + Dest IP + Dest Port); protocol 'ip' matches all IPv4 protocols.",
+    "In an extended ACE, ALL parameters must match (Protocol + Source IP + Source Port + Dest IP + Dest Port); protocol `ip` matches all IPv4 protocols.",
     ["show ip access-lists WEB-FILTER"],
     { cli: "R1# show ip access-lists WEB-FILTER\nExtended IP access list WEB-FILTER\n    10 deny tcp host 10.1.1.5 host 10.2.2.10 eq domain\n    20 deny udp 10.1.1.0 0.0.0.255 10.2.2.0 0.0.0.255 eq tftp\n    30 permit ip 10.1.1.0 0.0.0.255 any" }),
 
   c03.s("ACLs", "Hard", "Examine the named ACL in the CLI output. An engineer wants to block Telnet traffic from host 172.16.1.50 to 172.16.2.10 without disturbing existing rules. Which configuration sequence accomplishes this?",
-    "Enter 'ip access-list extended CORP-IN' and configure '15 deny tcp host 172.16.1.50 host 172.16.2.10 eq 23'.",
+    "Enter `ip access-list extended CORP-IN` and configure '15 deny tcp host 172.16.1.50 host 172.16.2.10 eq 23'.",
     [
-      ["Enter 'ip access-list extended CORP-IN' followed by 'deny tcp host 172.16.1.50 host 172.16.2.10 eq telnet'.", "Omitting a sequence number appends the new statement at the end (sequence 40), after sequence 20 has already permitted all TCP traffic from 172.16.1.0/24."],
-      ["Enter 'access-list CORP-IN 15 deny tcp host 172.16.1.50 host 172.16.2.10 eq 23' in global configuration mode.", "Named ACLs cannot be edited with the global 'access-list' command; you must enter 'ip access-list extended CORP-IN'."],
-      ["Enter 'ip access-list extended CORP-IN' followed by '25 deny tcp host 172.16.1.50 host 172.16.2.10 eq 23'.", "Sequence 25 comes after sequence 20 ('permit tcp 172.16.1.0 0.0.0.255 172.16.2.0 0.0.0.255'), so host 172.16.1.50 would already be permitted by line 20."]
+      ["Enter `ip access-list extended CORP-IN` followed by `deny tcp host 172.16.1.50 host 172.16.2.10 eq telnet`.", "Omitting a sequence number appends the new statement at the end (sequence 40), after sequence 20 has already permitted all TCP traffic from 172.16.1.0/24."],
+      ["Enter `access-list CORP-IN 15 deny tcp host 172.16.1.50 host 172.16.2.10 eq 23` in global configuration mode.", "Named ACLs cannot be edited with the global `access-list` command; you must enter `ip access-list extended CORP-IN`."],
+      ["Enter `ip access-list extended CORP-IN` followed by '25 deny tcp host 172.16.1.50 host 172.16.2.10 eq 23'.", "Sequence 25 comes after sequence 20 (`permit tcp 172.16.1.0 0.0.0.255 172.16.2.0 0.0.0.255`), so host 172.16.1.50 would already be permitted by line 20."]
     ],
     "Because sequence 20 already permits all TCP packets from 172.16.1.0/24 to 172.16.2.0/24, the more specific deny rule for host 172.16.1.50 must be inserted BEFORE sequence 20. Entering `ip access-list extended CORP-IN` and using sequence number 15 (or 11-19) places the deny statement before line 20.",
     "When inserting a specific exception into an existing ACL, pick a sequence number lower than the general rule that would otherwise match it.",
     ["ip access-list extended CORP-IN"],
     { cli: "R1# show ip access-lists CORP-IN\nExtended IP access list CORP-IN\n    10 deny tcp host 172.16.1.99 172.16.2.0 0.0.0.255 eq telnet\n    20 permit tcp 172.16.1.0 0.0.0.255 172.16.2.0 0.0.0.255\n    30 permit ip any any" }),
 
-  c03.m("ACLs", "Medium", "An administrator wants to delete only line 20 ('20 deny udp any any eq tftp') from the extended named ACL 'BRANCH-ACL'. Which two commands entered inside 'ip access-list extended BRANCH-ACL' configuration mode will remove only that single statement?",
+  c03.m("ACLs", "Medium", "An administrator wants to delete only line 20 ('20 deny udp any any eq tftp') from the extended named ACL 'BRANCH-ACL'. Which two commands entered inside `ip access-list extended BRANCH-ACL` configuration mode will remove only that single statement?",
     [
-      "Enter 'no 20' inside ACL config mode",
-      "Enter 'no deny udp any any eq tftp' in submode"
+      "Enter `no 20` inside ACL config mode",
+      "Enter `no deny udp any any eq tftp` in submode"
     ],
     [
-      ["Enter 'no ip access-list extended BRANCH-ACL'", "Running 'no ip access-list extended BRANCH-ACL' deletes the entire ACL, not just line 20."],
+      ["Enter `no ip access-list extended BRANCH-ACL`", "Running `no ip access-list extended BRANCH-ACL` deletes the entire ACL, not just line 20."],
       ["Enter 'clear ip access-list BRANCH-ACL 20'", "'clear ip access-list counters' resets match statistics; it does not delete configuration lines."],
-      ["Enter 'delete sequence 20' in ACL submode", "Cisco IOS ACL submode uses 'no <sequence-number>', not a 'delete sequence' keyword."]
+      ["Enter 'delete sequence 20' in ACL submode", "Cisco IOS ACL submode uses `no <sequence-number>`, not a 'delete sequence' keyword."]
     ],
     "Inside named or numbered ACL configuration mode (`config-ext-nacl` or `config-std-nacl`), you can remove an individual ACE either by referencing its sequence number (`no 20`) or by negating the full permit/deny statement (`no deny udp any any eq tftp`).",
-    "Inside ACL config mode: delete a single line with 'no <seq#>' or 'no <statement>'.",
+    "Inside ACL config mode: delete a single line with `no <seq#>` or `no <statement>`.",
     ["ip access-list extended", "no 20"]),
 
   c03.t("ACLs", "Easy", "Match each Cisco IOS extended ACL port keyword with its corresponding well-known port number and transport protocol.",
@@ -459,7 +459,7 @@ const q04 = [
     ],
     "AAA stands for Authentication ('Who are you?'), Authorization ('What are you permitted to do?'), and Accounting ('What actions did you perform while connected?').",
     "Authentication = Who; Authorization = What allowed; Accounting = What was done.",
-    []),
+    ["show aaa sessions", "show running-config | section aaa"]),
 
   c04.s("Threats", "Easy", "What distinguishes a computer worm from a virus and a Trojan horse?",
     "A worm self-replicates and spreads across network vulnerabilities without requiring user action.",
@@ -514,7 +514,7 @@ const q04 = [
     ],
     "TACACS+ is a Cisco-proprietary AAA protocol that runs over TCP port 49, encrypts the entire packet payload, and keeps Authentication, Authorization, and Accounting as separate modular processes. RADIUS is an open standard running over UDP ports 1812 and 1813 that combines authentication and authorization and does not encrypt the entire packet.",
     "TACACS+ = Cisco, TCP 49, full encryption, separate AAA. RADIUS = Standard, UDP 1812/1813, partial encryption, combined AuthN/AuthZ.",
-    []),
+    ["show aaa sessions", "show running-config | section aaa"]),
 
   c04.s("Security architecture", "Hard", "A company implements multifactor authentication requiring an employee to enter a secret PIN on a keypad, insert a USB cryptographic token containing a CA-signed digital certificate, and scan a fingerprint. How are these three credential types categorized?",
     "The PIN is 'something you know', the USB certificate token is 'something you have', and the fingerprint is 'something you are'.",
@@ -572,18 +572,18 @@ const c05 = mk("Security Fundamentals", 15, "v2c05");
 const c05s = mk("IP Services", 10, "v2c05");
 
 const q05 = [
-  c05.s("Device security", "Easy", "A switch has both 'enable password oak' and 'enable secret pine' configured in global configuration mode. What password must an administrator enter to access privileged EXEC mode?",
-    "Only the 'enable secret' password ('pine')",
+  c05.s("Device security", "Easy", "A switch has both `enable password oak` and `enable secret pine` configured in global configuration mode. What password must an administrator enter to access privileged EXEC mode?",
+    "Only the `enable secret` password ('pine')",
     [
-      ["Only the 'enable password' value ('oak')", "When both 'enable password' and 'enable secret' are configured, IOS always uses 'enable secret' and ignores 'enable password'."],
-      ["First 'oak' followed at the prompt by 'pine'", "IOS only prompts for a single enable password and checks it against the 'enable secret' hash."],
-      ["Either 'oak' or 'pine' is accepted by IOS", "Only the password defined by 'enable secret' is accepted when both commands exist."]
+      ["Only the `enable password` value ('oak')", "When both `enable password` and `enable secret` are configured, IOS always uses `enable secret` and ignores `enable password`."],
+      ["First 'oak' followed at the prompt by 'pine'", "IOS only prompts for a single enable password and checks it against the `enable secret` hash."],
+      ["Either 'oak' or 'pine' is accepted by IOS", "Only the password defined by `enable secret` is accepted when both commands exist."]
     ],
     "Whenever both `enable password` and `enable secret` are configured on a Cisco IOS device, IOS exclusively uses the more secure `enable secret` password and completely ignores `enable password`.",
     "enable secret always overrides enable password.",
     ["enable secret"]),
 
-  c05.s("Device security", "Easy", "What happens by default when neither 'enable secret' nor 'enable password' is configured on a Cisco switch, and users attempt to enter privileged EXEC mode?",
+  c05.s("Device security", "Easy", "What happens by default when neither `enable secret` nor `enable password` is configured on a Cisco switch, and users attempt to enter privileged EXEC mode?",
     "Console users enter privileged mode without a password, while VTY users are denied privileged mode.",
     [
       ["Both console users and Telnet/SSH users enter privileged mode immediately without a password prompt.", "IOS blocks remote VTY (Telnet/SSH) users from entering privileged mode if no enable password or secret is configured."],
@@ -594,45 +594,45 @@ const q05 = [
     "No enable password set = Console gets in free; VTY (Telnet/SSH) is locked out of enable mode.",
     ["enable secret"]),
 
-  c05.s("Device security", "Easy", "Why is storing passwords with 'enable secret' or 'username secret' far more secure than encrypting clear-text passwords with 'service password-encryption'?",
+  c05.s("Device security", "Easy", "Why is storing passwords with `enable secret` or `username secret` far more secure than encrypting clear-text passwords with `service password-encryption`?",
     "Type 7 passwords use weak reversible encryption, whereas 'secret' commands use one-way Type 5/8/9 hashes.",
     [
-      ["'service password-encryption' only encrypts VTY passwords and leaves 'enable password' in clear text.", "'service password-encryption' encrypts console, VTY, 'enable password', and 'username password' values as Type 7."],
-      ["Issuing 'no service password-encryption' immediately converts all Type 7 passwords back into clear text in the running configuration.", "Running 'no service password-encryption' does NOT decrypt existing Type 7 passwords; they stay Type 7 until changed."],
-      ["'enable secret' encrypts passwords using a reversible symmetric key stored in NVRAM.", "'enable secret' does not use reversible encryption; it computes a one-way hash (MD5 or SHA-256/scrypt) and never stores the clear text."]
+      ["`service password-encryption` only encrypts VTY passwords and leaves `enable password` in clear text.", "`service password-encryption` encrypts console, VTY, `enable password`, and `username password` values as Type 7."],
+      ["Issuing `no service password-encryption` immediately converts all Type 7 passwords back into clear text in the running configuration.", "Running `no service password-encryption` does NOT decrypt existing Type 7 passwords; they stay Type 7 until changed."],
+      ["`enable secret` encrypts passwords using a reversible symmetric key stored in NVRAM.", "`enable secret` does not use reversible encryption; it computes a one-way hash (MD5 or SHA-256/scrypt) and never stores the clear text."]
     ],
     "The `service password-encryption` command obscures clear-text passwords using a weak, easily reversible Type 7 cipher. In contrast, `enable secret` and `username secret` compute a one-way cryptographic hash (Type 5 MD5, Type 8 PBKDF2/SHA-256, or Type 9 scrypt) that cannot be decrypted; IOS hashes the password typed by a user at login and compares the two hashes.",
     "Type 0 = clear text; Type 7 = weak reversible encryption; Type 5 (MD5), Type 8 (SHA-256), Type 9 (scrypt) = one-way hashes.",
     ["service password-encryption", "enable secret", "username secret"]),
 
-  c05.s("Device security", "Medium", "An administrator configures 'service password-encryption' on a router, which converts the console password to Type 7. Later, the administrator enters 'no service password-encryption'. What is the immediate effect on the console password in 'show running-config'?",
+  c05.s("Device security", "Medium", "An administrator configures `service password-encryption` on a router, which converts the console password to Type 7. Later, the administrator enters `no service password-encryption`. What is the immediate effect on the console password in `show running-config`?",
     "The existing console password stays encrypted as Type 7 until that password is reconfigured.",
     [
-      ["The console password immediately reverts to clear text (Type 0) in the running configuration.", "Disabling 'service password-encryption' does not automatically decrypt passwords that were already encrypted."],
+      ["The console password immediately reverts to clear text (Type 0) in the running configuration.", "Disabling `service password-encryption` does not automatically decrypt passwords that were already encrypted."],
       ["The console password is deleted, and console logins are disabled until a new password is set.", "Turning off password encryption never deletes existing passwords or disables login authentication."],
-      ["The console password is automatically upgraded from Type 7 encryption to a Type 5 MD5 hash.", "Line passwords ('password <value>') only support clear text (Type 0) or Type 7, never Type 5 hashes."]
+      ["The console password is automatically upgraded from Type 7 encryption to a Type 5 MD5 hash.", "Line passwords (`password <value>`) only support clear text (Type 0) or Type 7, never Type 5 hashes."]
     ],
     "While `service password-encryption` immediately encrypts all clear-text passwords in the running configuration into Type 7 strings, issuing `no service password-encryption` only stops IOS from encrypting future passwords. Existing Type 7 passwords remain encrypted until they are reconfigured.",
-    "Encryption with 'service password-encryption' is immediate; decryption after 'no service password-encryption' waits until you change the password.",
+    "Encryption with `service password-encryption` is immediate; decryption after `no service password-encryption` waits until you change the password.",
     ["service password-encryption", "no service password-encryption"]),
 
-  c05.s("Device security", "Medium", "Which password encoding type number is displayed in 'show running-config' when a user is configured with 'username admin algorithm-type scrypt secret StrongPass1'?",
+  c05.s("Device security", "Medium", "Which password encoding type number is displayed in `show running-config` when a user is configured with `username admin algorithm-type scrypt secret StrongPass1`?",
     "Type 9",
     [
       ["Type 5", "Type 5 represents the default MD5 hash algorithm ('algorithm-type md5' or default 'secret')."],
-      ["Type 7", "Type 7 represents weak Vigenere encryption applied by 'service password-encryption' to 'password' commands."],
+      ["Type 7", "Type 7 represents weak Vigenere encryption applied by `service password-encryption` to 'password' commands."],
       ["Type 8", "Type 8 represents PBKDF2 with SHA-256 configured via 'algorithm-type sha256'."]
     ],
     "Cisco IOS supports three hash algorithms for `enable secret` and `username ... secret`: MD5 (default, shown as Type 5), SHA-256/PBKDF2 (`algorithm-type sha256`, shown as Type 8), and scrypt (`algorithm-type scrypt`, shown as Type 9).",
     "Secret hash types: Type 5 = MD5 (default), Type 8 = sha256, Type 9 = scrypt.",
     ["username admin algorithm-type scrypt secret StrongPass1", "enable algorithm-type scrypt secret"]),
 
-  c05.s("Device security", "Medium", "An administrator configures 'access-list 10 permit 10.10.10.0 0.0.0.255' and applies 'access-class 10 out' under 'line vty 0 4'. How does the router use ACL 10?",
+  c05.s("Device security", "Medium", "An administrator configures `access-list 10 permit 10.10.10.0 0.0.0.255` and applies 'access-class 10 out' under `line vty 0 4`. How does the router use ACL 10?",
     "When a VTY user initiates an outbound Telnet/SSH session, ACL 10 filters the destination IP against 10.10.10.0/24.",
     [
       ["When an external client attempts to Telnet or SSH into the router, ACL 10 checks the client's source IPv4 address against 10.10.10.0/24.", "Filtering incoming Telnet/SSH connections by client source IP requires 'access-class 10 in', not 'out'."],
       ["When a user logged into the router via VTY initiates an outbound Telnet or SSH session, ACL 10 checks the router's own source IPv4 address.", "Uniquely in IOS, 'access-class <acl> out' compares the standard ACL against the DESTINATION IP address of the remote host being contacted."],
-      ["The router filters all transit packets exiting physical interfaces unless their source IP is in 10.10.10.0/24.", "'access-class' under 'line vty' only affects VTY management sessions, never transit packets on routed interfaces."]
+      ["The router filters all transit packets exiting physical interfaces unless their source IP is in 10.10.10.0/24.", "'access-class' under `line vty` only affects VTY management sessions, never transit packets on routed interfaces."]
     ],
     "While `access-class 10 in` on VTY lines filters incoming Telnet/SSH connections based on the client's source IP address, `access-class 10 out` filters outbound Telnet/SSH connections initiated by a CLI user on the router. Uniquely, `access-class out` compares the standard ACL's address field against the target's DESTINATION IP address.",
     "'access-class in' checks client Source IP; 'access-class out' on VTY lines checks target Destination IP!",
@@ -678,9 +678,9 @@ const q05 = [
       "transport input ssh (under line vty 0 15)"
     ],
     [
-      ["transport input all (under line vty 0 15)", "'transport input all' allows both unencrypted Telnet and SSH, failing the requirement to block Telnet."],
-      ["login (under line vty 0 15)", "The 'login' command alone checks a line password ('password <val>') rather than the local 'username' database."],
-      ["service password-encryption", "'service password-encryption' encrypts clear-text passwords in running-config; it does not generate RSA keys or enable SSH."]
+      ["transport input all (under line vty 0 15)", "`transport input all` allows both unencrypted Telnet and SSH, failing the requirement to block Telnet."],
+      ["login (under line vty 0 15)", "The 'login' command alone checks a line password (`password <val>`) rather than the local `username` database."],
+      ["service password-encryption", "`service password-encryption` encrypts clear-text passwords in running-config; it does not generate RSA keys or enable SSH."]
     ],
     "To enable SSH on a Cisco IOS device, you must configure a hostname (`hostname`), a domain name (`ip domain-name`), and generate RSA cryptographic keys (`crypto key generate rsa`). On the VTY lines, `login local` tells IOS to authenticate against global `username` entries, and `transport input ssh` restricts remote access to SSH only.",
     "SSH checklist: hostname + ip domain-name + crypto key generate rsa + username/secret + VTY (login local + transport input ssh).",
@@ -706,7 +706,7 @@ const q05 = [
 const c06 = mk("Security Fundamentals", 15, "v2c06");
 
 const q06 = [
-  c06.s("Port security", "Easy", "What are the default settings on a Cisco Catalyst switch interface immediately after configuring 'switchport mode access' and 'switchport port-security'?",
+  c06.s("Port security", "Easy", "What are the default settings on a Cisco Catalyst switch interface immediately after configuring `switchport mode access` and `switchport port-security`?",
     "Maximum MAC addresses = 1, violation mode = shutdown, and sticky learning = disabled",
     [
       ["Maximum MAC addresses = 2, violation mode = restrict, and sticky MAC learning = enabled", "The default maximum is 1 (not 2), the default violation mode is shutdown (not restrict), and sticky learning is disabled by default."],
@@ -717,15 +717,15 @@ const q06 = [
     "Port security defaults: Max MACs = 1; Violation mode = shutdown; Sticky = off.",
     ["switchport port-security", "show port-security interface"]),
 
-  c06.s("Port security", "Easy", "Why does a Cisco switch reject the 'switchport port-security' command on an interface that is still using its factory default switchport mode?",
+  c06.s("Port security", "Easy", "Why does a Cisco switch reject the `switchport port-security` command on an interface that is still using its factory default switchport mode?",
     "Because the port defaults to dynamic DTP negotiation, whereas port security requires a static access or trunk port.",
     [
-      ["Because port security can only be enabled on routed Layer 3 ports configured with 'no switchport'.", "Port security is a Layer 2 switchport feature and cannot be configured on routed ('no switchport') interfaces."],
+      ["Because port security can only be enabled on routed Layer 3 ports configured with `no switchport`.", "Port security is a Layer 2 switchport feature and cannot be configured on routed (`no switchport`) interfaces."],
       ["Because the administrator must first configure at least one static MAC address before enabling port security.", "Configuring static MAC addresses is optional; port security can dynamically learn secure MAC addresses."],
-      ["Because the interface must first be administratively shut down with 'shutdown' before port security commands are accepted.", "You do not need to shut down an interface to configure port security; you only need 'switchport mode access' or 'switchport mode trunk'."]
+      ["Because the interface must first be administratively shut down with 'shutdown' before port security commands are accepted.", "You do not need to shut down an interface to configure port security; you only need `switchport mode access` or `switchport mode trunk`."]
     ],
     "Port security cannot be enabled on a port that dynamically negotiates trunking via DTP (`dynamic auto` or `dynamic desirable`). You must first statically configure the port with `switchport mode access` or `switchport mode trunk` before entering `switchport port-security`.",
-    "Prerequisite for 'switchport port-security': static 'switchport mode access' or 'switchport mode trunk'.",
+    "Prerequisite for `switchport port-security`: static `switchport mode access` or `switchport mode trunk`.",
     ["switchport mode access", "switchport port-security"]),
 
   c06.s("Port security", "Easy", "Which port security violation mode discards offending frames, keeps the interface up/up (Secure-up) to forward legitimate frames, increments the violation counter, and generates syslog/SNMP messages?",
@@ -739,7 +739,7 @@ const q06 = [
     "Protect = drop only (silent); Restrict = drop + log + count (port stays up); Shutdown = err-disable + log + count.",
     ["switchport port-security violation restrict"]),
 
-  c06.s("Port security", "Medium", "An access port connects to a Cisco IP Phone that has a desktop PC plugged into the phone's access port. If port security is enabled on the switch port, what is the minimum value required in 'switchport port-security maximum <value>'?",
+  c06.s("Port security", "Medium", "An access port connects to a Cisco IP Phone that has a desktop PC plugged into the phone's access port. If port security is enabled on the switch port, what is the minimum value required in `switchport port-security maximum <value>`?",
     "A minimum of 2 secure MAC addresses to support both the IP Phone and the attached PC",
     [
       ["A minimum of 1 secure MAC address since the IP Phone uses NAT to hide the attached PC's MAC", "IP phones bridge Layer 2 frames from the PC over the access VLAN; the switch sees both the phone's MAC and the PC's MAC."],
@@ -747,15 +747,15 @@ const q06 = [
       ["A minimum of 0 secure MAC addresses to permit unlimited MAC learning on voice ports", "The maximum value must be at least 1; setting at least 2 allows both the phone's MAC address and the attached PC's MAC address."]
     ],
     "When a PC connects through an IP phone to a single switch port, the switch receives frames sourced from both the IP phone's MAC address and the PC's MAC address. Therefore, port security on a voice switchport requires `switchport port-security maximum 2` (or higher).",
-    "Voice port with PC behind IP Phone = set 'switchport port-security maximum' to at least 2.",
+    "Voice port with PC behind IP Phone = set `switchport port-security maximum` to at least 2.",
     ["switchport port-security maximum 2"]),
 
-  c06.s("Port security", "Medium", "An engineer configures 'switchport port-security mac-address sticky' on interface Gi0/5. After a PC sends frames into Gi0/5, the switch reboots unexpectedly. What happens to the learned MAC address after the reboot?",
+  c06.s("Port security", "Medium", "An engineer configures `switchport port-security mac-address sticky` on interface Gi0/5. After a PC sends frames into Gi0/5, the switch reboots unexpectedly. What happens to the learned MAC address after the reboot?",
     "The sticky MAC is lost unless 'copy running-config startup-config' was run before rebooting.",
     [
-      ["The sticky MAC address is preserved automatically because sticky learning writes directly to NVRAM startup-config.", "Sticky learning only adds 'switchport port-security mac-address sticky <mac>' to RAM (running-config), not NVRAM (startup-config)."],
+      ["The sticky MAC address is preserved automatically because sticky learning writes directly to NVRAM startup-config.", "Sticky learning only adds `switchport port-security mac-address sticky <mac>` to RAM (running-config), not NVRAM (startup-config)."],
       ["The sticky MAC address is preserved in the VLAN database file (vlan.dat) in flash memory.", "The vlan.dat file stores VLAN IDs, names, and VTP settings, never port security MAC addresses."],
-      ["The interface enters the err-disabled state upon bootup because a sticky MAC address was not saved to NVRAM.", "After rebooting without saving, Gi0/5 simply has 'switchport port-security mac-address sticky' and learns the first MAC that arrives."]
+      ["The interface enters the err-disabled state upon bootup because a sticky MAC address was not saved to NVRAM.", "After rebooting without saving, Gi0/5 simply has `switchport port-security mac-address sticky` and learns the first MAC that arrives."]
     ],
     "When `switchport port-security mac-address sticky` is enabled, the switch dynamically learns the source MAC address and inserts `switchport port-security mac-address sticky <mac>` into `running-config`. However, it does NOT automatically copy `running-config` to `startup-config`; you must manually save the configuration to persist sticky MACs across reboots.",
     "Sticky MACs stick to running-config ONLY—you must 'copy run start' to make them survive a reload!",
@@ -764,43 +764,43 @@ const q06 = [
   c06.s("Port security", "Medium", "A switch port has port security enabled and has dynamically learned a host's MAC address (without sticky learning). Which command will display this MAC address entry in the switch's MAC address table?",
     "show mac address-table secure",
     [
-      ["show mac address-table dynamic", "Once port security is enabled on an interface, IOS classifies all secure MACs on that port as STATIC entries and omits them from 'show mac address-table dynamic'."],
-      ["show mac address-table aging-time", "'show mac address-table aging-time' displays the inactivity timer for dynamic MAC entries, not the secure MAC addresses."],
-      ["show port-security interface status", "There is no 'show port-security interface status' command; use 'show mac address-table secure' or 'show port-security address'."]
+      ["show mac address-table dynamic", "Once port security is enabled on an interface, IOS classifies all secure MACs on that port as STATIC entries and omits them from `show mac address-table dynamic`."],
+      ["show mac address-table aging-time", "`show mac address-table aging-time` displays the inactivity timer for dynamic MAC entries, not the secure MAC addresses."],
+      ["show port-security interface status", "There is no `show port-security interface status` command; use `show mac address-table secure` or `show port-security address`."]
     ],
     "As soon as port security is enabled on an interface, Cisco IOS treats all MAC addresses associated with that port—even those learned dynamically—as static secure entries in the MAC address table (`STATIC`). Consequently, they do NOT appear in `show mac address-table dynamic`, but DO appear in `show mac address-table secure`, `show mac address-table static`, and `show mac address-table`.",
-    "Port security MACs (even dynamically learned ones) show as STATIC in the MAC table; view them with 'show mac address-table secure'.",
+    "Port security MACs (even dynamically learned ones) show as STATIC in the MAC table; view them with `show mac address-table secure`.",
     ["show mac address-table secure", "show mac address-table static"]),
 
   c06.s("Port security", "Medium", "Interface Fa0/12 was placed into the err-disabled state due to a port security violation. After unplugging the unauthorized device, how can an administrator manually bring Fa0/12 back to an operational state?",
-    "Enter interface Fa0/12 configuration mode and issue 'shutdown' followed by 'no shutdown'.",
+    "Enter interface Fa0/12 configuration mode and issue 'shutdown' followed by `no shutdown`.",
     [
-      ["Enter interface Fa0/12 configuration mode and issue 'no shutdown' only.", "Issuing 'no shutdown' alone does not clear the err-disabled state; you must issue 'shutdown' first and then 'no shutdown'."],
+      ["Enter interface Fa0/12 configuration mode and issue `no shutdown` only.", "Issuing `no shutdown` alone does not clear the err-disabled state; you must issue 'shutdown' first and then `no shutdown`."],
       ["Enter privileged EXEC mode on the switch and issue 'clear port-security all' only.", "'clear port-security' removes dynamic secure MAC addresses from the table, but it does not bring an err-disabled port back up."],
-      ["Enter interface Fa0/12 configuration mode and issue 'no switchport port-security violation shutdown'.", "Changing the violation mode does not recover an interface that has already transitioned to the err-disabled state."]
+      ["Enter interface Fa0/12 configuration mode and issue `no switchport port-security violation shutdown`.", "Changing the violation mode does not recover an interface that has already transitioned to the err-disabled state."]
     ],
     "When a port enters the `err-disabled` state (Port Status: `Secure-shutdown`), it remains disabled until either automatic errdisable recovery triggers (`errdisable recovery cause psecure-violation`) or an engineer manually resets the interface by issuing `shutdown` followed by `no shutdown`.",
-    "Manual err-disabled recovery always requires BOTH 'shutdown' and then 'no shutdown'.",
+    "Manual err-disabled recovery always requires BOTH 'shutdown' and then `no shutdown`.",
     ["shutdown", "no shutdown", "errdisable recovery cause psecure-violation"]),
 
-  c06.s("Port security", "Hard", "Examine the output of 'show port-security interface fa0/13'. Which statement accurately explains the current state and history of interface FastEthernet0/13?",
+  c06.s("Port security", "Hard", "Examine the output of `show port-security interface fa0/13`. Which statement accurately explains the current state and history of interface FastEthernet0/13?",
     "The port stays Secure-up in Restrict mode and has dropped 97 violating frames, most recently from MAC 0200.3333.3333.",
     [
       ["The port is currently in the err-disabled state and has been manually reset 97 times by an administrator.", "Port Status is 'Secure-up' and Violation Mode is 'Restrict', meaning the port never enters the err-disabled state."],
       ["The port allows up to 97 concurrent MAC addresses, and 0200.3333.3333 is the currently authorized sticky MAC address.", "Maximum MAC Addresses is 1, Sticky MAC Addresses is 0, and 97 is the Security Violation Count."],
-      ["The port is dropping all frames from every device on Fa0/13 until 'shutdown' and 'no shutdown' are executed.", "In Restrict mode, the port stays 'Secure-up' and continues forwarding frames from the 1 authorized MAC while dropping frames from unauthorized MACs."]
+      ["The port is dropping all frames from every device on Fa0/13 until 'shutdown' and `no shutdown` are executed.", "In Restrict mode, the port stays 'Secure-up' and continues forwarding frames from the 1 authorized MAC while dropping frames from unauthorized MACs."]
     ],
     "In `Restrict` violation mode, the interface remains `Secure-up` (operational for the 1 configured secure MAC address) while discarding any frames from other source MAC addresses. Each violating frame increments the `Security Violation Count` (currently 97), logs a `%PORT_SECURITY-2-PSECURE_VIOLATION` message, and updates `Last Source Address:Vlan` (`0200.3333.3333:1`).",
     "Secure-up + high Security Violation Count = Restrict mode actively dropping unauthorized frames while keeping the port up.",
     ["show port-security interface"],
     { cli: "SW1# show port-security interface fa0/13\nPort Security              : Enabled\nPort Status                : Secure-up\nViolation Mode             : Restrict\nAging Time                 : 0 mins\nAging Type                 : Absolute\nSecureStatic Address Aging : Disabled\nMaximum MAC Addresses      : 1\nTotal MAC Addresses        : 1\nConfigured MAC Addresses   : 1\nSticky MAC Addresses       : 0\nLast Source Address:Vlan   : 0200.3333.3333:1\nSecurity Violation Count   : 97" }),
 
-  c06.s("Port security", "Hard", "An engineer configures a switch port with 'switchport mode access', 'switchport port-security', 'switchport port-security maximum 3', and 'switchport port-security mac-address 0200.1111.1111'. How does this interface behave when frames arrive?",
+  c06.s("Port security", "Hard", "An engineer configures a switch port with `switchport mode access`, `switchport port-security`, `switchport port-security maximum 3`, and `switchport port-security mac-address 0200.1111.1111`. How does this interface behave when frames arrive?",
     "It permits static MAC 0200.1111.1111 plus 2 dynamically learned MAC addresses before a 4th MAC triggers a shutdown violation.",
     [
       ["It permits only MAC 0200.1111.1111 and triggers a violation if any other MAC arrives since static and dynamic MACs cannot mix.", "Port security allows mixing preconfigured static MACs and dynamically learned MACs up to the configured maximum (3)."],
-      ["It allows up to 3 dynamically learned MAC addresses in addition to the 1 static MAC address, for a total of 4 MAC addresses.", "'switchport port-security maximum 3' sets the TOTAL limit of all secure MACs (static + sticky + dynamic) on the port to 3, not 3 plus static."],
-      ["It automatically saves the next 2 dynamically learned MAC addresses into the running configuration as sticky MACs.", "Sticky learning is not enabled unless 'switchport port-security mac-address sticky' is explicitly configured."]
+      ["It allows up to 3 dynamically learned MAC addresses in addition to the 1 static MAC address, for a total of 4 MAC addresses.", "`switchport port-security maximum 3` sets the TOTAL limit of all secure MACs (static + sticky + dynamic) on the port to 3, not 3 plus static."],
+      ["It automatically saves the next 2 dynamically learned MAC addresses into the running configuration as sticky MACs.", "Sticky learning is not enabled unless `switchport port-security mac-address sticky` is explicitly configured."]
     ],
     "The `switchport port-security maximum 3` command limits the total number of secure MAC addresses on the interface to 3. Because 1 address (`0200.1111.1111`) is statically configured, the switch can dynamically learn 2 more MAC addresses (1 + 2 = 3). If a frame with a 4th unique source MAC arrives, a violation occurs and the port enters `err-disabled` (`Secure-shutdown`).",
     "Total Allowed MACs = Maximum setting (Static + Sticky + Dynamic combined).",
@@ -813,7 +813,7 @@ const q06 = [
     ],
     [
       ["errdisable recovery cause dhcp-rate-limit", "'dhcp-rate-limit' enables automatic recovery for DHCP Snooping rate-limit violations, not port security violations."],
-      ["switchport port-security aging time 60", "'switchport port-security aging time' ages out learned secure MAC addresses; it does not recover an err-disabled interface."],
+      ["switchport port-security aging time 60", "`switchport port-security aging time` ages out learned secure MAC addresses; it does not recover an err-disabled interface."],
       ["errdisable recovery cause arp-inspection", "'arp-inspection' enables automatic recovery for Dynamic ARP Inspection rate-limit violations, not port security."]
     ],
     "To automate recovery of ports placed into the `err-disabled` state by port security (`shutdown` mode), configure `errdisable recovery cause psecure-violation` in global configuration mode and set the timer in seconds using `errdisable recovery interval 60` (default interval is 300 seconds).",
@@ -847,7 +847,7 @@ const q07 = [
     ],
     "The four-step DHCP lease process follows the DORA sequence: the client broadcasts a DHCP Discover, the server responds with a DHCP Offer, the client broadcasts a DHCP Request asking to lease the offered IP, and the server finalizes the lease with a DHCP Acknowledgment (ACK).",
     "DORA: Client sends D (Discover) and R (Request); Server sends O (Offer) and A (Ack).",
-    []),
+    ["show ip dhcp binding", "show ip dhcp pool"]),
 
   c07.s("DHCP", "Easy", "When a DHCP client without an IPv4 address sends a DHCP Discover packet on its local LAN, what source IPv4 address and destination IPv4 address does it place in the IPv4 header?",
     "Source IP 0.0.0.0 and Destination IP 255.255.255.255",
@@ -858,17 +858,17 @@ const q07 = [
     ],
     "A host that does not yet have an IPv4 address uses the reserved source IPv4 address `0.0.0.0` and sends the DHCP Discover to the limited local broadcast destination address `255.255.255.255` (which routers do not forward by default).",
     "Unconfigured DHCP client packet = Source 0.0.0.0, Destination 255.255.255.255.",
-    []),
+    ["show ip dhcp binding", "show ip dhcp pool"]),
 
   c07n.s("IPv4", "Easy", "On a Windows workstation, which command displays the IPv4 address, subnet mask, default gateway, MAC address, DHCP server address, and DNS server addresses?",
     "The ipconfig /all command",
     [
-      ["The basic ipconfig command", "The basic 'ipconfig' command without '/all' displays only the IP address, subnet mask, and default gateway, omitting DNS and DHCP server addresses."],
+      ["The basic ipconfig command", "The basic `ipconfig` command without '/all' displays only the IP address, subnet mask, and default gateway, omitting DNS and DHCP server addresses."],
       ["The ifconfig /all command", "'ifconfig' is used on macOS and Linux (and does not support a '/all' switch), not on Windows."],
       ["The netstat -rn command", "'netstat -rn' displays the local host IP routing table, not the DNS servers or DHCP lease details."]
     ],
     "On Windows, `ipconfig` lists only the IPv4 address, subnet mask, and default gateway for each adapter. Adding the `/all` switch (`ipconfig /all`) also reveals the physical MAC address, whether DHCP is enabled, the DHCP server IP, lease timestamps, and the configured DNS server IP addresses.",
-    "Windows: 'ipconfig' = IP/Mask/GW; 'ipconfig /all' = adds MAC, DHCP Server, Lease times, and DNS Servers.",
+    "Windows: `ipconfig` = IP/Mask/GW; `ipconfig /all` = adds MAC, DHCP Server, Lease times, and DNS Servers.",
     []),
 
   c07.s("DHCP", "Medium", "Which DHCP address allocation mode dynamically assigns an IPv4 address from a pool to a client but sets the lease time to infinite so the address stays permanently associated with that client?",
@@ -876,13 +876,13 @@ const q07 = [
     [
       ["Dynamic lease allocation", "Dynamic allocation leases an IPv4 address from a pool for a finite, temporary lease period so unused addresses can be reclaimed."],
       ["Static allocation", "Static allocation requires an administrator to manually preconfigure a specific MAC-to-IP mapping on the DHCP server."],
-      ["Relay allocation", "'Relay' refers to a router forwarding DHCP messages via 'ip helper-address', not a DHCP server allocation mode."]
+      ["Relay allocation", "'Relay' refers to a router forwarding DHCP messages via `ip helper-address`, not a DHCP server allocation mode."]
     ],
     "DHCP defines three allocation mechanisms: dynamic allocation (temporary time-limited leases from a pool), automatic allocation (assigns an address from a pool with an infinite lease so the client keeps it permanently), and static allocation (administratively preconfigured IP-to-MAC reservation).",
     "Dynamic = temporary lease from pool; Automatic = infinite lease from pool; Static = hardcoded MAC-to-IP mapping.",
-    []),
+    ["show ip dhcp binding", "show ip dhcp pool"]),
 
-  c07.s("DHCP", "Medium", "Host A (on R1's Gi0/0 LAN, 172.16.1.1/24) broadcasts a DHCP Discover packet (Src 0.0.0.0, Dst 255.255.255.255). R1 Gi0/0 is configured with 'ip helper-address 172.16.2.11'. How does R1 modify the IPv4 header before routing the packet toward the DHCP server?",
+  c07.s("DHCP", "Medium", "Host A (on R1's Gi0/0 LAN, 172.16.1.1/24) broadcasts a DHCP Discover packet (Src 0.0.0.0, Dst 255.255.255.255). R1 Gi0/0 is configured with `ip helper-address 172.16.2.11`. How does R1 modify the IPv4 header before routing the packet toward the DHCP server?",
     "R1 sets the Source IP to 172.16.1.1 (Gi0/0) and the Destination IP to 172.16.2.11 (DHCP server).",
     [
       ["R1 leaves the Source IP as 0.0.0.0 and changes only the Destination IP to 172.16.2.11.", "If the source IP remained 0.0.0.0, the remote DHCP server wouldn't know which subnet pool to allocate from or where to route the reply."],
@@ -893,26 +893,26 @@ const q07 = [
     "ip helper-address changes Src IP -> router's inbound LAN IP, and Dst IP -> DHCP server unicast IP.",
     ["ip helper-address 172.16.2.11", "show ip interface g0/0"]),
 
-  c07.s("DHCP", "Medium", "A Layer 2 switch is configured with 'interface vlan 1', 'ip address dhcp', and 'no shutdown', and successfully leases IP 192.168.1.101/24 and default gateway 192.168.1.1. Which two commands verify the DHCP lease details (such as lease time and DHCP server IP) and the learned default gateway?",
+  c07.s("DHCP", "Medium", "A Layer 2 switch is configured with `interface vlan 1`, `ip address dhcp`, and `no shutdown`, and successfully leases IP 192.168.1.101/24 and default gateway 192.168.1.1. Which two commands verify the DHCP lease details (such as lease time and DHCP server IP) and the learned default gateway?",
     "show dhcp lease and show ip default-gateway",
     [
-      ["show running-config and show ip route", "A Layer 2 switch does not store DHCP-learned IP addresses or gateways in 'running-config' and does not use 'show ip route'."],
-      ["show interfaces vlan 1 and show ip dhcp binding", "'show interfaces vlan 1' shows the IP/mask but not lease timers or server IP, and 'show ip dhcp binding' is a DHCP server command."],
+      ["show running-config and show ip route", "A Layer 2 switch does not store DHCP-learned IP addresses or gateways in 'running-config' and does not use `show ip route`."],
+      ["show interfaces vlan 1 and show ip dhcp binding", "`show interfaces vlan 1` shows the IP/mask but not lease timers or server IP, and `show ip dhcp binding` is a DHCP server command."],
       ["show ip interface brief and show arp", "Neither command shows DHCP lease timers, the DHCP server address, or the switch's default gateway setting."]
     ],
     "When a Cisco switch acts as a DHCP client (`ip address dhcp`), it does not write the leased IP or default gateway into `running-config`. While `show interfaces vlan 1` shows the current IP address and mask, `show dhcp lease` displays the temporary IP, mask, DHCP lease server, and lease/renewal timers, and `show ip default-gateway` verifies the learned default gateway.",
-    "Switch DHCP client verification: 'show dhcp lease' (timers/server/IP) and 'show ip default-gateway'.",
+    "Switch DHCP client verification: `show dhcp lease` (timers/server/IP) and `show ip default-gateway`.",
     ["ip address dhcp", "show dhcp lease", "show ip default-gateway"]),
 
   c07.s("DHCP", "Hard", "Examine the routing table output on router R1. How was this default route learned, and why does it have an administrative distance of 254?",
-    "R1's WAN interface uses 'ip address dhcp' and automatically installs a static default route via the DHCP gateway at AD 254.",
+    "R1's WAN interface uses `ip address dhcp` and automatically installs a static default route via the DHCP gateway at AD 254.",
     [
-      ["An administrator manually configured 'ip route 0.0.0.0 0.0.0.0 192.0.2.1' and IOS assigned its default administrative distance of 254.", "A manually configured static route ('ip route') has a default administrative distance of 1, not 254."],
+      ["An administrator manually configured `ip route 0.0.0.0 0.0.0.0 192.0.2.1` and IOS assigned its default administrative distance of 254.", "A manually configured static route (`ip route`) has a default administrative distance of 1, not 254."],
       ["R1 learned the default route dynamically from the upstream ISP router via OSPF default-information originate.", "OSPF routes are marked with code 'O' or 'O*E2' and have an administrative distance of 110, not 'S*' with AD 254."],
-      ["R1 acts as a DHCP relay agent using 'ip helper-address 192.0.2.1' and automatically installs a floating static route.", "Configuring 'ip helper-address' forwards client DHCP broadcasts; it never installs a default route in the routing table."]
+      ["R1 acts as a DHCP relay agent using `ip helper-address 192.0.2.1` and automatically installs a floating static route.", "Configuring `ip helper-address` forwards client DHCP broadcasts; it never installs a default route in the routing table."]
     ],
     "When a Cisco router interface is configured with `ip address dhcp` (common on ISP connections), the router uses the default gateway IP address supplied in the DHCP ACK to install a default static route (`S* 0.0.0.0/0`) in its routing table with a default administrative distance of 254.",
-    "Router 'ip address dhcp' turns the DHCP default-gateway option into 'S* 0.0.0.0/0 [254/0]'.",
+    "Router `ip address dhcp` turns the DHCP default-gateway option into 'S* 0.0.0.0/0 [254/0]'.",
     ["ip address dhcp", "show ip route static"],
     { cli: "R1# show ip route static\nGateway of last resort is 192.0.2.1 to network 0.0.0.0\nS*    0.0.0.0/0 [254/0] via 192.0.2.1" }),
 
@@ -920,7 +920,7 @@ const q07 = [
     "IPv4 address 172.16.4.2, mask 255.255.255.0, and 'networksetup -getdnsservers Ethernet' shows DNS.",
     [
       ["IPv4 address 172.16.4.255, subnet mask 255.255.0.0, and 'ifconfig /all' displays the DNS servers.", "172.16.4.255 is the broadcast address, 0xffffff00 equals 255.255.255.0 (not 255.255.0.0), and 'ifconfig' has no '/all' option."],
-      ["IPv4 address 172.16.4.2, subnet mask 255.255.255.240, and 'ipconfig /all' displays the DNS servers.", "Hexadecimal 0xffffff00 converts to 255.255.255.0 (/24), and 'ipconfig /all' is a Windows command, not macOS."],
+      ["IPv4 address 172.16.4.2, subnet mask 255.255.255.240, and `ipconfig /all` displays the DNS servers.", "Hexadecimal 0xffffff00 converts to 255.255.255.0 (/24), and `ipconfig /all` is a Windows command, not macOS."],
       ["IPv4 address 172.16.4.2, subnet mask 255.255.255.0, and 'netstat -rn' displays the DNS servers.", "'netstat -rn' displays the host IP routing table (including the default gateway), not DNS server addresses."]
     ],
     "In macOS `ifconfig en0` output, `inet 172.16.4.2` is the host IPv4 address and `netmask 0xffffff00` is the subnet mask in hexadecimal (`0xff` = 255, so `255.255.255.0`). Because `ifconfig` does not show default gateways or DNS servers, macOS uses `networksetup -getinfo <service>` for the router/IP/mask and `networksetup -getdnsservers <service>` for DNS servers.",
@@ -928,18 +928,18 @@ const q07 = [
     [],
     { cli: "MacHost$ ifconfig en0\nen0: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500\n    ether 00:6d:e7:b1:9a:11\n    inet 172.16.4.2 netmask 0xffffff00 broadcast 172.16.4.255\n    status: active" }),
 
-  c07.m("DHCP", "Medium", "Which two conditions must be true about a subnet connected to a router interface for that interface to require the 'ip helper-address' command?",
+  c07.m("DHCP", "Medium", "Which two conditions must be true about a subnet connected to a router interface for that interface to require the `ip helper-address` command?",
     [
       "End-user client hosts that obtain their IPv4 addresses via DHCP reside in the subnet.",
       "No local DHCP server is attached directly to that same router-connected LAN subnet."
     ],
     [
       ["A centralized DHCP server resides directly inside that connected subnet.", "If the DHCP server is on the same local subnet as the clients, broadcasts reach the server directly without a relay agent."],
-      ["The router interface itself obtains its IPv4 address dynamically via 'ip address dhcp'.", "A router interface with a static IP address acts as a DHCP relay agent for LAN clients."],
+      ["The router interface itself obtains its IPv4 address dynamically via `ip address dhcp`.", "A router interface with a static IP address acts as a DHCP relay agent for LAN clients."],
       ["All hosts in the connected subnet are servers configured exclusively with static IPv4 addresses.", "If no DHCP clients exist in the subnet, DHCP relay is not needed on that interface."]
     ],
     "A router interface needs `ip helper-address <server-ip>` if and only if (1) DHCP clients exist in the subnet connected to that interface, and (2) the DHCP server serving those clients is located on a different (remote) subnet.",
-    "Use 'ip helper-address' on router LAN interfaces that have DHCP clients but NO local DHCP server.",
+    "Use `ip helper-address` on router LAN interfaces that have DHCP clients but NO local DHCP server.",
     ["ip helper-address"]),
 
   c07n.t("IPv4", "Medium", "Match each host operating system networking command with its function and OS family.",
@@ -951,7 +951,7 @@ const q07 = [
       ["netstat -rn", "Cross-platform command (Windows, macOS, and Linux net-tools) that displays the host IPv4/IPv6 routing table"]
     ],
     "On Linux, the legacy `net-tools` commands (`ifconfig` and `netstat -rn`) have been replaced by the `iproute2` suite (`ip address` and `ip route`). Windows uses `ipconfig` / `ipconfig /all`, while macOS uses `ifconfig`, `netstat -rn`, and `networksetup`.",
-    "Linux net-tools vs iproute2: 'ifconfig' -> 'ip address'; 'netstat -rn' -> 'ip route'.",
+    "Linux net-tools vs iproute2: 'ifconfig' -> `ip address`; 'netstat -rn' -> `ip route`.",
     [])
 ];
 
@@ -965,7 +965,7 @@ const q08 = [
     "All ports default to untrusted; ports facing DHCP servers, relay-agent routers, and uplink switches should be trusted.",
     [
       ["All ports default to trusted; access ports connecting to end-user PCs must be manually configured as untrusted.", "Both DHCP Snooping and DAI default all switch interfaces to untrusted so end-user ports are protected by default."],
-      ["Trunk ports default to trusted and access ports default to untrusted automatically when DHCP Snooping is enabled.", "IOS sets every port (both access and trunk) to untrusted by default; you must explicitly configure 'ip dhcp snooping trust' on trunks/uplinks."],
+      ["Trunk ports default to trusted and access ports default to untrusted automatically when DHCP Snooping is enabled.", "IOS sets every port (both access and trunk) to untrusted by default; you must explicitly configure `ip dhcp snooping trust` on trunks/uplinks."],
       ["All ports default to untrusted; end-user PC ports should be configured as trusted so clients can send DHCP Discover packets.", "End-user PC ports must remain untrusted; untrusted ports allow legitimate client DHCP Discover/Request messages while blocking rogue server offers."]
     ],
     "For both DHCP Snooping and Dynamic ARP Inspection (DAI), all switch interfaces default to **untrusted**. Access ports connected to end-user hosts remain untrusted, while ports connected to legitimate DHCP servers, routers, or neighboring switches must be explicitly configured as **trusted** (`ip dhcp snooping trust` and `ip arp inspection trust`).",
@@ -992,28 +992,28 @@ const q08 = [
     ],
     "A gratuitous ARP is an ARP reply sent without having received an ARP request, encapsulated in an Ethernet broadcast frame (`FFFF.FFFF.FFFF`) so all hosts in the VLAN receive it. While legitimate hosts use it when their MAC address changes, attackers send spoofed gratuitous ARPs listing another host's IP with the attacker's MAC to poison ARP tables and launch a man-in-the-middle attack.",
     "Gratuitous ARP = unsolicited broadcast ARP Reply; used by attackers to poison ARP tables.",
-    []),
+    ["show ip dhcp snooping", "show ip arp inspection"]),
 
   c08.s("DHCP snooping/DAI", "Medium", "Which two checks does DHCP Snooping perform on client-originated DHCP messages arriving on an untrusted port?",
     "For Discover/Request, the source MAC must match the DHCP chaddr field; for Release/Decline, the IP and port must match the snooping binding table.",
     [
       ["For Discover/Request messages, it checks the source IP against the binding table; for Release/Decline messages, it inserts Option 82 and floods the frame.", "Discover/Request messages have source IP 0.0.0.0 and are not in the binding table yet; they are checked for Ethernet source MAC == chaddr."],
       ["It compares all client DHCP messages against configured ARP ACLs and drops any packet without a static ARP entry.", "ARP ACLs are used by Dynamic ARP Inspection (DAI) for static-IP hosts, not by DHCP Snooping."],
-      ["It discards all DHCP Discover and Request messages arriving on untrusted ports unless 'ip dhcp snooping trust' is enabled.", "Untrusted ports are meant for DHCP clients and must allow valid Discover and Request messages."]
+      ["It discards all DHCP Discover and Request messages arriving on untrusted ports unless `ip dhcp snooping trust` is enabled.", "Untrusted ports are meant for DHCP clients and must allow valid Discover and Request messages."]
     ],
     "On untrusted ports, DHCP Snooping inspects client messages in two ways: (1) for `DISCOVER` and `REQUEST` messages, it compares the Ethernet frame's source MAC address against the client hardware address (`chaddr`) inside the DHCP header to stop DHCP starvation attacks; and (2) for `RELEASE` and `DECLINE` messages, it checks the DHCP Snooping binding table to ensure the IP address being released actually belongs to that specific switch port.",
     "Untrusted Client checks: Discover/Request -> Ethernet Src MAC == chaddr; Release/Decline -> Port & IP match binding table.",
     ["show ip dhcp snooping binding"]),
 
-  c08.s("DHCP snooping/DAI", "Medium", "An administrator configures 'ip dhcp snooping' and 'ip dhcp snooping vlan 11' on a Layer 2 access switch, and sets the uplink trunk as trusted. Suddenly, no PCs in VLAN 11 can obtain an IP address from the router's DHCP server. Which command fixes this issue and why?",
-    "'no ip dhcp snooping information option', because the switch inserts Option 82 with a zero giaddr, so the server drops them.",
+  c08.s("DHCP snooping/DAI", "Medium", "An administrator configures `ip dhcp snooping` and `ip dhcp snooping vlan 11` on a Layer 2 access switch, and sets the uplink trunk as trusted. Suddenly, no PCs in VLAN 11 can obtain an IP address from the router's DHCP server. Which command fixes this issue and why?",
+    "`no ip dhcp snooping information option`, because the switch inserts Option 82 with a zero giaddr, so the server drops them.",
     [
-      ["'ip dhcp snooping trust' on all PC access ports, because untrusted ports drop client DHCP Discover messages by default.", "Trusting PC access ports would disable DHCP Snooping protection; untrusted ports permit valid Discover messages."],
-      ["'no ip dhcp snooping verify mac-address', because Windows PCs always use a different MAC in chaddr than in the Ethernet header.", "Normal hosts use the same MAC address in both the Ethernet header and the DHCP chaddr field."],
-      ["'ip helper-address' on the Layer 2 switch's VLAN 11 interface, because DHCP Snooping disables broadcast flooding in the VLAN.", "A Layer 2 switch does not route or relay DHCP packets; the issue is Option 82 insertion by default."]
+      ["`ip dhcp snooping trust` on all PC access ports, because untrusted ports drop client DHCP Discover messages by default.", "Trusting PC access ports would disable DHCP Snooping protection; untrusted ports permit valid Discover messages."],
+      ["`no ip dhcp snooping verify mac-address`, because Windows PCs always use a different MAC in chaddr than in the Ethernet header.", "Normal hosts use the same MAC address in both the Ethernet header and the DHCP chaddr field."],
+      ["`ip helper-address` on the Layer 2 switch's VLAN 11 interface, because DHCP Snooping disables broadcast flooding in the VLAN.", "A Layer 2 switch does not route or relay DHCP packets; the issue is Option 82 insertion by default."]
     ],
     "By default, enabling DHCP Snooping also enables `ip dhcp snooping information option`, which inserts DHCP Option 82 (relay agent information) into client DHCP messages. When a Layer 2 switch that is NOT acting as a Layer 3 DHCP relay agent inserts Option 82 (leaving `giaddr` set to `0.0.0.0`), downstream routers or DHCP servers reject the packets. Configuring `no ip dhcp snooping information option` disables Option 82 insertion.",
-    "On a pure Layer 2 switch running DHCP Snooping, always add 'no ip dhcp snooping information option' (disables Option 82)!",
+    "On a pure Layer 2 switch running DHCP Snooping, always add `no ip dhcp snooping information option` (disables Option 82)!",
     ["no ip dhcp snooping information option", "show ip dhcp snooping"]),
 
   c08.s("DHCP snooping/DAI", "Medium", "How does Dynamic ARP Inspection (DAI) validate an incoming ARP message on an untrusted port by default, and how are hosts with static IP addresses supported?",
@@ -1030,7 +1030,7 @@ const q08 = [
   c08.s("DHCP snooping/DAI", "Medium", "How do the default message rate limits and configuration options compare between DHCP Snooping and Dynamic ARP Inspection (DAI)?",
     "DHCP Snooping has no default rate limit, whereas DAI defaults to 15 pps on untrusted ports with a 1-second burst interval.",
     [
-      ["Both DHCP Snooping and DAI default to 15 pps on untrusted ports and unlimited on trusted ports.", "DHCP Snooping defaults to unlimited rate on all ports until 'ip dhcp snooping limit rate' is configured."],
+      ["Both DHCP Snooping and DAI default to 15 pps on untrusted ports and unlimited on trusted ports.", "DHCP Snooping defaults to unlimited rate on all ports until `ip dhcp snooping limit rate` is configured."],
       ["DHCP Snooping defaults to 10 pps with a configurable burst interval, whereas DAI has no default rate limit.", "This reverses the two features: DAI has default rate limiting (15 pps) and burst intervals, whereas DHCP Snooping has neither by default."],
       ["Exceeding the rate limit in DHCP Snooping drops only the excess packets, whereas exceeding the DAI rate limit shuts down the entire VLAN.", "Exceeding the configured rate limit in EITHER DHCP Snooping or DAI places the individual switch interface into the err-disabled state."]
     ],
@@ -1046,19 +1046,19 @@ const q08 = [
       ["DHCP Snooping places interface Gi1/0/4 into the err-disabled state because PC2 sent an ARP using a duplicate IP address.", "DHCP Snooping only inspects DHCP messages, not ARP messages, and a single invalid ARP does not err-disable the port."]
     ],
     "Even when optional validations (`Source Mac`, `Destination Mac`, `IP Address`) are disabled, DAI always compares the ARP origin MAC and origin IP against the DHCP Snooping binding table on untrusted ports. In the binding table, `02:00:22:22:22:22` on Gi1/0/4 is leased `172.16.2.102`, while `172.16.2.101` belongs to `02:00:11:11:11:11` on Gi1/0/3. DAI drops the spoofed ARP from PC2 and increments `Dropped` and `DHCP Drops`.",
-    "DAI always checks Origin IP + Origin MAC against 'show ip dhcp snooping binding'; optional 'ip arp inspection validate' checks are extra.",
+    "DAI always checks Origin IP + Origin MAC against `show ip dhcp snooping binding`; optional `ip arp inspection validate` checks are extra.",
     ["show ip arp inspection", "show ip dhcp snooping binding"],
     { cli: "SW2# show ip arp inspection\nSource Mac Validation      : Disabled\nDestination Mac Validation : Disabled\nIP Address Validation      : Disabled\n Vlan     Configuration    Operation   ACL Match          Static ACL\n ----     -------------    ---------   ---------          ----------\n   11     Enabled          Active\n\nSW2# show ip dhcp snooping binding\nMacAddress          IpAddress        Lease(sec)  Type           VLAN  Interface\n------------------  ---------------  ----------  -------------  ----  --------------------\n02:00:11:11:11:11   172.16.2.101     86110       dhcp-snooping  11    GigabitEthernet1/0/3\n02:00:22:22:22:22   172.16.2.102     86399       dhcp-snooping  11    GigabitEthernet1/0/4" }),
 
-  c08.s("DHCP snooping/DAI", "Hard", "An engineer configures 'ip arp inspection validate src-mac dst-mac' on a switch, and later enters 'ip arp inspection validate ip' in global configuration mode. Which optional DAI validations are now active on the switch?",
-    "Only 'ip' validation is active because each 'ip arp inspection validate' command overwrites the prior one.",
+  c08.s("DHCP snooping/DAI", "Hard", "An engineer configures `ip arp inspection validate src-mac dst-mac` on a switch, and later enters `ip arp inspection validate ip` in global configuration mode. Which optional DAI validations are now active on the switch?",
+    "Only `ip` validation is active because each `ip arp inspection validate` command overwrites the prior one.",
     [
-      ["All three optional validations, src-mac, dst-mac, and ip, are active because validate commands are cumulative.", "Unlike ACL lines, 'ip arp inspection validate' is a single global command that replaces any previously configured validate options."],
-      ["Only 'src-mac' and 'dst-mac' remain active because 'ip' must be configured under interface configuration mode.", "'ip arp inspection validate' is a global command, and the latest entry replaces the old one."],
+      ["All three optional validations, src-mac, dst-mac, and ip, are active because validate commands are cumulative.", "Unlike ACL lines, `ip arp inspection validate` is a single global command that replaces any previously configured validate options."],
+      ["Only 'src-mac' and 'dst-mac' remain active because `ip` must be configured under interface configuration mode.", "`ip arp inspection validate` is a global command, and the latest entry replaces the old one."],
       ["No optional validations are active because all three keywords must always be typed together for the command to take effect.", "You can enable any one, two, or all three keywords, but you must type all desired keywords on a single command line."]
     ],
     "The `ip arp inspection validate {[src-mac] [dst-mac] [ip]}` global configuration command is not cumulative—entering it a second time completely replaces the previous command. To enable multiple optional checks at the same time, you must specify all desired options on the same command line (e.g., `ip arp inspection validate src-mac dst-mac ip`).",
-    "Want multiple DAI optional checks? Put them all on ONE line: 'ip arp inspection validate src-mac dst-mac ip'!",
+    "Want multiple DAI optional checks? Put them all on ONE line: `ip arp inspection validate src-mac dst-mac ip`!",
     ["ip arp inspection validate src-mac dst-mac ip", "show ip arp inspection"]),
 
   c08.m("DHCP snooping/DAI", "Medium", "An administrator wants to enable DHCP Snooping on VLAN 20 only. Which two global configuration commands are both required before DHCP Snooping becomes operational on VLAN 20?",
@@ -1067,12 +1067,12 @@ const q08 = [
       "ip dhcp snooping vlan 20"
     ],
     [
-      ["ip arp inspection vlan 20", "Dynamic ARP Inspection (DAI) uses only 'ip arp inspection vlan 20', whereas DHCP Snooping requires both 'ip dhcp snooping' and 'ip dhcp snooping vlan 20'."],
+      ["ip arp inspection vlan 20", "Dynamic ARP Inspection (DAI) uses only `ip arp inspection vlan 20`, whereas DHCP Snooping requires both `ip dhcp snooping` and `ip dhcp snooping vlan 20`."],
       ["ip dhcp snooping enable", "DHCP Snooping is enabled globally per VLAN, not inside SVI interface configuration mode."],
-      ["service dhcp snooping", "The global command is 'ip dhcp snooping', not 'service dhcp snooping'."]
+      ["service dhcp snooping", "The global command is `ip dhcp snooping`, not `service dhcp snooping`."]
     ],
     "To activate DHCP Snooping on a switch, you must configure **both** the global master switch `ip dhcp snooping` and the per-VLAN activation command `ip dhcp snooping vlan <vlan-list>`. Configuring only one of the two leaves DHCP Snooping inactive. (In contrast, DAI requires only `ip arp inspection vlan <vlan-list>` with no separate master enable command.)",
-    "DHCP Snooping needs TWO global commands ('ip dhcp snooping' + 'ip dhcp snooping vlan X'); DAI needs only ONE ('ip arp inspection vlan X').",
+    "DHCP Snooping needs TWO global commands (`ip dhcp snooping` + `ip dhcp snooping vlan X`); DAI needs only ONE (`ip arp inspection vlan X`).",
     ["ip dhcp snooping", "ip dhcp snooping vlan 20"]),
 
   c08.t("DHCP snooping/DAI", "Medium", "Match each optional DAI validation keyword or errdisable recovery cause with its exact function.",
@@ -1080,8 +1080,8 @@ const q08 = [
       ["ip arp inspection validate src-mac", "Compares the Ethernet frame source MAC address against the ARP body origin hardware address"],
       ["ip arp inspection validate dst-mac", "In ARP replies, compares the Ethernet frame destination MAC address against the ARP body target hardware address"],
       ["ip arp inspection validate ip", "Checks the ARP body IP fields for invalid or unexpected IPv4 addresses (such as 0.0.0.0, 255.255.255.255, or multicast)"],
-      ["errdisable recovery cause dhcp-rate-limit", "Automatically recovers ports err-disabled by exceeding 'ip dhcp snooping limit rate'"],
-      ["errdisable recovery cause arp-inspection", "Automatically recovers ports err-disabled by exceeding 'ip arp inspection limit rate'"]
+      ["errdisable recovery cause dhcp-rate-limit", "Automatically recovers ports err-disabled by exceeding `ip dhcp snooping limit rate`"],
+      ["errdisable recovery cause arp-inspection", "Automatically recovers ports err-disabled by exceeding `ip arp inspection limit rate`"]
     ],
     "DAI supports three optional header validation checks via `ip arp inspection validate`: `src-mac` (Ethernet Src MAC == ARP Origin MAC), `dst-mac` (Ethernet Dst MAC == ARP Target MAC on ARP replies), and `ip` (invalid IP addresses in the ARP body). Automatic err-disabled recovery uses `dhcp-rate-limit` for DHCP Snooping and `arp-inspection` for DAI.",
     "Remember the 3 errdisable recovery causes across Ch 6 & 8: 'psecure-violation', 'dhcp-rate-limit', and 'arp-inspection'.",
@@ -1121,7 +1121,7 @@ const q09 = [
     "terminal monitor (entered in privileged EXEC mode)",
     [
       ["logging console debugging (in global configuration mode)", "'logging console' only affects the physical console port, not remote VTY (SSH/Telnet) sessions."],
-      ["service sequence-numbers (in global configuration mode)", "'service sequence-numbers' adds sequence numbers to log messages; it does not enable log display on VTY lines."],
+      ["service sequence-numbers (in global configuration mode)", "`service sequence-numbers` adds sequence numbers to log messages; it does not enable log display on VTY lines."],
       ["terminal monitor (in VTY line configuration mode)", "'terminal monitor' is an EXEC command run per session, not a configuration mode command."]
     ],
     "While console users see log messages automatically by default (`logging console`), remote Telnet and SSH (VTY) users require two things to see real-time log and debug messages: the global configuration command `logging monitor` (enabled by default) AND the per-session EXEC command `terminal monitor`.",
@@ -1150,15 +1150,15 @@ const q09 = [
     "ntp master [st] = Server using local clock (127.127.1.1, default stratum 8); ntp server <ip> = Client AND Server (once synced).",
     ["ntp master", "ntp server"]),
 
-  c09.s("NTP", "Hard", "Examine the 'show ntp status' and 'show ntp associations' outputs from router R1. What is R1's own stratum level, what is the IP address and stratum of R1's upstream NTP server, and what is that server's reference clock?",
+  c09.s("NTP", "Hard", "Examine the `show ntp status` and `show ntp associations` outputs from router R1. What is R1's own stratum level, what is the IP address and stratum of R1's upstream NTP server, and what is that server's reference clock?",
     "R1 is Stratum 4; it syncs to Stratum 3 server 172.16.2.2, which in turn syncs to the reference clock 172.16.3.3.",
     [
-      ["R1 is Stratum 3; its upstream NTP server is 172.16.3.3 (which is Stratum 4); and 172.16.3.3 synchronizes to 172.16.2.2.", "'show ntp status' shows R1's own stratum is 4 and its server ('reference') is 172.16.2.2; in 'show ntp associations', 'st 3' and 'ref clock 172.16.3.3' describe the server 172.16.2.2."],
+      ["R1 is Stratum 3; its upstream NTP server is 172.16.3.3 (which is Stratum 4); and 172.16.3.3 synchronizes to 172.16.2.2.", "`show ntp status` shows R1's own stratum is 4 and its server ('reference') is 172.16.2.2; in `show ntp associations`, 'st 3' and 'ref clock 172.16.3.3' describe the server 172.16.2.2."],
       ["R1 is Stratum 4; it is synchronized to two NTP servers (172.16.2.2 and 172.16.3.3) simultaneously for load balancing.", "R1 has only one configured association (*~172.16.2.2); 172.16.3.3 is the upstream reference clock used by 172.16.2.2."],
       ["R1 is acting as an NTP master using its internal hardware clock at 172.16.2.2 with a polling interval of 377 seconds.", "An internal hardware clock shows as 127.127.1.1 (.LOCL.), and 377 is the octal reachability register, while 64 is the poll interval."]
     ],
     "In `show ntp status`, `stratum 4, reference is 172.16.2.2` indicates R1's own stratum (4) and the upstream server it is synced to (`172.16.2.2`). In `show ntp associations`, the row for `172.16.2.2` lists THAT server's reference clock (`ref clock` = `172.16.3.3`) and THAT server's stratum (`st` = `3`). Because R1 syncs to a Stratum 3 server, R1 becomes Stratum 4 (3 + 1).",
-    "In 'show ntp associations', the 'ref clock' and 'st' columns belong to the UPSTREAM server, so the local router's stratum is st + 1!",
+    "In `show ntp associations`, the 'ref clock' and 'st' columns belong to the UPSTREAM server, so the local router's stratum is st + 1!",
     ["show ntp status", "show ntp associations"],
     { cli: "R1# show ntp status\nClock is synchronized, stratum 4, reference is 172.16.2.2\nnominal freq is 250.0000 Hz, actual freq is 250.0000 Hz, precision is 2**21\n\nR1# show ntp associations\n  address         ref clock       st   when   poll reach  delay  offset   disp\n*~172.16.2.2      172.16.3.3       3     50     64   377  1.223   0.090  4.469\n * sys.peer, # selected, + candidate, - outlyer, x falseticker, ~ configured" }),
 
@@ -1187,20 +1187,20 @@ const q09 = [
   c09n.s("CDP/LLDP", "Medium", "Switch SW1 connects to Switch SW2, and SW2 connects to Router R1. You are logged into SW2 and want to view the IOS version and IPv4 management address of R1 ONLY (without displaying details for SW1). Which two commands accomplish this?",
     "show cdp entry R1 and show lldp entry R1 on SW2",
     [
-      ["show cdp neighbors and show lldp neighbors", "'show cdp neighbors' and 'show lldp neighbors' display a one-line summary per neighbor that omits the IOS version and IP address."],
+      ["show cdp neighbors and show lldp neighbors", "`show cdp neighbors` and `show lldp neighbors` display a one-line summary per neighbor that omits the IOS version and IP address."],
       ["show cdp neighbors detail and show lldp neighbors detail", "The 'neighbors detail' commands show IOS version and IP addresses for ALL connected neighbors (both SW1 and R1), not just R1."],
-      ["show cdp interface R1 and show lldp interface R1", "'show cdp/lldp interface' takes a local interface name (like Gi1/0/2) and displays timer/enable status, not neighbor details."]
+      ["show cdp interface R1 and show lldp interface R1", "`show cdp/lldp interface` takes a local interface name (like Gi1/0/2) and displays timer/enable status, not neighbor details."]
     ],
     "While `show cdp neighbors` (and `show lldp neighbors`) lists a one-line summary (Device ID, Local Intf, Holdtime, Capability, Platform, Port ID) without IP addresses or IOS versions, `show cdp neighbors detail` lists full details for all neighbors. To see that same detailed output (including IP address and IOS version) for a single named neighbor only, use `show cdp entry <name>` or `show lldp entry <name>` (note that the neighbor name is case-sensitive in CDP).",
-    "'show cdp/lldp neighbors' = 1-line summary (no IP/IOS version); 'neighbors detail' = all neighbors; 'entry <Name>' = 1 neighbor's details!",
+    "`show cdp/lldp neighbors` = 1-line summary (no IP/IOS version); 'neighbors detail' = all neighbors; 'entry <Name>' = 1 neighbor's details!",
     ["show cdp entry", "show lldp entry", "show cdp neighbors detail"]),
 
   c09n.s("CDP/LLDP", "Medium", "An administrator wants a switch with default LLDP settings to receive and process LLDP frames on interface Gi1/0/10, but never transmit LLDP frames on Gi1/0/10 or any other port. How should the switch be configured?",
-    "Keep 'no lldp run' globally, and configure 'lldp receive' on interface Gi1/0/10.",
+    "Keep `no lldp run` globally, and configure 'lldp receive' on interface Gi1/0/10.",
     [
-      ["Configure 'lldp run' globally, and configure 'no lldp enable' under interface Gi1/0/10.", "Enabling 'lldp run' globally turns on transmit and receive on all other ports, and LLDP uses 'lldp transmit/receive' rather than 'lldp enable'."],
+      ["Configure 'lldp run' globally, and configure `no lldp enable` under interface Gi1/0/10.", "Enabling 'lldp run' globally turns on transmit and receive on all other ports, and LLDP uses 'lldp transmit/receive' rather than 'lldp enable'."],
       ["Configure 'cdp run' globally, and configure 'lldp receive' under interface Gi1/0/10.", "CDP settings have no effect on LLDP operation."],
-      ["Configure 'lldp receive' in global configuration mode and 'switchport lldp port Gi1/0/10'.", "'lldp receive' and 'lldp transmit' are interface subcommands, not global commands."]
+      ["Configure 'lldp receive' in global configuration mode and `switchport lldp port Gi1/0/10`.", "'lldp receive' and 'lldp transmit' are interface subcommands, not global commands."]
     ],
     "Unlike CDP (`[no] cdp enable` per interface, which toggles both directions together), LLDP separates transmission (`[no] lldp transmit`) and reception (`[no] lldp receive`) per interface, and interface-level commands override the global `[no] lldp run` setting. With LLDP globally disabled by default, configuring `lldp receive` on Gi1/0/10 enables receiving LLDP frames on that single port while keeping transmit disabled everywhere.",
     "CDP per-port = 'cdp enable' (both Tx & Rx); LLDP per-port = separate 'lldp transmit' and 'lldp receive'.",
@@ -1209,11 +1209,11 @@ const q09 = [
   c09.m("Syslog", "Medium", "Which two statements accurately describe how Cisco IOS handles timestamps, sequence numbers, and debug messages in system logging?",
     [
       "By default, IOS log messages carry timestamps but do not carry sequence numbers.",
-      "An enabled 'debug' command keeps running and using CPU after logout until 'no debug' or 'undebug all' is issued."
+      "An enabled 'debug' command keeps running and using CPU after logout until `no debug` or 'undebug all' is issued."
     ],
     [
       ["Closing an SSH or console session automatically turns off all active 'debug' commands started during that session.", "Active debugs remain enabled in IOS background processes even after the user logs out, continuing to consume CPU."],
-      ["By default, 'logging buffered' sends log messages over UDP port 514 to an external syslog server.", "'logging buffered' stores log messages locally in router RAM (viewed with 'show logging'); 'logging host' sends them via UDP 514."],
+      ["By default, 'logging buffered' sends log messages over UDP port 514 to an external syslog server.", "'logging buffered' stores log messages locally in router RAM (viewed with `show logging`); 'logging host' sends them via UDP 514."],
       ["Severity level 0 is used for 'debug' command output, while severity level 7 is used for system emergencies.", "Severity 0 is Emergency (most severe) and Severity 7 is Debugging (least severe)."]
     ],
     "Cisco IOS enables timestamps on log messages by default (`service timestamps`) and disables sequence numbers by default (`service sequence-numbers` enables them). Also, `debug` commands generate level 7 log messages and remain active even after the user logs out until explicitly disabled with `no debug ...` or `undebug all`.",
@@ -1249,7 +1249,7 @@ const q10 = [
     ],
     "RFC 1918 defines three private IPv4 address blocks that are never routed on the public Internet: 1 Class A network (`10.0.0.0` to `10.255.255.255`), 16 Class B networks (`172.16.0.0` to `172.31.255.255`), and 256 Class C networks (`192.168.0.0` to `192.168.255.255`).",
     "RFC 1918 Private Ranges: 10.0.0.0/8 (1 Class A), 172.16.0.0/12 (172.16-172.31, 16 Class Bs), 192.168.0.0/16 (256 Class Cs).",
-    []),
+    ["show ip nat translations", "show ip nat statistics"]),
 
   c10.s("NAT", "Easy", "An enterprise host with private IP 10.1.1.1 sends a packet through a NAT router (which translates the source IP to 200.1.1.1) to a public web server at 170.1.1.1. In Cisco NAT terminology, what are 10.1.1.1, 200.1.1.1, and 170.1.1.1 called?",
     "10.1.1.1 is the Inside Local address, 200.1.1.1 is the Inside Global address, and 170.1.1.1 is the Outside Global address.",
@@ -1277,25 +1277,25 @@ const q10 = [
     "ip nat inside source static 10.1.1.2 200.1.1.2",
     [
       ["ip nat inside source static 200.1.1.2 10.1.1.2", "The syntax requires the Inside Local (private) IP address first, followed by the Inside Global (public) IP address second."],
-      ["ip nat outside source static 10.1.1.2 200.1.1.2", "Translating an internal enterprise host's address uses 'ip nat inside source', not 'ip nat outside source'."],
-      ["ip nat pool static 10.1.1.2 200.1.1.2 netmask 255.255.255.0", "'ip nat pool' defines a range of Inside Global addresses for dynamic NAT, not a static one-to-one mapping."]
+      ["ip nat outside source static 10.1.1.2 200.1.1.2", "Translating an internal enterprise host's address uses `ip nat inside source`, not `ip nat outside source`."],
+      ["ip nat pool static 10.1.1.2 200.1.1.2 netmask 255.255.255.0", "`ip nat pool` defines a range of Inside Global addresses for dynamic NAT, not a static one-to-one mapping."]
     ],
     "To configure static inside source NAT, mark the internal and external interfaces with `ip nat inside` and `ip nat outside`, and configure `ip nat inside source static <inside-local-ip> <inside-global-ip>`. Note that in the command syntax, `inside-local` comes first and `inside-global` comes second (even though `show ip nat translations` displays `Inside global` in the left column and `Inside local` next to it).",
-    "Command order: 'ip nat inside source static <Inside-Local> <Inside-Global>' (Private first, Public second!).",
+    "Command order: `ip nat inside source static <Inside-Local> <Inside-Global>` (Private first, Public second!).",
     ["ip nat inside source static 10.1.1.2 200.1.1.2", "ip nat inside", "ip nat outside"]),
 
-  c10.s("NAT", "Medium", "An administrator attempts to configure a dynamic NAT pool on a Cisco router with the command 'ip nat pool PUBLIC 200.1.1.1 200.1.1.6 netmask 255.255.255.252', but IOS rejects the command. Why?",
+  c10.s("NAT", "Medium", "An administrator attempts to configure a dynamic NAT pool on a Cisco router with the command `ip nat pool PUBLIC 200.1.1.1 200.1.1.6 netmask 255.255.255.252`, but IOS rejects the command. Why?",
     "Because with a /30 mask, the start address 200.1.1.1 and end address 200.1.1.6 lie in different subnets.",
     [
-      ["Because 'ip nat pool' requires a wildcard mask such as 0.0.0.3 instead of a dotted-decimal subnet mask.", "Unlike ACLs, 'ip nat pool' uses a standard subnet mask ('netmask 255.255.255.x' or 'prefix-length'), not a wildcard mask."],
+      ["Because `ip nat pool` requires a wildcard mask such as 0.0.0.3 instead of a dotted-decimal subnet mask.", "Unlike ACLs, `ip nat pool` uses a standard subnet mask ('netmask 255.255.255.x' or 'prefix-length'), not a wildcard mask."],
       ["Because a dynamic NAT pool must contain at least 8 public IPv4 addresses to be accepted by Cisco IOS.", "A dynamic NAT pool can contain as few as 1 or 2 IPv4 addresses (for example, 200.1.1.1 to 200.1.1.2 with /30)."],
-      ["Because the 'overload' keyword must be included at the end of the 'ip nat pool' command.", "The 'overload' keyword is placed at the end of 'ip nat inside source list ...', never on 'ip nat pool'."]
+      ["Because the 'overload' keyword must be included at the end of the `ip nat pool` command.", "The 'overload' keyword is placed at the end of `ip nat inside source list ...`, never on `ip nat pool`."]
     ],
     "When you configure `ip nat pool <name> <start-ip> <end-ip> netmask <mask>`, Cisco IOS verifies that `<start-ip>` and `<end-ip>` belong to the **same subnet** under `<mask>`. A `255.255.255.252` (`/30`) mask has a block size of 4, putting `200.1.1.1` in `200.1.1.0/30` and `200.1.1.6` in `200.1.1.4/30`, so IOS rejects the pool unless a mask like `255.255.255.248` (`/29`) is used.",
-    "IOS verifies that the start-ip and end-ip of an 'ip nat pool' fall inside the same subnet defined by the 'netmask' parameter.",
+    "IOS verifies that the start-ip and end-ip of an `ip nat pool` fall inside the same subnet defined by the 'netmask' parameter.",
     ["ip nat pool"]),
 
-  c10.s("NAT", "Medium", "A router interface Gi0/1 has Both an inbound ACL ('ip access-group 101 in') and an outbound ACL ('ip access-group 102 out'), and is also involved in NAT. In what order does Cisco IOS process ACLs relative to NAT translation?",
+  c10.s("NAT", "Medium", "A router interface Gi0/1 has Both an inbound ACL (`ip access-group 101 in`) and an outbound ACL (`ip access-group 102 out`), and is also involved in NAT. In what order does Cisco IOS process ACLs relative to NAT translation?",
     "Inbound packets are checked by the ACL before NAT; outbound packets undergo NAT before the ACL.",
     [
       ["IOS always performs NAT translation before checking both inbound and outbound ACLs.", "Inbound ACLs are evaluated as packets enter the interface, before inside-to-outside or outside-to-inside NAT occurs."],
@@ -1304,13 +1304,13 @@ const q10 = [
     ],
     "Inside a Cisco router, the order of operations is: **Inbound ACL -> Routing/NAT -> Outbound ACL**. Therefore, an inbound ACL on an inside interface must match the private **Inside Local** source IP (before NAT translates it), whereas an outbound ACL on an outside interface would see the translated **Inside Global** source IP (after NAT translates it).",
     "Order of operations: Inbound ACL -> NAT -> Outbound ACL.",
-    []),
+    ["show ip nat translations", "show ip nat statistics"]),
 
-  c10.s("NAT", "Hard", "Examine the 'show ip nat statistics' output. Internal users report intermittent failures when trying to browse the Internet. What is the root cause of the issue, and how can it be fixed without acquiring more public IP addresses?",
-    "All 7 pool addresses are allocated; adding 'overload' to 'ip nat inside source list 1 pool fred' enables PAT.",
+  c10.s("NAT", "Hard", "Examine the `show ip nat statistics` output. Internal users report intermittent failures when trying to browse the Internet. What is the root cause of the issue, and how can it be fixed without acquiring more public IP addresses?",
+    "All 7 pool addresses are allocated; adding 'overload' to `ip nat inside source list 1 pool fred` enables PAT.",
     [
-      ["ACL 1 is blocking 965 packets; changing ACL 1 to 'permit ip any any' will allow all users to reach the Internet.", "The 965 misses appear on the NAT pool line ('allocated 7 (100%), misses 965'), meaning ACL 1 matched the packets, but the pool ran out of IP addresses."],
-      ["The inside and outside interfaces are reversed; swapping 'ip nat inside' and 'ip nat outside' will clear the misses.", "Total active translations is 7 and Hits is 45,210, proving that inside/outside interfaces are working for the first 7 hosts."],
+      ["ACL 1 is blocking 965 packets; changing ACL 1 to `permit ip any any` will allow all users to reach the Internet.", "The 965 misses appear on the NAT pool line ('allocated 7 (100%), misses 965'), meaning ACL 1 matched the packets, but the pool ran out of IP addresses."],
+      ["The inside and outside interfaces are reversed; swapping `ip nat inside` and `ip nat outside` will clear the misses.", "Total active translations is 7 and Hits is 45,210, proving that inside/outside interfaces are working for the first 7 hosts."],
       ["The NAT translation table is corrupted; running 'clear ip nat translation *' permanently fixes the capacity limit.", "Clearing translations only temporarily kicks off the current 7 hosts; without 'overload', the 8th concurrent host will still fail."]
     ],
     "In `show ip nat statistics`, there are two `misses` counters: the top-level `Misses` counter simply counts initial packets of new flows that triggered dynamic NAT creation, whereas the pool-level `misses 965` (along with `total addresses 7, allocated 7 (100%)`) proves that 965 translation requests failed because all 7 public IPs in pool `fred` were already in use by 1-to-1 dynamic NAT. Appending `overload` (`ip nat inside source list 1 pool fred overload`) enables PAT so all hosts can share the pool.",
@@ -1318,11 +1318,11 @@ const q10 = [
     ["ip nat inside source list 1 pool fred overload", "show ip nat statistics"],
     { cli: "NAT# show ip nat statistics\nTotal active translations: 7 (0 static, 7 dynamic; 0 extended)\nOutside interfaces:\n  Serial0/0/0\nInside interfaces:\n  GigabitEthernet0/0\nHits: 45210  Misses: 972\nExpired translations: 0\nDynamic mappings:\n-- Inside Source\n[id 1] access-list 1 pool fred refcount 7\n pool fred: netmask 255.255.255.240\n    start 200.1.1.1 end 200.1.1.7\n    type generic, total addresses 7, allocated 7 (100%), misses 965" }),
 
-  c10.s("NAT", "Hard", "Examine the router configuration. Why are hosts in subnet 10.1.1.0/24 unable to reach the Internet, even though 'ip nat inside', 'ip nat outside', and the 'overload' keyword are all present?",
+  c10.s("NAT", "Hard", "Examine the router configuration. Why are hosts in subnet 10.1.1.0/24 unable to reach the Internet, even though `ip nat inside`, `ip nat outside`, and the 'overload' keyword are all present?",
     "ACL 1 matches the public subnet 200.1.1.0/24 instead of the private Inside Local subnet 10.1.1.0/24 used before translation.",
     [
-      ["The 'ip nat inside source' command cannot reference an interface such as Serial0/0/0 and must always use an 'ip nat pool'.", "PAT commonly uses 'interface Serial0/0/0 overload' when sharing a single public interface IP address."],
-      ["Interface GigabitEthernet0/0 must be configured with 'ip access-group 1 in' before NAT will evaluate ACL 1.", "Binding the NAT ACL to an interface with 'ip access-group' is not required and would actually filter traffic instead of just selecting it for NAT."],
+      ["The `ip nat inside source` command cannot reference an interface such as Serial0/0/0 and must always use an `ip nat pool`.", "PAT commonly uses `interface Serial0/0/0 overload` when sharing a single public interface IP address."],
+      ["Interface GigabitEthernet0/0 must be configured with `ip access-group 1 in` before NAT will evaluate ACL 1.", "Binding the NAT ACL to an interface with `ip access-group` is not required and would actually filter traffic instead of just selecting it for NAT."],
       ["A standard ACL cannot be used with NAT overload; an extended ACL matching TCP and UDP ports is required.", "Standard ACLs (1-99) are the most common way to match Inside Local source addresses for NAT/PAT."]
     ],
     "In dynamic NAT and PAT, the ACL referenced by `ip nat inside source list <acl>` identifies which packets entering an `ip nat inside` interface should have their source IP translated. Because NAT checks this ACL **before** translating the source IP, the ACL must permit the private **Inside Local** addresses (`access-list 1 permit 10.1.1.0 0.0.0.255`), not the public Inside Global address.",
@@ -1342,15 +1342,15 @@ const q10 = [
     ],
     "CIDR (RFC 4632) helped extend the life of IPv4 in two ways: (1) route aggregation, which allows ISPs to summarize thousands of customer networks (e.g., all `198.x.x.x` networks as `198.0.0.0/8`) into a single Internet routing table entry, and (2) classless block assignment, which lets ISPs assign appropriately sized prefixes (like `/28` or `/27`) to customers instead of whole classful networks.",
     "Three IPv4 life-extenders: CIDR (route summarization + right-sized public blocks), RFC 1918 (private IPs), and NAT/PAT (65k flows per public IP).",
-    []),
+    ["show ip nat translations", "show ip nat statistics"]),
 
   c10.d("NAT", "Medium", "Place the events in the exact chronological order when an internal host (10.1.1.1) sends its very first packet to an external server (170.1.1.1) through a router configured for dynamic NAT (without static entries).",
     [
-      "Host 10.1.1.1 sends an IPv4 packet with Source IP 10.1.1.1 and Destination IP 170.1.1.1 into the router's 'ip nat inside' interface.",
+      "Host 10.1.1.1 sends an IPv4 packet with Source IP 10.1.1.1 and Destination IP 170.1.1.1 into the router's `ip nat inside` interface.",
       "The router checks its NAT ACL to verify that source IP 10.1.1.1 is eligible for translation and increments the initial NAT 'Misses' counter.",
-      "The router allocates the first available Inside Global IP address (200.1.1.1) from the configured 'ip nat pool' and creates a dynamic NAT table entry.",
-      "The router rewrites the packet's Source IP from 10.1.1.1 to 200.1.1.1 and routes the packet out the 'ip nat outside' interface toward 170.1.1.1.",
-      "When the server's reply arrives at the 'ip nat outside' interface destined to 200.1.1.1, the router looks up the NAT table entry, rewrites the Destination IP to 10.1.1.1, and forwards it out the inside interface."
+      "The router allocates the first available Inside Global IP address (200.1.1.1) from the configured `ip nat pool` and creates a dynamic NAT table entry.",
+      "The router rewrites the packet's Source IP from 10.1.1.1 to 200.1.1.1 and routes the packet out the `ip nat outside` interface toward 170.1.1.1.",
+      "When the server's reply arrives at the `ip nat outside` interface destined to 200.1.1.1, the router looks up the NAT table entry, rewrites the Destination IP to 10.1.1.1, and forwards it out the inside interface."
     ],
     "Unlike static NAT (where entries exist in `show ip nat translations` immediately upon configuration), dynamic NAT entries are created on demand when user traffic arrives on an `ip nat inside` interface, matches the configured ACL, allocates an unused IP from the `ip nat pool`, translates the source IP on egress, and reverses the translation (destination IP) on return traffic.",
     "Dynamic NAT table starts empty; inside-to-outside traffic matching the NAT ACL triggers the dynamic table entry.",
@@ -1366,7 +1366,7 @@ const q10 = [
     ],
     "Static NAT uses `ip nat inside source static`, dynamic 1-to-1 NAT uses `ip nat inside source list <acl> pool <name>`, and PAT adds the `overload` keyword (using either a `pool <name> overload` or `interface <type/num> overload`). `show ip nat translations` views the table and `clear ip nat translation *` flushes dynamic entries.",
     "No 'overload' keyword = 1-to-1 Dynamic NAT; with 'overload' keyword = PAT!",
-    [])
+    ["show ip nat translations", "show ip nat statistics"])
 ];
 
 export default [

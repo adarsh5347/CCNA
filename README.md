@@ -9,20 +9,20 @@ An independent, production-ready single-page web application for Cisco CCNA 200-
 
 ## Tech Stack & Architecture
 
-- **Frontend**: Vanilla ES6+ JavaScript modules (`assets/js/`), semantic HTML5 (`index.html`), modular CSS (`assets/css/` — dark, light, and high-contrast themes). Zero frontend frameworks.
+- **Frontend**: Vanilla ES6+ JavaScript modules (`assets/js/`), semantic HTML5 (`index.html`), modular CSS (`assets/css/` — dark and light themes). Zero frontend frameworks.
 - **Build Pipeline**: `esbuild`-powered static optimizer (`tools/build.mjs`) that bundles CSS partials, minifies all JS/CSS assets into `dist/`, and inlines critical minified CSS into `dist/index.html` for `0` render-blocking stylesheet requests and `0.0000` CLS.
 - **Hosting & Security**: Vercel static deployment (`vercel.json`) with `Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, and a scoped `Content-Security-Policy`.
 - **Cloud Auth & Persistence**: Lazy-loaded Firebase v10 SDK (`assets/js/firebase-lazy.js`, `assets/js/firebase.js`) for on-demand Google Sign-In and Cloud Firestore progress sync with multi-tab persistence (`firestore.rules`).
-- **Offline PWA**: Service Worker (`sw.js`, cache `ccna-prep-v86`) with network-first caching, query-string normalization, Study Guide precache, and SPA navigation fallback, plus `manifest.json`.
-- **Access Model**: 100% free and permanently unlocked across all 635 questions, 48 Study Guide chapters, 126 video lessons, and 10 virtual IOS labs (`assets/js/subscription.js`).
+- **Offline PWA**: Service Worker (`sw.js`, cache `ccna-prep-v98`) with Lie-Fi timeout network-first caching, query-string normalization, Study Guide precache, and SPA navigation fallback, plus `manifest.json`.
+- **Access Model**: 100% free and permanently unlocked across all 740 CCNA 200-301 v2.0 (Feb 3, 2027) & v1.1 questions, 48 Study Guide chapters, 126 video lessons, and 10 virtual IOS labs (`assets/js/subscription.js`).
 
 ---
 
 ## Core Modules
 
-1. **Adaptive Quiz & Examination Engine** (`assets/js/quiz-engine.js`, `review.js`, `timer.js`)
-   - 635 blueprint-mapped questions across 6 CCNA 200-301 domains (`assets/js/qb/`).
-   - Modes: Study Mode, Section Quiz, Smart Adaptive Quiz, Spaced Repetition (Missed Questions), and 120-Question Timed Examination with pre-exam briefing modal, question flagging, pause handling, keyboard shortcuts (`A–D`, `ArrowLeft`/`ArrowRight`/`N`, `F`, `P`), and post-submit review.
+1. **Adaptive Quiz & Examination Engine** (`assets/js/quiz-engine.js`, `review.js`, `timer.js`, `srs.js`)
+   - 740 blueprint-mapped questions (`assets/js/qb/`) including 60 dedicated CCNA 200-301 v2.0 (effective Feb 3, 2027) operational scenarios covering OSPFv3, Agentic AI & GenAI Prompting, Packet Capture (PCAP) triage, SFTP/SCP, TACACS+/RADIUS AAA, Storm Control, IPv6 RA Guard, DNS records, PoE, and HSRP/VRRP.
+   - Modes: Study Mode, Section Quiz (with Difficulty & Pool filters), Smart Adaptive Quiz, SM-2 Spaced Repetition, Saved Bookmarks Deck, CCNA v2.0 (Feb 3) New Topics Drill, and 120-Question Timed Examination supporting both the Feb 3 v2.0 5-domain weights (25/25/20/20/10%) and legacy v1.1 6-domain weights, distractor strike-through, keyboard shortcuts (`A–D`, `ArrowLeft`/`ArrowRight`/`N`, `F`, `S`, `P`), and post-submit review.
 2. **Structured CCNA Study Guide** (`assets/js/guide-ui.js`, `assets/js/guide/`)
    - 48 Official Cert Guide chapters loaded lazily on first visit (`v1p1`–`v2p2`), complete with chapter drills, CLI command reference, and searchable A–Z glossary.
 3. **Curated Video Library** (`assets/js/videos.js`)

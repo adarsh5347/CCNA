@@ -1,31 +1,39 @@
 /**
  * NetOps Command - Lightweight Question Bank Metadata & Lazy Loader
  *
- * Avoids eagerly parsing ~932 KiB of question bank chapters on initial boot.
+ * Avoids eagerly parsing ~1 MiB of question bank chapters on initial boot.
  * Blueprint counts and difficulty totals match assets/js/qb/index.js exactly
  * and are verified automatically by tools/build.mjs.
  */
-import { blueprintDef } from "./qb/build.js?v=78";
+import { blueprintDef, blueprintV2Def, mapToV2Domain } from "./qb/build.js?v=78";
+
+export { blueprintV2Def, mapToV2Domain };
 
 export const BANK_DOMAIN_COUNTS = {
-  "Network Fundamentals": 198,
-  "Network Access": 124,
-  "IP Connectivity": 148,
-  "IP Services": 59,
-  "Security Fundamentals": 90,
-  "Automation and Programmability": 61
+  "Network Fundamentals": 210,
+  "Network Access": 134,
+  "IP Connectivity": 160,
+  "IP Services": 65,
+  "Security Fundamentals": 98,
+  "Automation and Programmability": 73
 };
 
 export const BANK_STATS = {
-  total: 680,
-  Easy: 195,
-  Medium: 282,
-  Hard: 203
+  total: 740,
+  Easy: 206,
+  Medium: 307,
+  Hard: 227,
+  v2New: 60
 };
 
 export const blueprint = blueprintDef.map((d) => ({
   ...d,
   count: BANK_DOMAIN_COUNTS[d.name] || 0
+}));
+
+export const blueprintV2 = blueprintV2Def.map((d) => ({
+  ...d,
+  count: d.legacyDomains.reduce((sum, dom) => sum + (BANK_DOMAIN_COUNTS[dom] || 0), 0)
 }));
 
 let _bankModPromise = null;

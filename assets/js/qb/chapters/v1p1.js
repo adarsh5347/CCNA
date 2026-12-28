@@ -650,7 +650,7 @@ const q04 = [
     ],
     "A classic RJ-45 serial console connection uses a rollover cable that reverses pin 1 to pin 8, pin 2 to pin 7, and so on across all eight pins. Terminal emulator software must match the default console settings: 9600 bits/second, no hardware flow control, 8 ASCII bits, no parity bits, and 1 stop bit (commonly abbreviated 9600 8N1).",
     "Default Cisco console settings: Rollover cable, 9600 bps, 8 data bits, No parity, 1 stop bit, No flow control (9600 8N1).",
-    []
+    ["show running-config", "show interfaces status"]
   ),
   c04.s(
     "Switch CLI", "Easy",
@@ -728,7 +728,7 @@ const q04 = [
     ],
     "Cisco IOS context-sensitive help reacts to whether a space precedes the `?`. Entering `cl?` immediately after characters with no space displays all commands available in that mode starting with `cl` (such as `clear` and `clock`). Entering `clear ?` with a space after a full command word lists the arguments or keywords that can follow `clear`.",
     "No space before `?` (`com?`) = words starting with `com`; space before `?` (`cmd ?`) = parameters that follow `cmd`.",
-    []
+    ["show running-config", "show interfaces status"]
   ),
   c04.s(
     "Switch CLI", "Medium",
@@ -755,7 +755,7 @@ const q04 = [
     ],
     "In the Cisco IOS CLI, `Ctrl+P` (Previous / Up arrow) steps backward through the command history, `Ctrl+N` (Next / Down arrow) steps forward through history, `Ctrl+B` (Back / Left arrow) moves the cursor left one character, `Ctrl+F` (Forward / Right arrow) moves the cursor right one character, and `Tab` auto-completes partial keywords.",
     "Ctrl+P = Previous (Up), Ctrl+N = Next (Down), Ctrl+B = Back (Left), Ctrl+F = Forward (Right).",
-    []
+    ["show running-config", "show interfaces status"]
   ),
   c04.d(
     "Switch CLI", "Medium",
@@ -799,7 +799,7 @@ const q04 = [
     ],
     "Cisco Catalyst switches always name physical Ethernet interfaces after the fastest speed the port hardware is capable of supporting, regardless of what speed is currently negotiated or what SFP transceiver is inserted. Thus, a 10/100/1000 port is always named `GigabitEthernet`, and a 1G/10G SFP+ port is always named `TenGigabitEthernet`.",
     "Cisco IOS names switch ports after their maximum capable speed (`FastEthernet` = 100M max, `GigabitEthernet` = 1G max, `TenGigabitEthernet` = 10G max).",
-    []
+    ["show running-config", "show interfaces status"]
   ),
   c04.s(
     "Switch CLI", "Hard",
@@ -1060,7 +1060,7 @@ const q06 = [
     ],
     "Networking devices divide work across three logical planes: the **data plane** forwards user frames/packets through the device, the **control plane** runs protocols like STP, ARP, and OSPF to build forwarding tables, and the **management plane** handles traffic used by administrators to manage the device itself (SSH, Telnet, console, SNMP, Syslog).",
     "Data plane = forwarding user traffic; Control plane = protocols building tables (STP/OSPF/ARP); Management plane = managing the box (SSH/Telnet/Console).",
-    []
+    ["show running-config", "show interfaces status"]
   ),
   c06sec.s(
     "Device security", "Easy",
@@ -1517,7 +1517,7 @@ const q08 = [
     ],
     "A VLAN is a logical Layer 2 broadcast domain: frames flooded in VLAN 10 reach only ports in VLAN 10. Because devices in different VLANs cannot reach each other directly at Layer 2 and require a router (or Layer 3 switch) to communicate, every VLAN must be assigned its own separate IP subnet (1 VLAN = 1 broadcast domain = 1 subnet).",
     "1 VLAN = 1 Layer 2 broadcast domain = 1 IP subnet (inter-VLAN traffic requires routing).",
-    []
+    ["show vlan brief", "show interfaces switchport"]
   ),
   c08.s(
     "VLANs", "Medium",
@@ -1691,7 +1691,7 @@ const q09 = [
     ],
     "By default, Cisco Catalyst switches use the 1998 IEEE short-method STP port costs: 10 Mbps = 100, 100 Mbps = 19, 1 Gbps = 4, and 10 Gbps = 2. (The 2004 long method—2,000,000 / 200,000 / 20,000 / 2,000—is only used if `spanning-tree pathcost method long` is configured.)",
     "Memorize default STP short port costs: 10M = **100**, 100M = **19**, 1G = **4**, 10G = **2**.",
-    []
+    ["show spanning-tree", "show spanning-tree summary"]
   ),
   c09.s(
     "STP", "Easy",
@@ -1704,7 +1704,7 @@ const q09 = [
     ],
     "The root switch dictates the STP timers for the entire spanning tree inside its Hello BPDUs. By default in classic 802.1D STP, the **Hello** timer is 2 seconds, **MaxAge** is 20 seconds (10x Hello), and **Forward Delay** is 15 seconds (spent in Listening and again in Learning, yielding up to \(20 + 15 + 15 = 50\) seconds for convergence).",
     "802.1D STP default timers: Hello = 2s, MaxAge = 20s (10x Hello), Forward Delay = 15s (Listening 15s + Learning 15s). RSTP MaxAge = 6s (3x Hello).",
-    []
+    ["show spanning-tree", "show spanning-tree summary"]
   ),
   c09.s(
     "STP", "Easy",
@@ -1717,7 +1717,7 @@ const q09 = [
     ],
     "Classic 802.1D STP had five port states: Disabled, Blocking, Listening, Learning, and Forwarding. RSTP (802.1w) streamlines these into three port states—**Discarding** (which combines Disabled and Blocking), **Learning**, and **Forwarding**—eliminating the 15-second Listening state entirely.",
     "RSTP (802.1w) has only 3 port states: **Discarding**, **Learning**, and **Forwarding** (no Listening state).",
-    []
+    ["show spanning-tree", "show spanning-tree summary"]
   ),
   c09.s(
     "STP", "Easy",
@@ -1730,7 +1730,7 @@ const q09 = [
     ],
     "Because the root switch advertises a root cost of 0 in its outgoing Hello BPDUs, it always has the lowest advertised root cost on every attached LAN segment. Consequently, every working port on the root switch wins the Designated Port (DP) election on its segment and is placed in the Forwarding state.",
     "Root switch has NO Root Ports—all working ports on the root switch are **Designated Ports (DPs)**.",
-    []
+    ["show spanning-tree", "show spanning-tree summary"]
   ),
   c09.s(
     "STP", "Medium",
@@ -1743,7 +1743,7 @@ const q09 = [
     ],
     "Because Layer 2 Ethernet headers lack a Time-to-Live (TTL) field, a Layer 2 switching loop causes three catastrophic symptoms: (1) **broadcast storms** (broadcasts, multicasts, and unknown unicasts loop infinitely until links saturate), (2) **MAC table instability** (switches constantly overwrite source MAC port entries as frames loop in from different ports), and (3) **multiple frame transmission** (end hosts receive duplicate copies of the same frame).",
     "3 Layer 2 loop symptoms prevented by STP: (1) Broadcast storms, (2) MAC table instability, (3) Multiple frame copies delivered to hosts.",
-    []
+    ["show spanning-tree", "show spanning-tree summary"]
   ),
   c09.s(
     "STP", "Medium",
@@ -1756,7 +1756,7 @@ const q09 = [
     ],
     "Every switch in an STP topology has an 8-byte Bridge ID (BID) consisting of a 2-byte priority field followed by a 6-byte system MAC address. Switches compare BIDs in Hello BPDUs and elect the switch with the **lowest** numerical BID as the root switch—comparing the 2-byte priority first, and if the priorities are equal, choosing the switch with the lowest 6-byte MAC address.",
     "In STP, **lower is always better**: Lowest BID (lowest priority -> lowest MAC) wins Root Switch.",
-    []
+    ["show spanning-tree", "show spanning-tree summary"]
   ),
   c09.s(
     "STP", "Medium",
@@ -1769,7 +1769,7 @@ const q09 = [
     ],
     "As a Hello BPDU travels away from the root switch (which advertises cost 0), each switch calculates its root cost on a receiving port by taking the **root cost advertised inside the incoming BPDU** and adding its **own local STP port cost** for that receiving interface. The port with the lowest total root cost becomes that switch's single Root Port (RP).",
     "My Root Cost on Port X = (Root Cost inside BPDU arriving on Port X) + (My STP Port Cost of Port X).",
-    []
+    ["show spanning-tree", "show spanning-tree summary"]
   ),
   c09.s(
     "STP", "Medium",
@@ -1782,7 +1782,7 @@ const q09 = [
     ],
     "Both RSTP Alternate ports and Backup ports stay in the **Discarding** state during normal operation. An **Alternate port** receives useful BPDUs from another switch and serves as a ready replacement for the switch's **Root Port (RP)**—if the RP fails, the Alternate port transitions immediately to Forwarding without waiting for timers. A **Backup port** occurs only when two ports of the *same* switch connect to the same shared hub (collision domain), acting as a backup for that switch's **Designated Port (DP)**.",
     "RSTP roles: **Alternate port** backs up the **Root Port (RP)** (fast switchover!); **Backup port** backs up a **Designated Port (DP)** on a shared hub.",
-    []
+    ["show spanning-tree", "show spanning-tree summary"]
   ),
   c09.s(
     "STP", "Medium",
@@ -1795,7 +1795,7 @@ const q09 = [
     ],
     "Enabling **PortFast** on an edge/access port connected to a single endpoint (never another switch) allows the port to jump straight to the STP **Forwarding** state as soon as the link comes up, avoiding the 30-second Listening/Learning delay (so DHCP on booting PCs doesn't time out). **BPDU Guard** protects PortFast ports: if an unauthorized switch is plugged in and sends a BPDU, BPDU Guard immediately shuts the port down into the `err-disabled` state to prevent a topology loop or rogue root takeover.",
     "PortFast = instant Forwarding on edge/access ports; BPDU Guard = `err-disabled` if any BPDU arrives on that port.",
-    []
+    ["show spanning-tree", "show spanning-tree summary"]
   ),
   c09.t(
     "STP", "Medium",
@@ -1809,7 +1809,7 @@ const q09 = [
     ],
     "In 802.1D STP, only the **Forwarding** state forwards user frames. Both **Learning** and **Forwarding** learn source MAC addresses. **Listening** (15s) and **Learning** (15s) are temporary transitional states (governed by the 15-second Forward Delay timer) when moving a port from **Blocking** to **Forwarding**.",
     "802.1D states: Blocking -> Listening (15s, no MAC learning) -> Learning (15s, learns MACs, no forwarding) -> Forwarding (learns MACs + forwards).",
-    []
+    ["show spanning-tree", "show spanning-tree summary"]
   ),
   c09.d(
     "STP", "Medium",
@@ -1822,7 +1822,7 @@ const q09 = [
     ],
     "When a nonroot switch evaluates multiple paths to the root switch, it first selects the port with the **lowest root path cost**. If two ports tie on root cost, it applies three tiebreakers in order based on the upstream neighbor's BPDU fields: (1) **lowest neighbor BID**, (2) **lowest neighbor port priority** (default 128), and (3) **lowest neighbor internal port number**.",
     "RP tiebreakers (after root cost ties): (1) Lowest neighbor BID -> (2) Lowest neighbor port priority -> (3) Lowest neighbor port number.",
-    []
+    ["show spanning-tree", "show spanning-tree summary"]
   ),
   c09.m(
     "STP", "Hard",
@@ -1836,9 +1836,16 @@ const q09 = [
       ["`SW4` places both Gi0/1 and Gi0/2 into Forwarding as dual Root Ports to load-balance traffic across the two equal-cost 8 paths.", "Each nonroot switch can elect only **one** Root Port (RP) per spanning tree; the losing port cannot also be an RP."],
       ["On the link between `SW3` and `SW4`, `SW4`'s Gi0/2 wins the Designated Port role because `SW4` is two hops away from `SW1`.", "On the `SW3`-`SW4` link, `SW3` advertises a root cost of 4 while `SW4` has a root cost of 8; because 4 < 8, `SW3`'s port is the Designated Port and `SW4`'s Gi0/2 blocks."]
     ],
-    "`SW1` is the root switch (lowest priority 4096). `SW2` and `SW3` each have a root cost of 4 (one 1-Gbps link from `SW1`). `SW4` receives a BPDU advertising cost 4 from `SW2` on Gi0/1 (total cost \(4 + 4 = 8\)) and a BPDU advertising cost 4 from `SW3` on Gi0/2 (total cost \(4 + 4 = 8\)). Because the costs tie at 8, `SW4` compares the neighbor BIDs: `SW2` (`32768.0200.0002.0002`) is lower than `SW3` (`32768.0200.0003.0003`), so `SW4` chooses **Gi0/1 as its RP**. On the `SW3`-`SW4` segment, `SW3`'s advertised root cost (4) beats `SW4`'s root cost (8), making `SW3`'s port the **DP** and `SW4`'s Gi0/2 **Blocking/Discarding**.",
+    "`SW1` is the root switch (lowest priority 4096). `SW2` and `SW3` each have a root cost of 4 (one 1-Gbps link from `SW1`). `SW4` receives a BPDU advertising cost 4 from `SW2` on Gi0/1 (total cost 4 + 4 = 8) and a BPDU advertising cost 4 from `SW3` on Gi0/2 (total cost 4 + 4 = 8). Because the costs tie at 8, `SW4` compares the neighbor BIDs: `SW2` (`32768.0200.0002.0002`) is lower than `SW3` (`32768.0200.0003.0003`), so `SW4` chooses **Gi0/1 as its RP**. On the `SW3`-`SW4` segment, `SW3`'s advertised root cost (4) beats `SW4`'s root cost (8), making `SW3`'s port the **DP** and `SW4`'s Gi0/2 **Blocking/Discarding**.",
     "Trace STP in 3 steps: (1) Elect Root Switch (lowest BID), (2) Elect 1 Root Port per nonroot switch (lowest root path cost; tiebreak on neighbor BID), (3) Elect 1 Designated Port per segment (lowest advertised root cost; tiebreak on sender BID).",
-    []
+    ["show spanning-tree", "show spanning-tree root"],
+    {
+      topology: `  [SW1: BID 4096.0200.0001.0001 (ROOT)]
+       | (1 Gbps)              | (1 Gbps)
+  [SW2: 32768..0002]      [SW3: 32768..0003]
+       | (1 Gbps)              | (1 Gbps)
+       +--- Gi0/1 [SW4: 32768..0004] Gi0/2 ---+`
+    }
   ),
   c09.s(
     "STP", "Hard",
@@ -1851,7 +1858,7 @@ const q09 = [
     ],
     "RSTP achieves sub-second convergence by distinguishing link media types. When a link operates in **full-duplex** mode, RSTP knows it is a direct **Point-to-Point** connection between two devices (not a shared hub) and can actively handshake with the neighbor switch to place a new Designated Port into Forwarding immediately without waiting for Forward Delay timers. Half-duplex ports are assumed to be connected to a hub (**Shared** port type) and must use slower timer-based transitions.",
     "RSTP link types: Full-duplex = **Point-to-Point** (fast handshake convergence); Half-duplex = **Shared** (hub); Access/PortFast = **Point-to-Point Edge**.",
-    []
+    ["show spanning-tree", "show spanning-tree summary"]
   ),
   c09.s(
     "STP", "Hard",
@@ -1864,7 +1871,7 @@ const q09 = [
     ],
     "In classic 802.1D STP, when a switch stops receiving Hello BPDUs from the root switch without a physical link-down event, it waits **MaxAge (20 seconds)** before declaring the current root path invalid. It then moves the replacement port from Blocking into **Listening (15 seconds)** and **Learning (15 seconds)** before reaching **Forwarding**, taking a total of \(20 + 15 + 15 = 50\) seconds.",
     "802.1D max convergence = 50s: MaxAge (20s) + Listening (15s) + Learning (15s).",
-    []
+    ["show spanning-tree", "show spanning-tree summary"]
   ),
   c09.s(
     "STP", "Hard",

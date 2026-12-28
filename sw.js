@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ccna-prep-v97';
+const CACHE_NAME = 'ccna-prep-v98';
 const NETWORK_TIMEOUT_MS = 3000;
 const ASSETS = [
   '/',
@@ -43,6 +43,7 @@ const ASSETS = [
   '/assets/js/qb/chapters/v2p1.js',
   '/assets/js/qb/chapters/v2p2.js',
   '/assets/js/qb/chapters/v11_elite.js',
+  '/assets/js/qb/chapters/v20_blueprint.js',
   '/assets/js/guide-ui.js',
   '/assets/js/guide/index.js',
   '/assets/js/guide/v1p1.js',

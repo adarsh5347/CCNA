@@ -234,11 +234,11 @@ async function runBrowserTests() {
     // Wait for idle lazy bank hydration
     let hydrated = false;
     for (let i = 0; i < 40; i++) {
-      hydrated = await cdp.evaluate(`Boolean(window.state && Array.isArray(window.state.bank) && window.state.bank.length === 680 && window.setPage)`);
+      hydrated = await cdp.evaluate(`Boolean(window.state && Array.isArray(window.state.bank) && window.state.bank.length === 740 && window.setPage)`);
       if (hydrated) break;
       await sleep(150);
     }
-    assert(hydrated, "state.bank did not asynchronously hydrate to 680 questions");
+    assert(hydrated, "state.bank did not asynchronously hydrate to 740 questions");
 
     // Verify 0 eager requests for route-lazy modules on initial above-the-fold Home boot
     const LAZY_ROUTE_MODULES = ["topology.js", "cli.js", "subnetting.js", "videos.js", "videos-ui.js", "labs.js", "labs-ui.js"];
@@ -247,8 +247,8 @@ async function runBrowserTests() {
     console.log("[browser] PASS: 0 eager requests for topology/cli/subnetting/videos/labs on initial Home boot.");
 
     const homeStats = await cdp.evaluate(`document.getElementById("bankStats")?.textContent || ""`);
-    assert(homeStats.includes("680") && homeStats.includes("100%"), `Unexpected #bankStats text: ${homeStats}`);
-    console.log("[browser] PASS: Lazy bank boot (bank-meta preload + idle hydration to 680 questions).");
+    assert(homeStats.includes("740") && homeStats.includes("100%"), `Unexpected #bankStats text: ${homeStats}`);
+    console.log("[browser] PASS: Lazy bank boot (bank-meta preload + idle hydration to 740 questions).");
 
     // Verify on-demand lazy hydration for all 4 route bundles
     const lazyHydrate = await cdp.evaluate(`
@@ -484,6 +484,74 @@ async function runBrowserTests() {
     assert(wave6Check.bookmarkedState && wave6Check.coachHasBookmarkBtn && wave6Check.bookmarkSessionActive, `Question bookmark workflow failed: ${JSON.stringify(wave6Check)}`);
     assert(wave6Check.radarCards >= 1 && wave6Check.topicDrillStarted, `Topic Radar / Topic Drill failed: ${JSON.stringify(wave6Check)}`);
     console.log("[browser] PASS: Distractor strike-through, Question Bookmarks deck, and Analytics Topic Radar + Laser Drill verified.");
+
+    // Test Wave 7: CCNA 200-301 v2.0 (Feb 3, 2027) Bank, 5-Domain Exam Weighting, Section Quiz Filters, PCAP/AI Exhibits & v2.0 Drill
+    const wave7Check = await cdp.evaluate(`
+      (async () => {
+        const qe = await import("/assets/js/quiz-engine.js?v=83");
+        const v2Questions = window.state.bank.filter(q => q.v2New);
+        const pcapCount = v2Questions.filter(q => Boolean(q.packet)).length;
+        const aiCount = v2Questions.filter(q => Boolean(q.aiOutput)).length;
+
+        // 1. Verify v2.0 5-domain 120-question exam weighting (30/30/24/24/12)
+        const v2Exam = qe.examSelection("v2");
+        const v2Dist = {};
+        v2Exam.forEach(q => { v2Dist[q.v2Domain] = (v2Dist[q.v2Domain] || 0) + 1; });
+
+        // 2. Verify startV2DrillSession renders v2.0 objective badge and AI/PCAP exhibits cleanly
+        window.startV2DrillSession(20);
+        const drillActive = window.state.session?.questions?.length === 20 && window.state.session.questions.every(q => q.v2New);
+        const hasV2Badge = Boolean(document.querySelector("#questionArea .q-badge-v2"));
+
+        // Render an AI evaluation question and a PCAP question to verify exhibit DOM
+        const aiQ = v2Questions.find(q => q.aiOutput);
+        window.state.session.questions[0] = aiQ;
+        window.state.session.idx = 0;
+        qe.renderQuestion();
+        const hasAiExhibit = Boolean(document.querySelector("#questionArea .exam-exhibit-ai"));
+
+        const pcapQ = v2Questions.find(q => q.packet);
+        window.state.session.questions[0] = pcapQ;
+        qe.renderQuestion();
+        const hasPcapExhibit = Boolean(document.querySelector("#questionArea .exam-exhibit-packet"));
+
+        // 3. Verify Section Quiz Difficulty + Pool filtering
+        window.setPage("home");
+        document.querySelectorAll("#domainChecks .qdomain").forEach(cb => { cb.checked = true; });
+        const diffSel = document.getElementById("quizDifficulty");
+        const poolSel = document.getElementById("quizFocusPool");
+        if (diffSel) diffSel.value = "Hard";
+        if (poolSel) poolSel.value = "v2new";
+        qe.startSession("quiz");
+        const filteredSessionOk = window.state.session?.questions?.length > 0 &&
+          window.state.session.questions.every(q => q.difficulty === "Hard" && q.v2New);
+
+        return {
+          v2Count: v2Questions.length,
+          pcapCount,
+          aiCount,
+          v2ExamLen: v2Exam.length,
+          v2Dist,
+          drillActive,
+          hasV2Badge,
+          hasAiExhibit,
+          hasPcapExhibit,
+          filteredSessionOk
+        };
+      })()
+    `);
+    assert(wave7Check.v2Count === 60 && wave7Check.pcapCount >= 5 && wave7Check.aiCount >= 3, `CCNA v2.0 question pack counts failed: ${JSON.stringify(wave7Check)}`);
+    assert(
+      wave7Check.v2ExamLen === 120 &&
+      wave7Check.v2Dist["Network Infrastructure and Connectivity"] === 30 &&
+      wave7Check.v2Dist["Switching and Network Access"] === 30 &&
+      wave7Check.v2Dist["IP Routing"] === 24 &&
+      wave7Check.v2Dist["Network Services and Security"] === 24 &&
+      wave7Check.v2Dist["AI, Network Operations and Management"] === 12,
+      `CCNA v2.0 5-domain exam weighting mismatch: ${JSON.stringify(wave7Check.v2Dist)}`
+    );
+    assert(wave7Check.drillActive && wave7Check.hasV2Badge && wave7Check.hasAiExhibit && wave7Check.hasPcapExhibit && wave7Check.filteredSessionOk, `CCNA v2.0 drill/exhibit/filter check failed: ${JSON.stringify(wave7Check)}`);
+    console.log("[browser] PASS: CCNA 200-301 v2.0 (Feb 3) 60-Q pack, 5-domain exam weighting (30/30/24/24/12), PCAP/AI exhibits & filters verified.");
 
     assert(cdp.consoleErrors.length === 0, `Unexpected console errors: ${JSON.stringify(cdp.consoleErrors)}`);
     assert(cdp.pageExceptions.length === 0, `Unexpected page exceptions: ${JSON.stringify(cdp.pageExceptions)}`);

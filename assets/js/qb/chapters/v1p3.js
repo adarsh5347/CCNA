@@ -473,7 +473,12 @@ const q21 = [
     ],
     "In `show ip ospf neighbor`, the `State` column displays `<neighbor-state>/<neighbor-DR-role>`. On broadcast networks, the second part is `DR`, `BDR`, or `DROTHER`. On network types that do not elect a DR or BDR—such as `point-to-point`—the router displays a hyphen (`FULL/ -`) to indicate no DR role applies.",
     "`FULL/ -` in `show ip ospf neighbor` = no DR/BDR election on this link (e.g., point-to-point network type).",
-    ["show ip ospf neighbor", "show ip ospf interface brief"]
+    ["show ip ospf neighbor", "show ip ospf interface brief"],
+    {
+      cli: `R1# show ip ospf neighbor
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+2.2.2.2           0   FULL/  -        00:00:37    10.0.12.2       GigabitEthernet0/0`
+    }
   ),
   c21.s(
     "OSPF",
@@ -560,7 +565,13 @@ const q21 = [
     ],
     "OSPF requires every router in the routing domain to have a unique 32-bit Router ID so Type 1 LSAs and SPF tree nodes can be uniquely identified. If two directly connected routers use the same Router ID, they reject each other's Hello packets, log `%OSPF-4-DUP_RTRID_NBR`, and refuse to form a neighbor relationship. Assigning a distinct `router-id` and running `clear ip ospf process` resolves the conflict.",
     "Duplicate RIDs between direct neighbors = empty `show ip ospf neighbor` + `%OSPF-4-DUP_RTRID_NBR` syslog.",
-    ["router-id", "clear ip ospf process", "show ip ospf"]
+    ["router-id", "clear ip ospf process", "show ip ospf"],
+    {
+      cli: `%OSPF-4-DUP_RTRID_NBR: OSPF detected duplicate router-id 10.0.0.1 from 10.1.12.2 on interface GigabitEthernet0/1
+
+R1# show ip ospf neighbor
+(empty)`
+    }
   ),
   c21.m(
     "OSPF",
@@ -1356,7 +1367,13 @@ const q25 = [
     ],
     "In the IPv6 NDP neighbor table (`show ipv6 neighbors`), `REACH` (Reachable) means bidirectional reachability was positively confirmed within the last reachable time window (default 30 seconds). Once that timer expires without positive confirmation, the entry moves to `STALE`—meaning IOS still retains and uses the cached MAC address if a packet needs to be sent, at which point it verifies reachability (`DELAY` -> `PROBE`).",
     "In `show ipv6 neighbors`: `INCMP` = waiting for NA reply; `REACH` = recently verified reachable; `STALE` = cached MAC older than 30s but still usable.",
-    ["show ipv6 neighbors"]
+    ["show ipv6 neighbors"],
+    {
+      cli: `R1# show ipv6 neighbors
+IPv6 Address                              Age Link-layer Addr State Interface
+2001:DB8:1:1::50                            0 0050.7966.6801  REACH Gi0/0
+2001:DB8:1:1::51                            4 0050.7966.6802  STALE Gi0/0`
+    }
   ),
   c25.s(
     "IPv6 routing",
@@ -1384,7 +1401,14 @@ const q25 = [
     ],
     "Before Cisco IOS installs a static IPv6 route (`S`) into `show ipv6 route`, two conditions must be met: (1) `ipv6 unicast-routing` must be enabled globally, and (2) the local outgoing interface must be `up/up` (or the specified next-hop IPv6 address must be resolvable through an active route in the IPv6 routing table).",
     "If a static route is in `running-config` but missing from `show ipv6 route`, check: (1) `ipv6 unicast-routing`, (2) `show ipv6 interface brief` (is the egress interface up/up?), and (3) is the next-hop IP in a known connected/routed subnet?",
-    ["show ipv6 route", "show ipv6 interface brief"]
+    ["show ipv6 route", "show ipv6 interface brief"],
+    {
+      cli: `R1# show running-config | include ipv6 route
+ipv6 route 2001:DB8:10::/64 2001:DB8:1:12::2
+
+R1# show ipv6 route static
+(no static routes installed)`
+    }
   )
 ];
 

@@ -39,6 +39,15 @@ async function ensureSearchIndex() {
       run: () => _handlers.startSession?.("study")
     },
     {
+      id: "act-v2-drill",
+      category: "actions",
+      badge: "v2.0 New",
+      title: "CCNA 200-301 v2.0 (Feb 3) New Topics Drill",
+      meta: "OSPFv3, Agentic AI, PCAP, SFTP/SCP, TACACS+, Storm Control & RA Guard",
+      keywords: "v2 v2.0 feb 3 ospfv3 ai agentic pcap sftp scp tacacs storm control ra guard new blueprint",
+      run: () => window.startV2DrillSession?.(20)
+    },
+    {
       id: "act-bookmarks",
       category: "actions",
       badge: "Action",

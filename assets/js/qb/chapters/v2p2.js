@@ -225,7 +225,7 @@ const q12 = [
     ],
     "The three primary FHRP options are HSRP (Cisco-proprietary, active/standby), VRRP (IETF RFC 5798 standard, active/standby), and GLBP (Cisco-proprietary, active/active load balancing per host).",
     "HSRP = Cisco active/standby; VRRP = IETF standard active/standby; GLBP = Cisco active/active.",
-    []
+    ["show standby brief", "show vrrp brief"]
   ),
   c12f.s(
     "FHRP",
@@ -239,7 +239,7 @@ const q12 = [
     ],
     "During an HSRP failover, end hosts require zero changes because their default gateway remains the virtual IP (10.1.10.1) and their ARP entry remains the virtual MAC (VMAC1). The new active router (R2) sends a broadcast gratuitous ARP frame with VMAC1 as the source MAC so LAN switches immediately re-learn VMAC1 on the switch ports leading toward R2.",
     "HSRP failover is completely transparent to hosts (same VIP, same VMAC); switches learn the new path via gratuitous ARP.",
-    []
+    ["show standby brief", "show vrrp brief"]
   ),
   c12f.s(
     "FHRP",
@@ -253,7 +253,7 @@ const q12 = [
     ],
     "Because HSRP operates in an active/standby model per group/subnet, all hosts in a single HSRP group send traffic through the one active router. By making R1 active for Subnet/VLAN 10 and R2 active for Subnet/VLAN 20 (or using multiple HSRP groups), both routers and uplinks actively forward traffic while backing each other up.",
     "HSRP load balances per subnet/VLAN (or via multiple HSRP groups), whereas GLBP load balances per host within a single subnet.",
-    []
+    ["show standby brief", "show vrrp brief"]
   ),
   c12s.s(
     "SNMP",
@@ -267,7 +267,7 @@ const q12 = [
     ],
     "Every SNMP agent maintains a Management Information Base (MIB), which organizes thousands of operational, status, and counter variables into a standardized tree hierarchy of Object IDs (OIDs).",
     "Agent = software on the router/switch; MIB = database of OIDs on the device; Manager/NMS = central management server.",
-    []
+    ["show snmp", "show snmp user"]
   ),
   c12s.s(
     "SNMP",
@@ -295,7 +295,7 @@ const q12 = [
     ],
     "SNMP Traps and Informs both allow an SNMP agent on a router or switch to proactively notify the NMS when a threshold or state change occurs. While Traps are 'fire-and-forget' UDP messages, Informs add application-layer reliability over UDP by requiring the NMS to return an SNMP Response acknowledgment (retransmitting on timeout).",
     "Trap = unacknowledged ('fire and forget'); Inform = acknowledged by the NMS (reliable, higher overhead).",
-    []
+    ["show snmp", "show snmp user"]
   ),
   c12s.s(
     "SNMP",
@@ -309,7 +309,7 @@ const q12 = [
     ],
     "In SNMPv1 and SNMPv2c, the read-only (RO) community string permits read operations (Get, GetNext, GetBulk), whereas the read-write (RW) community string permits both read operations (Get) and write operations (Set).",
     "RW community string works for BOTH Get and Set; RO community string works ONLY for Get.",
-    []
+    ["show snmp", "show snmp user"]
   ),
   c12s.s(
     "SSH/TFTP",
@@ -323,7 +323,7 @@ const q12 = [
     ],
     "In FTP active mode, the client sends a PORT command and the server initiates a new inbound TCP data connection to the client—which enterprise firewalls typically block. In FTP passive mode, the client sends a PASV command, the server replies with an IP and ephemeral port, and the client initiates the outbound TCP data connection through the firewall.",
     "Active mode = Server initiates TCP data connection to client; Passive mode (PASV) = Client initiates TCP data connection to server.",
-    []
+    ["show ip ssh", "show ssh"]
   ),
   c12s.s(
     "SSH/TFTP",
@@ -390,7 +390,7 @@ const q12 = [
     ],
     "SNMPv3 eliminates clear-text community strings and introduces three core security capabilities: message integrity (ensuring packets are not tampered with in transit), authentication (verifying identity via username and hashed password), and encryption/privacy (hiding payload contents from eavesdroppers).",
     "SNMPv3 security = Integrity + Authentication (hashed password) + Encryption (Privacy).",
-    []
+    ["show snmp", "show snmp user"]
   ),
   c12s.d(
     "SSH/TFTP",
@@ -404,7 +404,7 @@ const q12 = [
     ],
     "In FTPS explicit mode, the client connects to standard TCP port 21 and explicitly requests TLS encryption using the `FTP AUTH` command on the control connection, followed by establishing the data connection and issuing `FTP AUTH` to secure the data channel. (By contrast, implicit mode requires TLS from the start on ports 990 and 989.)",
     "FTPS Explicit = connect on port 21, then issue `FTP AUTH` to start TLS; FTPS Implicit = immediate TLS on ports 990 (control) and 989 (data).",
-    []
+    ["show ip ssh", "show ssh"]
   ),
   c12s.t(
     "SSH/TFTP",
@@ -1187,15 +1187,15 @@ const q16 = [
   c16.s(
     "Controllers",
     "Hard",
-    "Why is implementing an application like Path Trace (which maps the exact hop-by-hop forwarding path and ACL decisions between two IP hosts) much simpler using a Cisco controller (APIC-EM or DNA Center) than writing a standalone script against traditional devices?",
+    "Why is implementing an application like Path Trace (which maps the exact hop-by-hop forwarding path and ACL decisions between two IP hosts) much simpler using a Cisco controller (APIC-EM or Catalyst Center (DNA Center)) than writing a standalone script against traditional devices?",
     "One northbound API call passes the flow parameters to the controller so it can analyze its centralized topology database and return the path",
     [
       ["The controller sends thousands of live ICMP echo broadcast packets across all VLANs and waits for every switch ASIC to reply with an SNMP Trap", "Path Trace does not flood live broadcasts; the controller calculates the forwarding path by analyzing its collected topology, routing, MAC, and ACL data."],
       ["Traditional devices do not store IP routing tables or MAC address tables locally, so only a controller has access to forwarding information", "Traditional routers and switches do store their own tables locally, but without a controller your script would have to poll every device and reconstruct the path logic itself."],
-      ["Path Trace requires replacing all enterprise routers with OpenFlow switches because traditional routers cannot report their ACL configurations", "Both APIC-EM and DNA Center support Path Trace across traditional Cisco routers and switches using their existing tables and configurations."]
+      ["Path Trace requires replacing all enterprise routers with OpenFlow switches because traditional routers cannot report their ACL configurations", "Both APIC-EM and Catalyst Center (DNA Center) support Path Trace across traditional Cisco routers and switches using their existing tables and configurations."]
     ],
     "Without a controller, a program would need to query every device's running-config, MAC table, ARP table, and routing table and then write complex logic to simulate packet forwarding and ACL matching at each hop. Because the controller already gathers network-wide state and includes built-in path analysis, an app can make one NBI call with the 5-tuple parameters and receive the complete path.",
-    "Built-in controller apps across APIC-EM and DNA Center: Topology Map, Path Trace, Plug and Play (Day 0), and EasyQoS.",
+    "Built-in controller apps across APIC-EM and Catalyst Center (DNA Center): Topology Map, Path Trace, Plug and Play (Day 0), and EasyQoS.",
     []
   ),
   c16.m(
@@ -1221,15 +1221,15 @@ const q16 = [
     "Which two statements accurately describe the OpenDaylight (ODL) controller and Cisco's SDN controller evolution?",
     [
       "OpenDaylight is a Linux Foundation open-source SDN controller supporting southbound protocols like OpenFlow, NETCONF, and OVSDB",
-      "Cisco moved from its commercial OpenDaylight controller toward intent-based controllers like APIC for ACI and DNA Center for SDA"
+      "Cisco moved from its commercial OpenDaylight controller toward intent-based controllers like APIC for ACI and Catalyst Center (DNA Center) for SDA"
     ],
     [
       ["OpenDaylight is a Cisco-proprietary closed-source controller that supports only Telnet and SNMPv1 as its southbound interfaces", "OpenDaylight is a multi-vendor open-source project under the Linux Foundation that supports modern SBIs like OpenFlow and NETCONF."],
-      ["Cisco APIC-EM is the current next-generation replacement for Cisco DNA Center in enterprise Software-Defined Access deployments", "This is backwards: APIC-EM reached end of marketing around 2019, and its features (like Path Trace, EasyQoS, and PnP) were succeeded by Cisco DNA Center."],
+      ["Cisco APIC-EM is the current next-generation replacement for Cisco Catalyst Center (formerly DNA Center) in enterprise Software-Defined Access deployments", "This is backwards: APIC-EM reached end of marketing around 2019, and its features (like Path Trace, EasyQoS, and PnP) were succeeded by Cisco Catalyst Center (formerly DNA Center)."],
       ["OpenFlow switches require no ASIC or TCAM hardware because OpenFlow performs all frame switching inside a Java virtual machine", "OpenFlow defines a standard switch abstraction specifically designed around the match/action capabilities of switch hardware ASICs and TCAMs."]
     ],
-    "OpenDaylight (ODL) emerged as a collaborative Linux Foundation open-source controller supporting OpenFlow as well as NETCONF, PCEP, BGP-LS, and OVSDB. While Cisco initially sold a commercial ODL derivative (Cisco OSC) and an early enterprise controller (APIC-EM), Cisco's strategic focus shifted to Intent-Based Networking (IBN) with APIC for ACI data centers and DNA Center for SDA campuses.",
-    "Controller lineage: OpenDaylight (Linux Foundation open-source) -> Cisco OSC (retired); APIC-EM (retired) -> Cisco DNA Center (current campus IBN); APIC (current ACI data center IBN).",
+    "OpenDaylight (ODL) emerged as a collaborative Linux Foundation open-source controller supporting OpenFlow as well as NETCONF, PCEP, BGP-LS, and OVSDB. While Cisco initially sold a commercial ODL derivative (Cisco OSC) and an early enterprise controller (APIC-EM), Cisco's strategic focus shifted to Intent-Based Networking (IBN) with APIC for ACI data centers and Catalyst Center (DNA Center) for SDA campuses.",
+    "Controller lineage: OpenDaylight (Linux Foundation open-source) -> Cisco OSC (retired); APIC-EM (retired) -> Cisco Catalyst Center (formerly DNA Center) (current campus IBN); APIC (current ACI data center IBN).",
     []
   ),
   c16.d(
@@ -1273,8 +1273,8 @@ const q17 = [
     "In Cisco Software-Defined Access (SDA), how are the terms 'underlay', 'overlay', and 'fabric' defined?",
     "The underlay provides physical links and L3 IP reachability, the overlay tunnels traffic via VXLAN, and the fabric combines both layers",
     [
-      ["The overlay provides physical cabling and IS-IS routing, the underlay uses VXLAN tunnels for endpoints, and the fabric is the DNA Center GUI", "This swaps underlay and overlay: the underlay is the physical/IP foundation, while the overlay is the virtual VXLAN tunneling layer on top."],
-      ["The underlay is the Northbound REST API, the overlay is the Southbound SNMP interface, and the fabric is the Cisco Prime server", "Underlay, overlay, and fabric all sit south of the DNA Center controller to deliver user data across the campus."],
+      ["The overlay provides physical cabling and IS-IS routing, the underlay uses VXLAN tunnels for endpoints, and the fabric is the Catalyst Center (DNA Center) GUI", "This swaps underlay and overlay: the underlay is the physical/IP foundation, while the overlay is the virtual VXLAN tunneling layer on top."],
+      ["The underlay is the Northbound REST API, the overlay is the Southbound SNMP interface, and the fabric is the Cisco Prime server", "Underlay, overlay, and fabric all sit south of the Catalyst Center (DNA Center) controller to deliver user data across the campus."],
       ["The underlay is Layer 2 Spanning Tree Protocol, the overlay is Hot Standby Router Protocol (HSRP), and the fabric is an IPsec site-to-site VPN", "Greenfield SDA routed access designs eliminate STP and HSRP in the underlay and use VXLAN (with LISP) in the overlay."]
     ],
     "In Cisco SDA architecture, the underlay consists of the physical switches, links, and IP connectivity (such as IS-IS routing) between fabric nodes; the overlay consists of the virtual VXLAN tunnels and LISP location mappings that carry endpoint traffic; and the fabric is the union of the underlay and overlay working together.",
@@ -1303,7 +1303,7 @@ const q17 = [
     [
       ["Edge nodes connect to the WAN, Border nodes connect to desktop PCs and IP phones, and Control nodes terminate IPsec VPNs", "This swaps Edge and Border nodes: Fabric Edge nodes are equivalent to access switches connecting endpoints, while Border nodes connect outside the SDA fabric."],
       ["Edge nodes act as spine switches, Border nodes act as leaf switches, and Control nodes act as Top-of-Rack virtual switches", "Spine, leaf, and ToR vSwitch are data center (ACI) roles rather than campus SDA fabric node roles."],
-      ["Edge nodes run Cisco Prime Infrastructure, Border nodes run the DNA Center GUI, and Control nodes supply PoE to wireless APs", "Fabric Edge nodes supply PoE and endpoint access, while DNA Center runs on a dedicated controller appliance."]
+      ["Edge nodes run Cisco Prime Infrastructure, Border nodes run the Catalyst Center (DNA Center) GUI, and Control nodes supply PoE to wireless APs", "Fabric Edge nodes supply PoE and endpoint access, while Catalyst Center (DNA Center) runs on a dedicated controller appliance."]
     ],
     "Cisco SDA defines three primary device roles inside the fabric: Fabric Edge Nodes connect directly to wired endpoints and APs (like access switches); Fabric Border Nodes connect the SDA fabric to external non-SDA networks (such as WAN routers or an ACI data center); and Fabric Control Nodes host the LISP map server database tracking EID-to-RLOC mappings.",
     "Edge = connects endpoints; Border = connects outside the fabric; Control = runs the LISP map server.",
@@ -1312,71 +1312,71 @@ const q17 = [
   c17.s(
     "Controllers",
     "Easy",
-    "Which northbound and southbound interfaces are supported by the Cisco DNA Center controller?",
+    "Which northbound and southbound interfaces are supported by the Cisco Catalyst Center (formerly DNA Center) controller?",
     "A Northbound REST API and Southbound SSH, SNMP, NETCONF, and RESTCONF APIs",
     [
-      ["A Northbound OpenFlow interface and a Southbound OpFlex interface exclusively", "OpenFlow is used by OpenDaylight and OpFlex is used by Cisco APIC in ACI; DNA Center uses a REST NBI and SSH/Telnet/SNMP/NETCONF/RESTCONF SBIs."],
-      ["A Northbound SNMPv2c interface and a Southbound Ansible playbook interface", "SNMP is a southbound protocol from DNA Center to devices, and Ansible is an external configuration management tool, not a DNA Center SBI."],
-      ["A Northbound EIGRP routing interface and a Southbound TFTP file interface", "EIGRP is a routing protocol and TFTP is a file transfer protocol; DNA Center uses REST northbound and SSH/SNMP/NETCONF/RESTCONF southbound."]
+      ["A Northbound OpenFlow interface and a Southbound OpFlex interface exclusively", "OpenFlow is used by OpenDaylight and OpFlex is used by Cisco APIC in ACI; Catalyst Center (DNA Center) uses a REST NBI and SSH/Telnet/SNMP/NETCONF/RESTCONF SBIs."],
+      ["A Northbound SNMPv2c interface and a Southbound Ansible playbook interface", "SNMP is a southbound protocol from Catalyst Center (DNA Center) to devices, and Ansible is an external configuration management tool, not a Catalyst Center (DNA Center) SBI."],
+      ["A Northbound EIGRP routing interface and a Southbound TFTP file interface", "EIGRP is a routing protocol and TFTP is a file transfer protocol; Catalyst Center (DNA Center) uses REST northbound and SSH/SNMP/NETCONF/RESTCONF southbound."]
     ],
-    "Cisco DNA Center exposes a comprehensive Northbound REST API (and web GUI) for humans and automation scripts, and supports both traditional Southbound protocols (Telnet, SSH, SNMP) for legacy devices and modern Southbound programmatic protocols (NETCONF, RESTCONF) for newer IOS-XE platforms.",
-    "DNA Center NBI = REST API; DNA Center SBI = Legacy (Telnet, SSH, SNMP) + Modern (NETCONF, RESTCONF).",
+    "Cisco Catalyst Center (formerly DNA Center) exposes a comprehensive Northbound REST API (and web GUI) for humans and automation scripts, and supports both traditional Southbound protocols (Telnet, SSH, SNMP) for legacy devices and modern Southbound programmatic protocols (NETCONF, RESTCONF) for newer IOS-XE platforms.",
+    "Catalyst Center (DNA Center) NBI = REST API; Catalyst Center (DNA Center) SBI = Legacy (Telnet, SSH, SNMP) + Modern (NETCONF, RESTCONF).",
     []
   ),
   c17.s(
     "Controllers",
     "Medium",
-    "When Cisco DNA Center automatically configures a greenfield (all-new hardware) SDA underlay, why are Spanning Tree Protocol (STP/RSTP) and HSRP no longer needed?",
-    "DNA Center builds a routed access layer using IS-IS over Layer 3 links with each Edge node as the default gateway",
+    "When Cisco Catalyst Center (formerly DNA Center) automatically configures a greenfield (all-new hardware) SDA underlay, why are Spanning Tree Protocol (STP/RSTP) and HSRP no longer needed?",
+    "Catalyst Center (DNA Center) builds a routed access layer using IS-IS over Layer 3 links with each Edge node as the default gateway",
     [
-      ["DNA Center places all switch ports into a single flat Layer 2 VLAN and uses VTP pruning to block broadcast loops", "A greenfield SDA underlay uses Layer 3 routed links between all switches rather than Layer 2 trunks, eliminating Layer 2 loops and STP."],
-      ["DNA Center disables all redundant physical links between access and distribution switches so only a single path exists", "SDA keeps redundant physical links between switches and uses the IS-IS routing protocol to route across all links without STP blocking."],
-      ["DNA Center requires every connected desktop PC to run OSPF and BGP directly with the campus WAN edge routers", "End-user PCs still use a standard default gateway IP address, which is hosted directly on their connected Fabric Edge node (anycast gateway)."]
+      ["Catalyst Center (DNA Center) places all switch ports into a single flat Layer 2 VLAN and uses VTP pruning to block broadcast loops", "A greenfield SDA underlay uses Layer 3 routed links between all switches rather than Layer 2 trunks, eliminating Layer 2 loops and STP."],
+      ["Catalyst Center (DNA Center) disables all redundant physical links between access and distribution switches so only a single path exists", "SDA keeps redundant physical links between switches and uses the IS-IS routing protocol to route across all links without STP blocking."],
+      ["Catalyst Center (DNA Center) requires every connected desktop PC to run OSPF and BGP directly with the campus WAN edge routers", "End-user PCs still use a standard default gateway IP address, which is hosted directly on their connected Fabric Edge node (anycast gateway)."]
     ],
-    "In a greenfield SDA deployment, DNA Center configures a routed access layer design: every switch acts as a Layer 3 switch, every inter-switch link is a Layer 3 routed link running the IS-IS routing protocol (eliminating Layer 2 loops and STP/RSTP), and every Fabric Edge switch acts as the default gateway for its attached endpoints (eliminating HSRP between distribution switches).",
+    "In a greenfield SDA deployment, Catalyst Center (DNA Center) configures a routed access layer design: every switch acts as a Layer 3 switch, every inter-switch link is a Layer 3 routed link running the IS-IS routing protocol (eliminating Layer 2 loops and STP/RSTP), and every Fabric Edge switch acts as the default gateway for its attached endpoints (eliminating HSRP between distribution switches).",
     "Greenfield SDA Underlay = Routed Access Layer (L3 switches + L3 links + IS-IS routing = NO STP and NO HSRP!).",
     []
   ),
   c17.s(
     "Controllers",
     "Medium",
-    "Why does Cisco recommend manually configuring the SDA underlay (rather than letting DNA Center automate the underlay configuration) when deploying SDA on existing switches that are already carrying live production traffic?",
+    "Why does Cisco recommend manually configuring the SDA underlay (rather than letting Catalyst Center (DNA Center) automate the underlay configuration) when deploying SDA on existing switches that are already carrying live production traffic?",
     "Because automated underlay provisioning could overwrite existing configurations and disrupt live production network traffic",
     [
-      ["Because DNA Center's Southbound interface only supports wireless access points and cannot configure wired Catalyst switches", "DNA Center fully configures wired Catalyst switches in greenfield deployments via its southbound interfaces."],
+      ["Because Catalyst Center (DNA Center)'s Southbound interface only supports wireless access points and cannot configure wired Catalyst switches", "Catalyst Center (DNA Center) fully configures wired Catalyst switches in greenfield deployments via its southbound interfaces."],
       ["Because existing switches cannot use VXLAN in hardware and must have their ASICs replaced with software virtual switches", "Existing switches used for SDA must already be on the SDA hardware compatibility list (such as Catalyst 3650/3850/9000 with capable ASICs)."],
-      ["Because DNA Center cannot run on-premises when existing switches are present and must be replaced by Cisco Prime Infrastructure", "DNA Center is required for SDA operation in both brownfield (existing gear) and greenfield (new gear) deployments."]
+      ["Because Catalyst Center (DNA Center) cannot run on-premises when existing switches are present and must be replaced by Cisco Prime Infrastructure", "Catalyst Center (DNA Center) is required for SDA operation in both brownfield (existing gear) and greenfield (new gear) deployments."]
     ],
     "When migrating an existing production campus (brownfield) to SDA, the switches must first be verified against the SDA hardware and software compatibility lists (for example, Catalyst 9300/9400/9500 and 3850/3650 are supported as edge nodes, whereas 2960X/XR are not). Engineers manually configure the underlay on live production switches so automated provisioning does not accidentally disrupt active traffic.",
-    "Brownfield (existing production gear) = check compatibility list + configure underlay manually; Greenfield (new gear) = DNA Center automates underlay.",
+    "Brownfield (existing production gear) = check compatibility list + configure underlay manually; Greenfield (new gear) = Catalyst Center (DNA Center) automates underlay.",
     []
   ),
   c17.s(
     "Controllers",
     "Medium",
-    "How do Cisco SDA and DNA Center use Scalable Groups and Scalable Group Tags (SGTs) to overcome the maintenance problems of traditional IP-based Access Control Lists (ACLs)?",
-    "DNA Center and ISE assign users to Scalable Groups and enforce SGT-to-SGT matrix policies via VXLAN headers instead of IPs",
+    "How do Cisco SDA and Catalyst Center (DNA Center) use Scalable Groups and Scalable Group Tags (SGTs) to overcome the maintenance problems of traditional IP-based Access Control Lists (ACLs)?",
+    "Catalyst Center (DNA Center) and ISE assign users to Scalable Groups and enforce SGT-to-SGT matrix policies via VXLAN headers instead of IPs",
     [
-      ["DNA Center automatically converts every user's MAC address into a 500-line numbered standard IPv4 ACL on every router interface", "SDA replaces complex IP-based ACLs with group-based policies using Scalable Group Tags (SGTs) carried in the VXLAN header."],
+      ["Catalyst Center (DNA Center) automatically converts every user's MAC address into a 500-line numbered standard IPv4 ACL on every router interface", "SDA replaces complex IP-based ACLs with group-based policies using Scalable Group Tags (SGTs) carried in the VXLAN header."],
       ["SGTs are 3-bit QoS markings placed inside the 802.1Q CoS field to prioritize voice packets over FTP file transfers", "3-bit markings in the 802.1Q header are Class of Service (CoS) bits for QoS, whereas SGTs identify security groups in the VXLAN header."],
       ["Scalable Groups require each department to be physically cabled to a separate air-gapped switch stack with no uplinks", "SDA allows endpoints in different Scalable Groups to connect to any Fabric Edge port while enforcing group-to-group access policies across the fabric."]
     ],
-    "Traditional IP ACLs grow long, overlapping, and risky to edit or remove over time because one ACE may serve multiple historical requirements. In SDA, DNA Center works with Cisco Identity Services Engine (ISE) to assign authenticated users to Scalable Groups (each with an SGT). Engineers simply click permit/deny cells in a group-to-group matrix, and the fabric carries source and destination SGTs (and VNIDs) inside the VXLAN header.",
-    "SDA Security = DNA Center + Cisco ISE + Scalable Group Tags (SGTs) carried in the VXLAN header (topology- and IP-independent).",
+    "Traditional IP ACLs grow long, overlapping, and risky to edit or remove over time because one ACE may serve multiple historical requirements. In SDA, Catalyst Center (DNA Center) works with Cisco Identity Services Engine (ISE) to assign authenticated users to Scalable Groups (each with an SGT). Engineers simply click permit/deny cells in a group-to-group matrix, and the fabric carries source and destination SGTs (and VNIDs) inside the VXLAN header.",
+    "SDA Security = Catalyst Center (DNA Center) + Cisco ISE + Scalable Group Tags (SGTs) carried in the VXLAN header (topology- and IP-independent).",
     []
   ),
   c17.s(
     "Controllers",
     "Medium",
-    "Which network management capabilities are shared by BOTH traditional management platforms (such as Cisco Prime Infrastructure) AND Cisco DNA Center?",
+    "Which network management capabilities are shared by BOTH traditional management platforms (such as Cisco Prime Infrastructure) AND Cisco Catalyst Center (formerly DNA Center)?",
     "Device discovery, topology mapping, wired/wireless management, Day 0/1/N lifecycle provisioning, and SWIM image updates",
     [
-      ["Full configuration and operation of Cisco Software-Defined Access (SDA) VXLAN fabrics and Scalable Group Tags", "Only Cisco DNA Center acts as the controller for SDA fabrics; traditional platforms like Cisco Prime Infrastructure do not support SDA."],
-      ["Encrypted Traffic Analysis (ETA), Network Time Travel client playback, and Path Trace with hop-by-hop ACL permit/deny analysis", "Encrypted Traffic Analysis, Network Time Travel, Device/Client 360, and ACL-aware Path Trace are advanced capabilities unique to Cisco DNA Center."],
-      ["Replacing all switch ASICs with centralized controller software forwarding so switches no longer need IOS images", "Both Prime Infrastructure and DNA Center manage IOS images on switches via SWIM, and switches always forward frames in their local ASICs."]
+      ["Full configuration and operation of Cisco Software-Defined Access (SDA) VXLAN fabrics and Scalable Group Tags", "Only Cisco Catalyst Center (formerly DNA Center) acts as the controller for SDA fabrics; traditional platforms like Cisco Prime Infrastructure do not support SDA."],
+      ["Encrypted Traffic Analysis (ETA), Network Time Travel client playback, and Path Trace with hop-by-hop ACL permit/deny analysis", "Encrypted Traffic Analysis, Network Time Travel, Device/Client 360, and ACL-aware Path Trace are advanced capabilities unique to Cisco Catalyst Center (formerly DNA Center)."],
+      ["Replacing all switch ASICs with centralized controller software forwarding so switches no longer need IOS images", "Both Prime Infrastructure and Catalyst Center (DNA Center) manage IOS images on switches via SWIM, and switches always forward frames in their local ASICs."]
     ],
-    "Cisco DNA Center incorporates traditional network management features found in Cisco Prime Infrastructure (PI)—including single-pane-of-glass GUI, discovery/inventory/topology maps (via SNMP, SSH, Telnet, CDP, LLDP), Day 0/1/N lifecycle management, Plug-and-Play, and Software Image Management (SWIM)—while adding SDA controller capabilities and advanced analytics.",
-    "Both PI & DNA Center do: Discovery/Topology, Day 0 PnP, Day 1/N config, SWIM, Wired/Wireless. Only DNA Center does: SDA, Path Trace w/ ACLs, ETA, Time Travel, 360 views.",
+    "Cisco Catalyst Center (formerly DNA Center) incorporates traditional network management features found in Cisco Prime Infrastructure (PI)—including single-pane-of-glass GUI, discovery/inventory/topology maps (via SNMP, SSH, Telnet, CDP, LLDP), Day 0/1/N lifecycle management, Plug-and-Play, and Software Image Management (SWIM)—while adding SDA controller capabilities and advanced analytics.",
+    "Both PI & Catalyst Center (DNA Center) do: Discovery/Topology, Day 0 PnP, Day 1/N config, SWIM, Wired/Wireless. Only Catalyst Center (DNA Center) does: SDA, Path Trace w/ ACLs, ETA, Time Travel, 360 views.",
     []
   ),
   c17.s(
@@ -1400,7 +1400,7 @@ const q17 = [
     "Because VXLAN encapsulates full Layer 2 frames for L2/L3 fabric forwarding and carries VNIDs and SGTs at line rate in switch ASICs",
     [
       ["Because VXLAN encrypts the entire Ethernet frame using a 256-bit IPsec session key, whereas GRE leaves the payload in clear text", "VXLAN is a tunneling encapsulation protocol (not an encryption protocol) that carries VNIDs, SGTs, and the original Layer 2 frame."],
-      ["Because traditional switches cannot route IPv4 packets in hardware and must send all Layer 3 packets to the DNA Center appliance over TCP", "Multilayer switches route IPv4 packets in hardware ASICs; VXLAN is chosen to preserve Layer 2 frames and carry SGT/VNID metadata in hardware."],
+      ["Because traditional switches cannot route IPv4 packets in hardware and must send all Layer 3 packets to the Catalyst Center (DNA Center) appliance over TCP", "Multilayer switches route IPv4 packets in hardware ASICs; VXLAN is chosen to preserve Layer 2 frames and carry SGT/VNID metadata in hardware."],
       ["Because VXLAN eliminates the need for IP addresses in the underlay network by forwarding frames using Spanning Tree Protocol", "VXLAN requires an IP underlay network (carrying VXLAN inside UDP and outer IP headers between RLOC IP addresses)."]
     ],
     "Cisco selected VXLAN for the SDA overlay data plane for three reasons: (1) encapsulating the entire Layer 2 frame supports both Layer 2 switching and Layer 3 routing across the fabric, (2) the VXLAN header provides fields for Virtual Network IDs (VNIDs) and source/destination Scalable Group Tags (SGTs), and (3) modern Catalyst switch ASICs perform VXLAN encapsulation/de-encapsulation in hardware with zero performance penalty.",
@@ -1410,18 +1410,18 @@ const q17 = [
   c17.m(
     "Controllers",
     "Medium",
-    "Which two features are unique to Cisco DNA Center when compared against traditional campus network management tools like Cisco Prime Infrastructure?",
+    "Which two features are unique to Cisco Catalyst Center (formerly DNA Center) when compared against traditional campus network management tools like Cisco Prime Infrastructure?",
     [
       "Encrypted Traffic Analysis (ETA) to detect malware and security threats hidden inside encrypted network flows",
       "Device 360, Client 360, and Network Time Travel for full health dashboards and historical client playback"
     ],
     [
-      ["Discovering network devices via SNMP and CDP/LLDP to render an interactive topology map in the web GUI", "Both Cisco Prime Infrastructure and Cisco DNA Center discover devices and render interactive topology maps."],
-      ["Automating Cisco IOS software image distribution and upgrades using Software Image Management (SWIM)", "Both Cisco Prime Infrastructure and Cisco DNA Center include Software Image Management (SWIM) and Day 0 Plug-and-Play."],
-      ["Requiring engineers to type manual CLI access-list commands on every switch port to filter traffic between user groups", "DNA Center eliminates manual per-box ACL typing by using intent-based Scalable Group Tags (SGTs) and policies."]
+      ["Discovering network devices via SNMP and CDP/LLDP to render an interactive topology map in the web GUI", "Both Cisco Prime Infrastructure and Cisco Catalyst Center (formerly DNA Center) discover devices and render interactive topology maps."],
+      ["Automating Cisco IOS software image distribution and upgrades using Software Image Management (SWIM)", "Both Cisco Prime Infrastructure and Cisco Catalyst Center (formerly DNA Center) include Software Image Management (SWIM) and Day 0 Plug-and-Play."],
+      ["Requiring engineers to type manual CLI access-list commands on every switch port to filter traffic between user groups", "Catalyst Center (DNA Center) eliminates manual per-box ACL typing by using intent-based Scalable Group Tags (SGTs) and policies."]
     ],
-    "While DNA Center shares core lifecycle tools (Discovery, Topology, PnP, SWIM) with Cisco Prime Infrastructure, DNA Center uniquely adds SDA fabric control, EasyQoS, Encrypted Traffic Analysis (ETA), Device 360 / Client 360 health dashboards, Network Time Travel historical timelines, and ACL-aware Path Trace.",
-    "Remember DNA Center's unique differentiators: SDA controller, EasyQoS, Encrypted Traffic Analysis, Device/Client 360, Network Time Travel, and ACL-aware Path Trace.",
+    "While Catalyst Center (DNA Center) shares core lifecycle tools (Discovery, Topology, PnP, SWIM) with Cisco Prime Infrastructure, Catalyst Center (DNA Center) uniquely adds SDA fabric control, EasyQoS, Encrypted Traffic Analysis (ETA), Device 360 / Client 360 health dashboards, Network Time Travel historical timelines, and ACL-aware Path Trace.",
+    "Remember Catalyst Center (DNA Center)'s unique differentiators: SDA controller, EasyQoS, Encrypted Traffic Analysis, Device/Client 360, Network Time Travel, and ACL-aware Path Trace.",
     []
   ),
   c17.m(
@@ -1429,16 +1429,16 @@ const q17 = [
     "Hard",
     "Examine the SDA Scalable Group access policy matrix below:\n- Source Employee -> Dest Employee: N/A | Dest Internet: Permit | Dest Partner: Permit | Dest Guest: Deny\n- Source Guest -> Dest Employee: Deny | Dest Internet: Permit | Dest Partner: Deny | Dest Guest: N/A\nWhich two actions occur when a Guest endpoint tries to send packets to an Employee endpoint versus to the Internet?",
     [
-      "When the Guest endpoint sends packets toward the Internet, DNA Center and ISE verify the Permit policy and allow VXLAN forwarding across the fabric",
-      "When the Guest endpoint sends packets to an Employee endpoint, DNA Center enforces the Deny policy between their SGTs and blocks fabric delivery"
+      "When the Guest endpoint sends packets toward the Internet, Catalyst Center (DNA Center) and ISE verify the Permit policy and allow VXLAN forwarding across the fabric",
+      "When the Guest endpoint sends packets to an Employee endpoint, Catalyst Center (DNA Center) enforces the Deny policy between their SGTs and blocks fabric delivery"
     ],
     [
       ["The ingress Fabric Edge switch must first inspect a 200-line IPv4 extended ACL in software to check whether the Guest IP subnet overlaps with the Employee IP subnet", "SDA enforces security based on source and destination Scalable Group Tags (SGTs) rather than IP subnet ranges in legacy ACLs."],
       ["Removing the Guest-to-Partner Deny rule requires auditing and reordering all Employee ACE sequence numbers so Employee-to-Internet traffic is not accidentally blocked", "Unlike traditional ACLs where rule order and overlapping ACEs make deletions risky, each SGT matrix cell is independent and can be changed safely."],
-      ["The Guest endpoint must first establish a CAPWAP tunnel to Cisco Prime Infrastructure before the fabric can assign its Scalable Group Tag", "DNA Center works with Cisco Identity Services Engine (ISE) to authenticate users and assign SGTs, not Cisco Prime Infrastructure."]
+      ["The Guest endpoint must first establish a CAPWAP tunnel to Cisco Prime Infrastructure before the fabric can assign its Scalable Group Tag", "Catalyst Center (DNA Center) works with Cisco Identity Services Engine (ISE) to authenticate users and assign SGTs, not Cisco Prime Infrastructure."]
     ],
-    "In SDA group-based security, DNA Center integrates with Cisco Identity Services Engine (ISE) to map authenticated users/endpoints to Scalable Group Tags (SGTs). Each cell in the source-to-destination SGT matrix is independent—allowing Guest-to-Internet traffic while blocking Guest-to-Employee traffic without relying on IP subnet ACLs or rule ordering.",
-    "SGT matrix policies are independent cells (no ACL sequence-number dependencies) enforced via DNA Center + Cisco ISE.",
+    "In SDA group-based security, Catalyst Center (DNA Center) integrates with Cisco Identity Services Engine (ISE) to map authenticated users/endpoints to Scalable Group Tags (SGTs). Each cell in the source-to-destination SGT matrix is independent—allowing Guest-to-Internet traffic while blocking Guest-to-Employee traffic without relying on IP subnet ACLs or rule ordering.",
+    "SGT matrix policies are independent cells (no ACL sequence-number dependencies) enforced via Catalyst Center (DNA Center) + Cisco ISE.",
     []
   ),
   c17.d(
@@ -1463,12 +1463,12 @@ const q17 = [
     [
       ["LISP Map Server (Fabric Control Node)", "Control plane database that maps Endpoint Identifiers (EIDs) to fabric edge node Routing Locators (RLOCs)"],
       ["VXLAN (Overlay Data Plane)", "ASIC-accelerated tunneling protocol that encapsulates full Layer 2 frames along with VNIDs and SGTs"],
-      ["IS-IS (Greenfield Underlay)", "Layer 3 routing protocol configured automatically by DNA Center on routed access links between SDA switches"],
-      ["Cisco Identity Services Engine (ISE)", "Security platform that works with DNA Center to identify users and assign them to Scalable Group Tags (SGTs)"],
-      ["Path Trace (DNA Center App)", "Tool that maps the exact hop-by-hop forwarding path between two hosts and evaluates whether ACLs in the path permit or deny the flow"]
+      ["IS-IS (Greenfield Underlay)", "Layer 3 routing protocol configured automatically by Catalyst Center (DNA Center) on routed access links between SDA switches"],
+      ["Cisco Identity Services Engine (ISE)", "Security platform that works with Catalyst Center (DNA Center) to identify users and assign them to Scalable Group Tags (SGTs)"],
+      ["Path Trace (Catalyst Center (DNA Center) App)", "Tool that maps the exact hop-by-hop forwarding path between two hosts and evaluates whether ACLs in the path permit or deny the flow"]
     ],
-    "Cisco SDA combines several protocols and platforms into a cohesive architecture: IS-IS provides underlay IP reachability, LISP provides overlay EID-to-RLOC control plane mapping, VXLAN provides hardware-accelerated overlay data plane tunneling with SGTs, ISE provides identity-to-SGT mapping, and DNA Center provides centralized orchestration and apps like Path Trace.",
-    "Keep the SDA protocol stack straight: Underlay = IS-IS; Overlay Control = LISP; Overlay Data = VXLAN; Identity/SGT = ISE; Controller = DNA Center.",
+    "Cisco SDA combines several protocols and platforms into a cohesive architecture: IS-IS provides underlay IP reachability, LISP provides overlay EID-to-RLOC control plane mapping, VXLAN provides hardware-accelerated overlay data plane tunneling with SGTs, ISE provides identity-to-SGT mapping, and Catalyst Center (DNA Center) provides centralized orchestration and apps like Path Trace.",
+    "Keep the SDA protocol stack straight: Underlay = IS-IS; Overlay Control = LISP; Overlay Data = VXLAN; Identity/SGT = ISE; Controller = Catalyst Center (DNA Center).",
     []
   )
 ];
@@ -1537,7 +1537,7 @@ const q18 = [
   c18.s(
     "REST/JSON",
     "Medium",
-    "Examine the following Cisco DNA Center REST API URI:\n`https://dnac.example.com/dna/intent/api/v1/network-device?hostname=cat_9k_1&role=ACCESS`\nHow are the four components of this URI categorized?",
+    "Examine the following Cisco Catalyst Center (formerly DNA Center) REST API URI:\n`https://dnac.example.com/dna/intent/api/v1/network-device?hostname=cat_9k_1&role=ACCESS`\nHow are the four components of this URI categorized?",
     "`https` is the protocol, `dnac.example.com` is the host, `dna/intent/api/v1/network-device` is the path, and `hostname=cat_9k_1&role=ACCESS` is the query",
     [
       ["`https://dnac.example.com` is the resource path, `dna/intent/api/v1` is the query parameter, and `network-device?hostname=cat_9k_1` is the HTTP verb", "The HTTP verb (such as GET or POST) sits in the HTTP header outside the URI, and the query parameters begin after the `?` character."],
@@ -1551,7 +1551,7 @@ const q18 = [
   c18.s(
     "REST/JSON",
     "Medium",
-    "An engineer uses the Postman API development tool to test a REST `GET` request against Cisco DevNet's sandbox DNA Center (`sandboxdnac2.cisco.com`) and receives status code `200 OK`. Beyond testing API calls interactively, what feature of Postman helps speed up writing a Python automation script?",
+    "An engineer uses the Postman API development tool to test a REST `GET` request against Cisco DevNet's sandbox Catalyst Center (DNA Center) (`sandboxdnac2.cisco.com`) and receives status code `200 OK`. Beyond testing API calls interactively, what feature of Postman helps speed up writing a Python automation script?",
     "Postman can generate ready-to-copy Python code snippets for the tested REST API call to paste in scripts",
     [
       ["Postman acts as an agent on Cisco IOS switches to replace SSH and NETCONF with proprietary Postman tunnels", "Postman is a client-side API development environment tool that runs on the engineer's workstation, not an agent installed on switches."],
@@ -1624,7 +1624,7 @@ const q18 = [
   c18.s(
     "REST/JSON",
     "Hard",
-    "Examine the JSON response from a Cisco DNA Center REST API call shown in the exhibit. Which statement accurately identifies the keys, values, and data types in this JSON structure?",
+    "Examine the JSON response from a Cisco Catalyst Center (formerly DNA Center) REST API call shown in the exhibit. Which statement accurately identifies the keys, values, and data types in this JSON structure?",
     "`\"response\"` is a key with a nested object value, `\"ACCESS\"` is a string value for `\"role\"`, and `41` is a numeric value for `\"interfaceCount\"`",
     [
       ["`\"response\"` is a JSON array, `\"role\"` is a text value for the key `\"ACCESS\"`, and `41` is an invalid syntax error because all JSON values must be in quotes", "In `\"role\": \"ACCESS\"`, the string before the colon (`\"role\"`) is the key and `\"ACCESS\"` is the value; numeric values like `41` do not use quotes in JSON."],
@@ -1784,7 +1784,7 @@ const q19 = [
     [
       ["Puppet requires replacing the Cisco IOS image with Linux Ubuntu, whereas Chef uses TFTP to push configurations without an agent", "Chef requires an on-device Chef client (limiting its use on Cisco gear), while Puppet supports an external proxy agent over SSH."],
       ["Puppet uses OpenFlow to bypass Cisco IOS completely, whereas Ansible requires installing a Python agent inside every switch's TCAM", "Ansible is completely agentless on network devices (running on a control node over SSH/NETCONF), and Puppet uses HTTP/REST to an internal or external proxy agent."],
-      ["All three tools require a Cisco DNA Center appliance in the middle because none of them can communicate with Cisco IOS directly", "Ansible (via SSH/NETCONF) and Puppet (via internal agent or external SSH proxy agent) can manage Cisco IOS devices directly without DNA Center."]
+      ["All three tools require a Cisco Catalyst Center (formerly DNA Center) appliance in the middle because none of them can communicate with Cisco IOS directly", "Ansible (via SSH/NETCONF) and Puppet (via internal agent or external SSH proxy agent) can manage Cisco IOS devices directly without Catalyst Center (DNA Center)."]
     ],
     "Chef requires an on-device Chef client agent, which many Cisco network OSs do not support. Puppet supports both an on-device agent (where supported) and an 'agentless' proxy mode where an external Puppet agent on a Linux host pulls the manifest from the Puppet Master via HTTP/REST and configures the Cisco router over SSH. Ansible is natively agentless, pushing configs directly from the control node over SSH or NETCONF.",
     "Cisco device support ranking: Ansible (natively agentless via SSH/NETCONF) & Puppet (internal agent or external SSH proxy agent) > Chef (requires on-device agent).",

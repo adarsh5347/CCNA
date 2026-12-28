@@ -375,6 +375,7 @@ export function renderStudyCoachDeck() {
         <p class="coach-action-reason">${safeHTML(rec.reason)}</p>
         <div class="coach-action-row">
           <button type="button" id="btnCoachPrimaryAction" class="btn btn-primary coach-primary-btn" data-coach-action="${safeHTML(rec.action)}" data-coach-meta="${safeHTML(String(rec.meta ?? ""))}">${safeHTML(rec.ctaLabel)}</button>
+          <button type="button" id="btnCoachV2Drill" class="btn btn-secondary coach-secondary-btn">v2.0 Feb 3 Drill</button>
           ${bookmarkCount > 0 ? `<button type="button" id="btnCoachBookmarks" class="btn btn-secondary coach-secondary-btn">Saved (${bookmarkCount})</button>` : ""}
           ${lastWs ? `<button type="button" id="btnCoachResumeLast" class="btn btn-secondary coach-secondary-btn" data-page="${safeHTML(lastWs.page)}">Resume ${safeHTML(lastWs.label)}</button>` : ""}
         </div>
@@ -477,6 +478,17 @@ export function wireStudyCoachEvents(handlers = {}) {
         }
       } else {
         _coachHandlers.startSession?.("study");
+      }
+      return;
+    }
+
+    const v2Btn = e.target.closest("#btnCoachV2Drill");
+    if (v2Btn) {
+      playNetSound("click");
+      if (typeof _coachHandlers.startV2DrillSession === "function") {
+        _coachHandlers.startV2DrillSession(20);
+      } else if (typeof window.startV2DrillSession === "function") {
+        window.startV2DrillSession(20);
       }
       return;
     }

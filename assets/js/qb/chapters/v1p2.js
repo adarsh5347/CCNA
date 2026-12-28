@@ -859,7 +859,7 @@ const q15 = [
   ),
 
   c15.m("Router CLI", "Medium",
-    "Which two características typically distinguish a Small Office/Home Office (SOHO) router installation from an enterprise router installation?",
+    "Which two characteristics typically distinguish a Small Office/Home Office (SOHO) router installation from an enterprise router installation?",
     ["SOHO routers usually integrate routing, LAN switching, wireless AP, and firewall into one unit", "SOHO routers typically use cable or DSL broadband Internet with VPNs for corporate WAN access"],
     [
       ["SOHO routers require dedicated external CSU/DSU hardware connected via V.35 serial WAN cables", "Leased-line CSU/DSU serial connections are characteristic of traditional enterprise WANs, not SOHO sites."],
@@ -868,7 +868,7 @@ const q15 = [
     ],
     "A SOHO deployment typically consolidates the router, Ethernet switch, wireless access point, and security functions into one multifunction device and connects to corporate headquarters over consumer broadband Internet (cable/DSL/fiber) using VPN tunnels.",
     "SOHO = all-in-one device (router + switch + AP) + broadband Internet/VPN WAN.",
-    []
+    ["show ip interface brief", "show running-config"]
   ),
 
   c15.s("Router CLI", "Hard",
@@ -1275,7 +1275,14 @@ const q17 = [
     ],
     "For an SVI (`interface Vlan20`) to reach `up/up`, four requirements must be met: (1) VLAN 20 must exist in the switch's VLAN database, (2) VLAN 20 itself must not be shut down, (3) `interface Vlan20` must not be shut down (`no shutdown`), and (4) at least one physical access port or trunk port carrying VLAN 20 must be `up/up` and in the STP forwarding state. If `interface Vlan20` is enabled (`no shutdown`) but VLAN 20 is deleted, shut down, or has zero active forwarding ports, `Vlan20` becomes `up/down`.",
     "SVI `administratively down/down` = SVI itself is `shutdown`; SVI `up/down` = VLAN missing, VLAN shut down, or 0 active ports in VLAN.",
-    ["show ip interface brief", "show vlan brief", "interface vlan"]
+    ["show ip interface brief", "show vlan brief", "interface vlan"],
+    {
+      cli: `MLS1# show ip interface brief | include Vlan20
+Vlan20                 10.1.20.1       YES manual up                    down
+
+MLS1# show ip route 10.1.20.0
+% Network not in table`
+    }
   ),
 
   c17.s("IP routing", "Hard",
@@ -1288,7 +1295,14 @@ const q17 = [
     ],
     "Because Cisco routers do not run DTP or VTP on ROAS links, the router has no way to detect whether the neighboring switch port is actually configured as a trunk (`switchport mode trunk`), whether the native VLAN matches, or whether the VLANs exist and are allowed on the switch. As long as physical link `Gi0/0` is `up/up`, R1's subinterfaces show `up/up` and install connected routes.",
     "On ROAS, `up/up` subinterfaces and connected routes on the router do NOT prove the switch trunk is configured properly!",
-    ["show vlans", "show interfaces trunk"]
+    ["show vlans", "show interfaces trunk"],
+    {
+      topology: `[VLAN 10/20 Hosts] ---> [SW1] Gi0/1 <=====> Gi0/0 [R1 (Gi0/0.10 & Gi0/0.20)]`,
+      cli: `R1# show ip interface brief | include Gi0/0
+GigabitEthernet0/0     unassigned      YES unset  up                    up
+GigabitEthernet0/0.10  10.1.10.1       YES manual up                    up
+GigabitEthernet0/0.20  10.1.20.1       YES manual up                    up`
+    }
   ),
 
   c17.m("IP routing", "Hard",
@@ -1301,7 +1315,13 @@ const q17 = [
     ],
     "In `show etherchannel summary`, `Po12(RU)` indicates a Layer 3 (`R`) PortChannel that is in use (`U`), and `(P)` indicates a physical port bundled in the channel. For a physical port to join a Layer 3 EtherChannel, it must be configured with `no switchport` and must match the other member ports' `speed` and `duplex` settings.",
     "L3 EtherChannel consistency checks: `no switchport`, matching `speed`, and matching `duplex` (plus matching `channel-group` mode).",
-    ["show etherchannel summary", "no switchport", "channel-group"]
+    ["show etherchannel summary", "no switchport", "channel-group"],
+    {
+      cli: `SW1# show etherchannel 12 summary
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+-----------------------------------------------
+12     Po12(RU)         -        Gi1/0/13(P) Gi1/0/14(s)`
+    }
   ),
 
   c17.s("IP routing", "Hard",
@@ -1314,7 +1334,13 @@ const q17 = [
     ],
     "In `show etherchannel summary`, `R` stands for Layer 3 (routed, as opposed to `S` for Layer 2 switched), `U` stands for 'in use', `-` in the Protocol column means the channel was statically configured using `channel-group 12 mode on` (rather than LACP or PAgP), and `P` means the physical port is actively bundled in the port-channel.",
     "EtherChannel flags: `SU` = Layer 2 in use; `RU` = Layer 3 in use; `P` = bundled; `D` = down; `I` = stand-alone.",
-    ["show etherchannel summary"]
+    ["show etherchannel summary"],
+    {
+      cli: `SW1# show etherchannel 12 summary
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+-----------------------------------------------
+12     Po12(RU)         -        Gi1/0/13(P) Gi1/0/14(P)`
+    }
   ),
 
   c17.d("IP routing", "Medium",

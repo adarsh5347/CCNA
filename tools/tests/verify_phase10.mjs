@@ -244,12 +244,12 @@ async function run() {
       modeAudit.checkedDomains === 6 &&
       modeAudit.summary.includes("20 Qs") &&
       modeAudit.summary.includes("15 mins") &&
-      modeAudit.bankSize === 680 &&
+      modeAudit.bankSize === 740 &&
       !modeAudit.proprietaryLeak,
       `Practice mode audit failed: ${JSON.stringify(modeAudit)}`
     );
     await cdp.captureScreenshot("02_section_quiz_config.png");
-    console.log("PASS [1. Five Practice Modes, 680 Questions, 6 Domain Filters & Section Config]: Verified");
+    console.log("PASS [1. Five Practice Modes, 740 Questions, 6 Domain Filters & Section Config]: Verified");
 
     // ─── CHECK 2: Study Mode Prompt & Explanation Flow ───
     await cdp.evaluate(`document.getElementById("startStudy").click();`);
@@ -311,16 +311,30 @@ async function run() {
     const briefCheck = await cdp.evaluate(`
       (() => {
         const modal = document.getElementById("examBriefModal");
-        const text = modal?.textContent || "";
+        const sel = document.getElementById("examBlueprintVersion");
+        const v2Text = modal?.textContent || "";
+        const v2Rows = modal?.querySelectorAll("#examBriefDomainsGrid > div").length || 0;
+        const hasV2Weights = v2Rows === 5 && v2Text.includes("25%") && v2Text.includes("20%") && v2Text.includes("10%");
+        let hasV11Weights = false;
+        if (sel) {
+          sel.value = "v1.1";
+          sel.dispatchEvent(new Event("change", { bubbles: true }));
+          const v11Text = modal?.textContent || "";
+          const v11Rows = modal?.querySelectorAll("#examBriefDomainsGrid > div").length || 0;
+          hasV11Weights = v11Rows === 6 && v11Text.includes("25%") && v11Text.includes("20%") && v11Text.includes("15%") && v11Text.includes("10%");
+          sel.value = "v2";
+          sel.dispatchEvent(new Event("change", { bubbles: true }));
+        }
         return {
           open: Boolean(modal && !modal.classList.contains("hidden")),
-          has120Q: text.includes("120 Questions"),
-          has120M: text.includes("120 Minutes"),
-          hasAll6Domains: text.includes("25%") && text.includes("20%") && text.includes("15%") && text.includes("10%")
+          has120Q: v2Text.includes("120 Questions"),
+          has120M: v2Text.includes("120 Minutes"),
+          hasV2Weights,
+          hasV11Weights
         };
       })()
     `);
-    assert(briefCheck.open && briefCheck.has120Q && briefCheck.has120M && briefCheck.hasAll6Domains, `Exam briefing modal check failed: ${JSON.stringify(briefCheck)}`);
+    assert(briefCheck.open && briefCheck.has120Q && briefCheck.has120M && briefCheck.hasV2Weights && briefCheck.hasV11Weights, `Exam briefing modal check failed: ${JSON.stringify(briefCheck)}`);
     await cdp.captureScreenshot("03_exam_briefing_modal.png");
 
     await cdp.evaluate(`document.getElementById("btnConfirmStartExam").click();`);

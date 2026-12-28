@@ -67,7 +67,7 @@ S*   0.0.0.0/0 [1/0] via 192.168.1.4`
     "Static routes",
     "Hard",
     "An engineer configures a backup floating static route on R1 (`ip route 10.50.0.0 255.255.0.0 198.51.100.2 130`), then runs `show ip route`. Why is the floating static route absent from the output?",
-    "The primary OSPF route (AD 110) is still active, so the higher-AD floating static route (AD 130) remains inactive until OSPF fails",
+    "The primary OSPF route (AD 110) is active, keeping the AD 130 floating static dormant until OSPF fails",
     [
       ["Floating static routes only appear in `show ip route static`, never in `show ip route`", "Active static routes always appear in `show ip route` with code `S`; inactive floating static routes are omitted from both until promoted."],
       ["The configured AD of 130 is invalid because Cisco static routes only allow AD values 1 through 100", "Valid Administrative Distance values range from 1 to 255 (with 255 meaning untrusted/never installed)."],
@@ -89,11 +89,11 @@ Routing entry for 10.50.0.0/16
     "OSPF",
     "Hard",
     "R1 and R2 fail to reach FULL OSPF adjacency on GigabitEthernet0/0 and remain stuck cycling in EXSTART. Based on the CLI output, what is the root cause?",
-    "An IP MTU mismatch (1492 bytes on R1 vs. 1500 bytes on R2) prevents Database Description (DBD) exchange from completing",
+    "An IP MTU mismatch (1492 vs. 1500 bytes) prevents DBD exchange from completing",
     [
-      ["Mismatched OSPF Hello and Dead timers between R1 and R2", "Hello/Dead timer mismatches prevent routers from even reaching 2-WAY; they never progress to EXSTART."],
-      ["Both routers are configured in different OSPF areas", "An area ID mismatch drops Hello packets immediately, preventing neighbor formation before INIT/2-WAY."],
-      ["An ACL on R2 is blocking multicast address 224.0.0.5", "Blocking 224.0.0.5 stops Hello packets altogether, leaving the neighbor table empty or stuck in INIT."]
+      ["Mismatched OSPF Hello and Dead timers between R1 and R2 on GigabitEthernet0/0", "Hello/Dead timer mismatches prevent routers from even reaching 2-WAY; they never progress to EXSTART."],
+      ["Both routers are configured in mismatched OSPF areas across the shared subnet", "An area ID mismatch drops Hello packets immediately, preventing neighbor formation before INIT/2-WAY."],
+      ["An inbound ACL on R2 is blocking OSPF multicast address 224.0.0.5 on Gi0/0", "Blocking 224.0.0.5 stops Hello packets altogether, leaving the neighbor table empty or stuck in INIT."]
     ],
     "OSPF checks interface IP MTU during the EXSTART/EXCHANGE phase when exchanging Database Description (DBD) packets. Because R1 has MTU 1492 and R2 has MTU 1500, DBD packets are rejected and the adjacency stalls in EXSTART until MTU values match (or `ip ospf mtu-ignore` is configured as a workaround).",
     "Exam shortcut: Stuck in EXSTART/EXCHANGE = check MTU mismatch first!",
@@ -113,11 +113,11 @@ R2# show interfaces Gi0/0 | include MTU
     "OSPF",
     "Hard",
     "On R1, `show ip ospf neighbor` shows R2 stuck in the `INIT` state and never progressing to `2-WAY`. Which condition most directly explains a neighbor stuck in `INIT`?",
-    "R1 is receiving Hello packets from R2, but R1 does not see its own Router ID listed in R2's Hello (for example, an ACL or unidirectional link blocks R1's Hellos from reaching R2)",
+    "R1 receives R2's Hellos, but R1's own Router ID is absent from R2's Hello (one-way communication)",
     [
-      ["R1 and R2 have mismatched IP MTU values on the shared link", "MTU mismatches occur later in EXSTART/EXCHANGE, after bidirectional 2-WAY communication succeeds."],
-      ["Both R1 and R2 have `ip ospf priority 0` on a broadcast segment", "When both routers are DROTHERs, they stop at 2-WAY (not INIT) because bidirectional Hellos succeeded."],
-      ["R1 and R2 use different OSPF process IDs (process 1 vs. process 2)", "OSPF process IDs are strictly locally significant and do not need to match between neighbors."]
+      ["R1 and R2 have mismatched IP MTU values configured on the shared Ethernet segment", "MTU mismatches occur later in EXSTART/EXCHANGE, after bidirectional 2-WAY communication succeeds."],
+      ["Both R1 and R2 are configured with `ip ospf priority 0` on the broadcast segment", "When both routers are DROTHERs, they stop at 2-WAY (not INIT) because bidirectional Hellos succeeded."],
+      ["R1 and R2 are configured with mismatched OSPF process IDs (process 1 vs. process 2)", "OSPF process IDs are strictly locally significant and do not need to match between neighbors."]
     ],
     "INIT means R1 received a valid Hello packet from R2, but R2 has not yet echoed R1's Router ID back in its neighbor list. This typically indicates one-way communication—such as an inbound ACL on R2 blocking IP protocol 89 (OSPF) or a unidirectional link fault.",
     "INIT = I hear you, you don't hear me. 2-WAY = we hear each other. EXSTART = MTU/DBD negotiation.",
@@ -132,11 +132,11 @@ Neighbor ID     Pri   State           Dead Time   Address         Interface
     "OSPF",
     "Hard",
     "Four OSPF routers share a single Ethernet broadcast VLAN. On R3, `show ip ospf neighbor` displays `2WAY/DROTHER` for R4 while showing `FULL/DR` for R1 and `FULL/BDR` for R2. What action should the engineer take?",
-    "No action is required; DROTHER-to-DROTHER neighbors intentionally remain in the 2-WAY state on broadcast multi-access networks",
+    "Take no action; DROTHER neighbors intentionally stay in 2-WAY on broadcast links",
     [
-      ["Increase R3's `ip ospf priority` so R3 and R4 form a FULL adjacency", "Only the DR and BDR form FULL adjacencies with all routers; DROTHERs remain 2-WAY with each other by design."],
-      ["Configure `ip ospf mtu-ignore` on R3 and R4 to clear the 2-WAY stall", "MTU mismatches stall in EXSTART, not 2-WAY."],
-      ["Restart the OSPF process with `clear ip ospf process` on R3", "Resetting OSPF will recreate the exact same 2-WAY/DROTHER relationship between R3 and R4."]
+      ["Increase R3's `ip ospf priority` so R3 and R4 immediately form a FULL adjacency", "Only the DR and BDR form FULL adjacencies with all routers; DROTHERs remain 2-WAY with each other by design."],
+      ["Configure `ip ospf mtu-ignore` on both R3 and R4 to clear the 2-WAY stall", "MTU mismatches stall in EXSTART, not 2-WAY."],
+      ["Restart the OSPF process with `clear ip ospf process` on both R3 and R4", "Resetting OSPF will recreate the exact same 2-WAY/DROTHER relationship between R3 and R4."]
     ],
     "On broadcast multi-access segments, every router forms a FULL adjacency with the DR and BDR, while non-DR/BDR routers (DROTHERs) intentionally stop at 2-WAY with one another to avoid redundant LSA flooding.",
     "2WAY/DROTHER on Ethernet is completely normal—don't try to 'fix' healthy OSPF behavior on the exam!",
@@ -153,11 +153,11 @@ Neighbor ID     Pri   State           Dead Time   Address         Interface
     "OSPF",
     "Hard",
     "An enterprise core connects routers with both 1 Gbps and 10 Gbps links running OSPFv2 with default settings. Why does OSPF load-balance equally across a 1 Gbps path and a 10 Gbps path?",
-    "The default OSPF reference bandwidth is 100 Mbps, causing both 1 Gbps and 10 Gbps interfaces to calculate the minimum integer cost of 1",
+    "Default reference bandwidth is 100 Mbps, so both 1G and 10G compute to cost 1",
     [
-      ["OSPF ignores link bandwidth and uses hop count by default", "OSPF is a link-state protocol that uses bandwidth-based cost (`RefBW / InterfaceBW`), not hop count."],
-      ["10 Gbps interfaces require `ip ospf network point-to-point` before cost is calculated", "Network type affects DR/BDR election and timers, not the default reference bandwidth formula."],
-      ["Equal-cost load balancing is forced whenever `maximum-paths 4` is active", "`maximum-paths` only load-balances paths that already have equal calculated costs."]
+      ["OSPF ignores link bandwidth and computes best paths strictly by router hop count", "OSPF is a link-state protocol that uses bandwidth-based cost (`RefBW / InterfaceBW`), not hop count."],
+      ["10 Gbps interfaces require `ip ospf network point-to-point` before cost calculation runs", "Network type affects DR/BDR election and timers, not the default reference bandwidth formula."],
+      ["Equal-cost load balancing is forced across any speed whenever `maximum-paths 4` is set", "`maximum-paths` only load-balances paths that already have equal calculated costs."]
     ],
     "Because OSPF's default reference bandwidth is 100 Mbps and costs are integers >= 1, FastEthernet (100M), GigabitEthernet (1G), and 10GigabitEthernet (10G) all compute to cost 1. Raising `auto-cost reference-bandwidth 10000` (10 Gbps) on every OSPF router differentiates 10G (cost 1) from 1G (cost 10).",
     "Always change `auto-cost reference-bandwidth` consistently on ALL routers in the OSPF domain.",
@@ -167,25 +167,32 @@ Neighbor ID     Pri   State           Dead Time   Address         Interface
     "OSPF",
     "Medium",
     "An engineer configures `router-id 10.255.255.1` inside `router ospf 1` on a router whose OSPF process is already running with Router ID `192.168.1.1`. Why does `show ip ospf` still display `192.168.1.1`?",
-    "OSPF does not adopt a newly configured Router ID until the OSPF process is restarted (`clear ip ospf process`) or the router reloads",
+    "OSPF ignores the new Router ID until `clear ip ospf process` runs or the router reloads",
     [
-      ["Loopback interfaces always override a manually configured `router-id` command", "An explicit `router-id` command has the highest precedence—above loopback and physical interfaces."],
-      ["`10.255.255.1` is rejected because it is not assigned to an active interface on the router", "A manually configured OSPF Router ID is a 32-bit identifier and does not need to match any active interface IP."],
-      ["The Router ID only updates after the 40-second OSPF Dead timer expires", "Expiration of the Dead timer tears down a neighbor, not the local router's active Router ID."]
+      ["Active Loopback interfaces always override a manually configured `router-id` command", "An explicit `router-id` command has the highest precedence—above loopback and physical interfaces."],
+      ["`10.255.255.1` is rejected because it is not assigned to an active local interface", "A manually configured OSPF Router ID is a 32-bit identifier and does not need to match any active interface IP."],
+      ["The new Router ID activates automatically once the 40-second OSPF Dead timer expires", "Expiration of the Dead timer tears down a neighbor, not the local router's active Router ID."]
     ],
     "OSPF elects its Router ID once when the process initializes (explicit `router-id` > highest active loopback IP > highest active physical IP). Changing it afterward requires `clear ip ospf process` or a reload so neighbor LSAs remain consistent.",
     "Remember IOS literally prints: 'Reload or use clear ip ospf process command, for this to take effect.'",
-    ["clear ip ospf process", "show ip ospf"]
+    ["clear ip ospf process", "show ip ospf"],
+    {
+      cli: `R1(config-router)# router-id 10.255.255.1
+% OSPF: Reload or use "clear ip ospf process" command, for this to take effect
+
+R1# show ip ospf | include ID
+ Routing Process "ospf 1" with ID 192.168.1.1`
+    }
   ),
   ipv6Ch.s(
     "IPv6 routing",
     "Hard",
     "An administrator enters `ipv6 route 2001:db8:20::/64 fe80::2` on R1, and IOS immediately rejects the command. What change fixes the static route?",
-    "Specify the outgoing exit interface before the link-local next-hop address (e.g., `ipv6 route 2001:db8:20::/64 GigabitEthernet0/1 fe80::2`)",
+    "Include the exit interface before the link-local next hop (e.g., `Gi0/1 fe80::2`)",
     [
-      ["Replace `/64` with `255.255.255.0` dotted-decimal mask syntax", "IPv6 routes always use `/prefix-length` notation, never dotted-decimal masks."],
-      ["Enable `ipv6 cef` because link-local next hops cannot be processed without CEF", "The syntax error occurs because link-local addresses (`fe80::/10`) are ambiguous across multiple interfaces."],
-      ["Add administrative distance `1` at the end of the command", "AD 1 is already the default for static routes and does not resolve exit-interface ambiguity."]
+      ["Replace `/64` with dotted-decimal `255.255.255.0` subnet mask syntax on the route", "IPv6 routes always use `/prefix-length` notation, never dotted-decimal masks."],
+      ["Enable `ipv6 cef` globally because link-local next hops fail without hardware CEF", "The syntax error occurs because link-local addresses (`fe80::/10`) are ambiguous across multiple interfaces."],
+      ["Append administrative distance `1` at the end of the `ipv6 route` configuration line", "AD 1 is already the default for static routes and does not resolve exit-interface ambiguity."]
     ],
     "Every IPv6-enabled interface uses the same `fe80::/10` link-local scope, so a router cannot know which interface leads to `fe80::2`. A static IPv6 route using a link-local next-hop MUST be a fully specified route including both the exit interface and the link-local next-hop.",
     "IPv6 exam rule: Link-local next-hop (`fe80::...`) ALWAYS requires the outgoing interface in `ipv6 route`.",
@@ -218,11 +225,11 @@ O   2001:DB8:ACAD:10::/64 [110/2]
     "FHRP",
     "Hard",
     "After a brief outage on R1 (priority 120), R1 comes back online. Based on the `show standby brief` output on R1, why is R2 (priority 110) still the HSRP Active gateway?",
-    "HSRP preemption (`standby 10 preempt`) is not enabled on R1, so R1 remains Standby until R2 fails",
+    "HSRP preemption (`standby 10 preempt`) is off on R1, so R1 stays Standby",
     [
-      ["HSRP elects the router with the lowest numerical priority as Active", "HSRP elects the HIGHEST priority (default 100), not the lowest."],
-      ["The virtual IP `10.10.10.1` is misconfigured on R1", "Both R1 and R2 share group 10 and virtual IP `10.10.10.1`, evidenced by R1 tracking R2 as Active."],
-      ["R1 and R2 must be configured with different HSRP group numbers to fail back", "HSRP peers serving the same default gateway must share the exact same group number."]
+      ["HSRP always elects the router with the lowest numerical priority as Active", "HSRP elects the HIGHEST priority (default 100), not the lowest."],
+      ["The virtual IP `10.10.10.1` is misconfigured on R1's GigabitEthernet0/1 interface", "Both R1 and R2 share group 10 and virtual IP `10.10.10.1`, evidenced by R1 tracking R2 as Active."],
+      ["R1 and R2 must use separate HSRP group numbers before failover can complete", "HSRP peers serving the same default gateway must share the exact same group number."]
     ],
     "In HSRP, preemption is disabled by default (`P` column is blank in `show standby brief`). When a higher-priority router recovers, it cannot reclaim the Active role from the current Active router unless `standby <group> preempt` is configured.",
     "Look for the `P` flag in `show standby brief`: blank `P` means preemption is OFF!",
@@ -269,7 +276,7 @@ GigabitEthernet0/0.20  10.1.20.1       YES manual up                    up`
     "STP",
     "Hard",
     "To prevent a downstream access switch from ever taking over the Root Bridge role in VLAN 10, an engineer enables **Root Guard** on distribution switch designated ports. What happens if a superior BPDU arrives on a Root Guard-protected port?",
-    "The port transitions into the `root-inconsistent` (blocking) state and automatically recovers once superior BPDUs stop arriving",
+    "It enters `root-inconsistent` (blocking) and auto-recovers when superior BPDUs stop",
     [
       ["The port transitions into `err-disabled` and requires manual `shutdown` / `no shutdown`", "Entering `err-disabled` is the behavior of **BPDU Guard**, not Root Guard."],
       ["The switch silently discards all incoming and outgoing BPDUs on that port", "Silently ignoring BPDUs describes interface-level **BPDU Filter**, not Root Guard."],
@@ -297,7 +304,7 @@ GigabitEthernet0/0.20  10.1.20.1       YES manual up                    up`
     "STP",
     "Hard",
     "What is the critical operational difference between enabling **BPDU Filter** globally (`spanning-tree portfast bpdufilter default`) versus at the interface level (`spanning-tree bpdufilter enable`)?",
-    "Global BPDU Filter stops sending BPDUs on PortFast ports but reverts the port to normal STP if a BPDU is received; interface-level BPDU Filter unconditionally drops all inbound and outbound BPDUs, risking switching loops",
+    "Global BPDU Filter falls back to normal STP if a BPDU arrives; interface-level drops all BPDUs unconditionally",
     [
       ["Global BPDU Filter puts ports into `err-disabled` on BPDU receipt, while interface-level BPDU Filter only logs a warning", "Putting a port into `err-disabled` is BPDU Guard, not BPDU Filter."],
       ["Interface-level BPDU Filter only works on trunk ports, whereas global BPDU Filter works on all switch ports", "Global BPDU Filter applies only to PortFast-enabled operational edge ports; interface-level applies to any port where configured."],
@@ -311,7 +318,7 @@ GigabitEthernet0/0.20  10.1.20.1       YES manual up                    up`
     "STP",
     "Hard",
     "Examine the `show spanning-tree` output from SW3 for VLAN 10. Both `Gi0/1` and `Gi0/2` connect directly to the Root Bridge (SW1) at 1 Gbps. Why is `Gi0/2` in the `Altn BLK` state instead of `Gi0/1`?",
-    "Both links have identical root path cost (4) and identical sender Bridge ID (SW1), so SW3 broke the tie using the lower upstream Port ID received on Gi0/1",
+    "Cost and sender BID tied, so SW3 selected Gi0/1 via the lower upstream Port ID",
     [
       ["SW3 is the Root Bridge for VLAN 10, so it blocks redundant ports to avoid loops", "SW3 is NOT the Root Bridge: its Bridge ID priority is 32778 (`32768 + 10`) while the Root ID priority is 24586."],
       ["Gi0/2 has a higher local STP port cost than Gi0/1", "Both Gi0/1 and Gi0/2 display the exact same cost of `4`."],
@@ -342,7 +349,7 @@ Gi0/2            Altn BLK 4         128.2    P2p`
     "EtherChannel",
     "Hard",
     "An engineer configures `channel-group 1 mode active` on SW1 and `channel-group 1 mode desirable` on SW2. In `show etherchannel summary`, `Po1` shows `(SD)` and member ports show `(I)`. What caused the bundle to fail?",
-    "Protocol mismatch: `active` negotiates IEEE LACP while `desirable` negotiates Cisco proprietary PAgP, so the links fall back to standalone (`I`)",
+    "Protocol mismatch: `active` uses LACP while `desirable` uses PAgP, leaving ports standalone (`I`)",
     [
       ["LACP `active` can only form an EtherChannel with `passive`, never with another active protocol", "LACP `active` peers with both `active` and `passive`; the failure here is mixing LACP (`active`) with PAgP (`desirable`)."],
       ["Port-channel 1 is configured as a Layer 3 routed channel (`RU`) on one switch", "The flag `(SD)` explicitly indicates a Layer 2 (`S`) switched EtherChannel that is down (`D`)."],
@@ -365,7 +372,7 @@ Group  Port-channel  Protocol    Ports
     "EtherChannel",
     "Hard",
     "In an LACP EtherChannel (`Po2`) between SW1 and SW2, `Gi0/3` is bundled `(P)` while `Gi0/4` is marked suspended `(s)`. Which configuration mismatch on `Gi0/4` explains why it was excluded from the bundle?",
-    "`Gi0/4` has a different allowed VLAN list (or mismatched duplex/speed/trunk mode) compared to `Gi0/3` and `Po2`",
+    "`Gi0/4` has a mismatched VLAN list, speed, duplex, or trunk mode versus `Gi0/3`",
     [
       ["`Gi0/4` has a different MAC address than `Gi0/3`", "Physical Ethernet interfaces always have unique burned-in MAC addresses; EtherChannel aggregates them under one logical MAC."],
       ["`Gi0/4` is configured with `channel-group 2 mode passive` while SW2 uses `active`", "LACP `passive` + `active` is a valid negotiation pair and bundles normally."],
@@ -379,7 +386,7 @@ Group  Port-channel  Protocol    Ports
     "Trunking",
     "Hard",
     "SW1 and SW2 are connected by an 802.1Q trunk. SW1 logs `%CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on GigabitEthernet0/1 (1), with SW2 GigabitEthernet0/1 (99)`. What is the security and operational impact of this mismatch?",
-    "Untagged frames sent by SW1 in VLAN 1 are received untagged by SW2 and forwarded into VLAN 99, leaking traffic across VLANs and risking STP loops",
+    "Untagged VLAN 1 frames from SW1 land in VLAN 99 on SW2, leaking traffic and risking STP loops",
     [
       ["The 802.1Q trunk immediately shuts down into `err-disabled` and drops all tagged VLANs", "A native VLAN mismatch does NOT shut down the trunk; tagged VLANs continue passing while untagged frames silently cross-connect VLAN 1 and VLAN 99."],
       ["Only CDP packets are dropped; user data frames are unaffected", "User frames belonging to VLAN 1 on SW1 are sent untagged and placed into VLAN 99 on SW2."],
@@ -402,7 +409,7 @@ Gi0/1       on           802.1q         trunking      99`
     "VLANs",
     "Medium",
     "A Cisco IP Phone with a workstation plugged into its rear PC port connects to switchport `Gi0/10`. Which configuration correctly separates voice traffic (VLAN 20) from PC data traffic (VLAN 10) on this access port?",
-    "`switchport mode access`, `switchport access vlan 10`, and `switchport voice vlan 20`",
+    "`switchport mode access`, `switchport access vlan 10`, `switchport voice vlan 20`",
     [
       ["`switchport mode trunk` and `switchport trunk allowed vlan 10,20`", "Standard phone ports should stay in `access` mode with `switchport voice vlan`, not full trunk mode (which exposes all trunk behavior to the endpoint)."],
       ["`switchport access vlan 10` and `switchport access vlan 20`", "Entering a second `switchport access vlan` command simply overwrites the first; an access port has only one data VLAN."],
@@ -416,11 +423,11 @@ Gi0/1       on           802.1q         trunking      99`
     "WLAN",
     "Hard",
     "A remote branch office uses lightweight Cisco APs registered to a central data-center WLC across a WAN link. Management wants local branch Wi-Fi clients to retain access to local printers and LAN servers even if the WAN link to the central WLC fails. Which AP mode and WLAN setting meet this requirement?",
-    "FlexConnect AP mode with FlexConnect Local Switching enabled on the WLAN",
+    "FlexConnect AP mode with Local Switching enabled on the branch WLAN",
     [
-      ["Local AP mode with CAPWAP DTLS data encryption enabled", "In Local mode, all client data is centrally tunneled over CAPWAP to the WLC; if the WAN fails, all Wi-Fi client traffic stops."],
-      ["Monitor AP mode with Rogue Detection enabled", "Monitor mode APs do not serve client traffic at all—they only scan RF channels for rogues/IDS."],
-      ["Sniffer AP mode with Central Switching enabled", "Sniffer mode captures 802.11 frames for packet analysis and does not service user WLANs."]
+      ["Local AP mode with CAPWAP DTLS data encryption enabled on the controller", "In Local mode, all client data is centrally tunneled over CAPWAP to the WLC; if the WAN fails, all Wi-Fi client traffic stops."],
+      ["Monitor AP mode with Rogue Detection and IDS scanning enabled continuously", "Monitor mode APs do not serve client traffic at all—they only scan RF channels for rogues/IDS."],
+      ["Sniffer AP mode with Central Switching enabled for remote packet inspection", "Sniffer mode captures 802.11 frames for packet analysis and does not service user WLANs."]
     ],
     "Cisco FlexConnect allows branch APs to switch client data frames locally onto the branch switch VLANs while keeping control-plane management with the central WLC. During a WAN outage, FlexConnect APs enter standalone mode and keep locally switched SSIDs operating.",
     "Branch office + survive WAN outage to central WLC = FlexConnect Local Switching.",
@@ -430,11 +437,11 @@ Gi0/1       on           802.1q         trunking      99`
     "WLAN",
     "Medium",
     "A firewall sits between branch lightweight APs and a centralized Cisco WLC. Which UDP ports and default encryption behavior apply to the CAPWAP tunnels?",
-    "UDP 5246 for CAPWAP Control (DTLS-encrypted by default) and UDP 5247 for CAPWAP Data (unencrypted by default unless data DTLS is enabled)",
+    "UDP 5246 Control (DTLS-encrypted by default) and UDP 5247 Data (plaintext by default)",
     [
-      ["TCP 5246 for CAPWAP Control and TCP 5247 for CAPWAP Data", "CAPWAP runs over UDP, not TCP."],
-      ["UDP 5246 for CAPWAP Data and UDP 5247 for CAPWAP Control", "This swaps the port numbers: 5246 is Control, 5247 is Data."],
-      ["UDP 1812 for CAPWAP Control and UDP 1813 for CAPWAP Data", "UDP 1812/1813 are RADIUS authentication and accounting ports, not CAPWAP."]
+      ["TCP 5246 for CAPWAP Control and TCP 5247 for CAPWAP Data with mandatory TLS", "CAPWAP runs over connectionless UDP ports 5246 and 5247 with DTLS, never TCP."],
+      ["UDP 5246 for CAPWAP Data (encrypted) and UDP 5247 for CAPWAP Control (plaintext)", "This swaps the port numbers: 5246 is Control (DTLS by default), 5247 is Data."],
+      ["UDP 1812 for CAPWAP Control and UDP 1813 for CAPWAP Data across WLC firewalls", "UDP 1812/1813 are RADIUS authentication and accounting ports, not CAPWAP."]
     ],
     "CAPWAP uses UDP port 5246 for the control channel (which is always DTLS-encrypted by default to protect AP management and credentials) and UDP port 5247 for the data channel (unencrypted by default, with optional DTLS).",
     "CAPWAP ports: 5246 = Control (encrypted by default), 5247 = Data (plaintext by default).",
@@ -477,7 +484,7 @@ Gi0/1       on           802.1q         trunking      99`
     "Subnetting",
     "Hard",
     "A junior administrator attempts to assign IP address `172.16.35.127` with mask `255.255.255.128` (`/25`) to a router interface, and Cisco IOS rejects it with `% Bad mask /25 for address 172.16.35.127`. Why?",
-    "`172.16.35.127` is the directed broadcast address of the `172.16.35.0/25` subnet, not a usable host address",
+    "`172.16.35.127` is the directed broadcast address of `172.16.35.0/25`",
     [
       ["`172.16.35.127` is the subnet ID (network address) of the second `/25` subnet", "The second `/25` subnet starts at `172.16.35.128/25`, not `.127`."],
       ["Class B `172.16.0.0` addresses cannot be subnetted beyond `/24`", "With CIDR/VLSM, `172.16.0.0/12` private space can be subnetted to any mask through `/32`."],
@@ -505,7 +512,7 @@ Gi0/1       on           802.1q         trunking      99`
     "IPv6",
     "Hard",
     "An IPv6 host receives a Router Advertisement (RA) containing a `/64` prefix with flags **A=1, M=0, O=1**. How does the host obtain its IPv6 address and DNS server information?",
-    "It generates its own IPv6 address via SLAAC (using the RA prefix) and contacts a Stateless DHCPv6 server for DNS and other options",
+    "It builds an address via SLAAC and queries Stateless DHCPv6 for DNS options",
     [
       ["It requests both its IPv6 address and DNS servers from a Stateful DHCPv6 server", "Stateful DHCPv6 requires `M=1` (Managed Address Configuration flag set)."],
       ["It uses SLAAC only and never sends any DHCPv6 packets", "Setting `O=1` (Other Configuration flag) explicitly instructs the host to query DHCPv6 for non-address options like DNS."],
@@ -519,11 +526,11 @@ Gi0/1       on           802.1q         trunking      99`
     "Ethernet",
     "Hard",
     "Users on Switch A report sluggish throughput on a 100 Mbps copper uplink to Router R1. `show interfaces FastEthernet0/1` on Switch A shows rapidly climbing **late collisions**, while Router R1 shows climbing **CRC/FCS errors** and **runts**. What is the root cause?",
-    "A duplex mismatch: Switch A is operating at half-duplex while Router R1 is hard-coded to full-duplex",
+    "Duplex mismatch: Switch A is half-duplex while Router R1 is hard-coded full-duplex",
     [
-      ["A speed mismatch between 100 Mbps on Switch A and 1000 Mbps on R1", "A speed mismatch prevents the link from coming up at all (`down/down`), rather than causing late collisions."],
-      ["An 802.1Q native VLAN mismatch between Switch A and R1", "Native VLAN mismatches do not cause physical-layer late collisions or CRC errors."],
-      ["An MTU mismatch causing oversized giant frames", "Oversized frames increment the `giants` counter, whereas half-duplex vs. full-duplex produces late collisions on the half-duplex side and CRC/runts on the full-duplex side."]
+      ["Speed mismatch between 100 Mbps on Switch A and 1000 Mbps on Router R1", "A speed mismatch prevents the link from coming up at all (`down/down`), rather than causing late collisions."],
+      ["An 802.1Q native VLAN mismatch configured between Switch A and Router R1", "Native VLAN mismatches do not cause physical-layer late collisions or CRC errors."],
+      ["An IP MTU mismatch across the uplink causing oversized giant Ethernet frames", "Oversized frames increment the `giants` counter, whereas half-duplex vs. full-duplex produces late collisions on the half-duplex side and CRC/runts on the full-duplex side."]
     ],
     "When one end is hard-coded to full-duplex and the other end auto-negotiates, the auto-negotiating side falls back to half-duplex. The full-duplex router transmits while receiving, causing the half-duplex switch to detect **late collisions** and abort frames mid-transmission—which the router sees as **runts** and **CRC errors**.",
     "Classic CCNA duplex-mismatch fingerprint: Half-duplex side = late collisions; Full-duplex side = CRC errors & runts.",
@@ -539,7 +546,7 @@ Gi0/1       on           802.1q         trunking      99`
     "Network architecture",
     "Medium",
     "In a modern data-center **Spine-Leaf** (Clos) fabric, which topological rule guarantees predictable, low-latency east-west communication between any two servers?",
-    "Every leaf switch connects to every spine switch, leaf switches never connect directly to each other, and spine switches never connect directly to each other",
+    "Every leaf connects to every spine, with zero leaf-to-leaf or spine-to-spine links",
     [
       ["Leaf switches are daisy-chained in a ring using Rapid PVST+ to provide east-west paths", "Spine-leaf fabrics use Layer 3 ECMP between every leaf and every spine to eliminate STP-blocked links."],
       ["Servers connect directly to spine switches for minimum hop count", "Endpoints/servers connect strictly to leaf switches (ToR); spines only interconnect leaves."],
@@ -553,7 +560,7 @@ Gi0/1       on           802.1q         trunking      99`
     "Cloud",
     "Medium",
     "In a **cloud-managed network architecture** (such as Cisco Meraki, tested on CCNA 200-301 v1.1), what happens to local branch LAN and Wi-Fi user traffic if the branch's internet WAN link to the cloud management dashboard temporarily goes down?",
-    "Local user data traffic continues forwarding normally across branch switches and APs because the data plane stays local while only cloud management/config updates pause",
+    "Local user traffic keeps forwarding normally; only cloud management updates pause",
     [
       ["All local switch ports and APs immediately shut down because every user packet is tunneled through the cloud dashboard", "Only lightweight out-of-band management/telemetry travels to the cloud; user data stays on the local data plane."],
       ["Switches revert to factory-default VLAN 1 configuration until cloud reachability returns", "Cloud-managed devices cache their running configuration locally and keep operating during cloud outages."],
@@ -589,7 +596,7 @@ tcp 203.0.113.5:1025   10.1.1.26:51908    198.51.100.80:443  198.51.100.80:443`
     "DHCP",
     "Hard",
     "Workstations in VLAN 30 (`10.1.30.0/24`) connected to R1's `Gi0/0.30` (`10.1.30.1`) cannot obtain IP addresses from a centralized DHCP server at `10.1.99.10` (reachable via `Gi0/1`). Where must `ip helper-address 10.1.99.10` be configured, and what does R1 change in the forwarded DHCPDISCOVER?",
-    "Configure it on `Gi0/0.30` (facing the clients); R1 converts the broadcast to a unicast to `10.1.99.10` and sets the `giaddr` field to `10.1.30.1`",
+    "On `Gi0/0.30` (client side); R1 unicasts to `10.1.99.10` with `giaddr` set to `10.1.30.1`",
     [
       ["Configure it on `Gi0/1` (facing the DHCP server); R1 forwards the packet as a Layer 2 broadcast", "Helper addresses must be placed on the incoming interface facing the DHCP clients, and the relayed packet is unicast."],
       ["Configure it globally in `config` mode; R1 leaves `giaddr` as `0.0.0.0`", "`ip helper-address` is an interface subcommand, and setting `giaddr` to `10.1.30.1` is how the DHCP server knows which pool (`10.1.30.0/24`) to lease from."],
@@ -603,7 +610,7 @@ tcp 203.0.113.5:1025   10.1.1.26:51908    198.51.100.80:443  198.51.100.80:443`
     "QoS",
     "Hard",
     "When comparing QoS **Traffic Policing** versus **Traffic Shaping** on a WAN edge router, which statement is accurate?",
-    "Traffic Shaping buffers excess packets in a queue to smooth bursts (adding delay), whereas Traffic Policing immediately drops or re-marks excess packets without buffering",
+    "Shaping queues excess bursts outbound (adding delay); Policing drops or re-marks immediately",
     [
       ["Traffic Policing buffers excess packets to prevent TCP retransmissions, while Shaping drops excess traffic immediately", "This reverses the definitions: Shaping buffers; Policing drops or re-marks."],
       ["Traffic Shaping can be applied in both inbound and outbound directions, while Policing is outbound-only", "Shaping is outbound-only (requires an output queue), whereas Policing can be applied inbound or outbound."],
@@ -670,7 +677,7 @@ tcp 203.0.113.5:1025   10.1.1.26:51908    198.51.100.80:443  198.51.100.80:443`
     "ACLs",
     "Hard",
     "Administrator workstation `192.168.10.50` cannot reach HTTPS (`443`) on server `10.20.30.40` after ACL `BRANCH_IN` is applied inbound on `Gi0/0`. Based on `show access-lists`, why is the traffic blocked?",
-    "Sequence 10 denies the entire `192.168.10.0/24` subnet before sequence 20 is ever evaluated (top-down first-match processing)",
+    "Sequence 10 denies all of `192.168.10.0/24` before sequence 20 is ever evaluated",
     [
       ["The implicit `deny any` at the end of the ACL is overriding sequence 20", "Sequence 10 matches and drops the packet immediately—evaluation never reaches sequence 20 or the implicit deny."],
       ["Extended ACLs cannot use the `host` keyword together with `eq 443`", "`permit tcp host 192.168.10.50 host 10.20.30.40 eq 443` is completely valid IOS syntax."],
@@ -691,7 +698,7 @@ Extended IP access list BRANCH_IN
     "DHCP snooping/DAI",
     "Hard",
     "After enabling **Dynamic ARP Inspection (DAI)** on VLAN 20, all DHCP workstations communicate normally, but a statically addressed file server on untrusted port `Gi0/8` loses all network connectivity. What is the cleanest fix without disabling DAI?",
-    "Create an ARP ACL mapping the server's static IP-to-MAC address and bind it to VLAN 20 with `ip arp inspection filter <acl> vlan 20` (or mark the server port trusted if policy permits)",
+    "Bind a static ARP ACL to VLAN 20 with `ip arp inspection filter <acl> vlan 20`",
     [
       ["Add `ip dhcp snooping trust` on `Gi0/8` so DAI ignores ARP packets on that port", "`ip dhcp snooping trust` controls DHCP server messages, NOT DAI trust—DAI requires its own `ip arp inspection trust` or an ARP ACL."],
       ["Increase the DAI rate limit on `Gi0/8` to `none`", "Rate limiting only protects against ARP floods; the server's ARPs are dropped because it has no entry in the DHCP Snooping binding table."],
@@ -705,7 +712,7 @@ Extended IP access list BRANCH_IN
     "Port security",
     "Hard",
     "Examine the `show port-security interface Gi0/5` output. A user plugged an unauthorized laptop into `Gi0/5`. Why is the port still `Secure-up` even though `Security Violation Count` incremented to `4`?",
-    "The port security violation mode is set to `restrict`, which drops offending frames, increments the violation counter, and sends a syslog/SNMP alert without err-disabling the port",
+    "Violation mode is `restrict`: drops frames, increments counter, and logs without err-disabling",
     [
       ["The violation mode is `protect`, which increments the violation counter and logs syslog alerts", "`protect` silently drops offending frames WITHOUT incrementing `Security Violation Count` or sending syslog alerts."],
       ["The violation mode is `shutdown`, which only err-disables the port after 10 violations", "`shutdown` err-disables the port immediately on the very first violation."],
@@ -728,7 +735,7 @@ Security Violation Count   : 4`
     "Wireless security",
     "Hard",
     "How does **WPA3-Personal** improve security over WPA2-Personal (PSK) when authenticating wireless clients using a passphrase?",
-    "WPA3-Personal replaces the 4-way PSK handshake with Simultaneous Authentication of Equals (SAE / Dragonfly), mitigating offline dictionary attacks and adding forward secrecy alongside mandatory PMF (802.11w)",
+    "It uses SAE (Dragonfly) with forward secrecy and mandatory PMF (802.11w) to stop offline cracking",
     [
       ["WPA3-Personal mandates an external RADIUS server and EAP-TLS client certificates for every home user", "RADIUS/802.1X is used by WPA3-Enterprise, not WPA3-Personal."],
       ["WPA3-Personal reverts from AES-CCMP to TKIP to maintain backward compatibility with older IoT devices", "TKIP is deprecated and insecure; WPA3 uses AES-CCMP (128-bit) or GCMP-256 (192-bit suite)."],
@@ -744,7 +751,7 @@ Security Violation Count   : 4`
     "Config management",
     "Hard",
     "How does **Terraform** differ operationally from **Ansible** in a modern CCNA 200-301 v1.1 network automation workflow?",
-    "Terraform is a declarative Infrastructure-as-Code (IaC) provisioning tool written in HCL that tracks deployed resources in a state file (`terraform.tfstate`), whereas Ansible is an agentless configuration management tool using YAML playbooks without a persistent state file",
+    "Terraform uses declarative HCL + a state file to provision infrastructure; Ansible uses agentless YAML playbooks without a state file",
     [
       ["Terraform requires a Python agent installed directly on Cisco IOS switches, whereas Ansible uses HCL agents", "Neither tool requires an agent on Cisco IOS switches; Terraform uses provider APIs and Ansible uses SSH/NETCONF/REST."],
       ["Terraform is strictly procedural and executes step-by-step CLI scripts, while Ansible is strictly declarative with a state database", "This reverses their primary design models: Terraform is declarative with a state file; Ansible playbooks execute tasks sequentially without a state file."],
@@ -758,7 +765,7 @@ Security Violation Count   : 4`
     "Controllers",
     "Medium",
     "Under CCNA 200-301 v1.1, what distinguishes **Predictive AI** from **Generative AI** in enterprise network operations?",
-    "Predictive AI/ML analyzes historical telemetry to forecast anomalies, capacity issues, and likely faults before outages occur, whereas Generative AI creates new outputs such as natural-language troubleshooting summaries or configuration drafts",
+    "Predictive AI forecasts anomalies from telemetry; Generative AI creates new summaries or config drafts",
     [
       ["Predictive AI writes Python scripts automatically, whereas Generative AI only monitors SNMP interface counters", "This swaps the two concepts: Generative AI produces text/code/configs, while Predictive AI forecasts faults and trends from telemetry."],
       ["Generative AI replaces OSPF and BGP routing tables in real time, whereas Predictive AI replaces 802.1Q VLAN tagging", "Neither AI model replaces core Layer 2/Layer 3 forwarding protocols like OSPF, BGP, or 802.1Q."],
@@ -816,7 +823,7 @@ Security Violation Count   : 4`
     "SDN",
     "Medium",
     "In a Software-Defined Networking (SDN) controller architecture, which APIs sit **Northbound** versus **Southbound** relative to the controller?",
-    "Northbound APIs (such as REST/JSON) connect external applications and orchestrators to the controller; Southbound APIs (such as NETCONF, RESTCONF, or OpenFlow) push policies from the controller down to network devices",
+    "Northbound APIs (REST) connect apps to the controller; Southbound APIs (NETCONF/OpenFlow) push policies to devices",
     [
       ["Southbound APIs connect business applications to the controller, while Northbound APIs connect the controller to switches", "This reverses the directions: North = up toward apps/orchestration; South = down toward network hardware."],
       ["Both Northbound and Southbound APIs strictly use SNMPv2c", "Modern SDN controllers use REST/JSON northbound and NETCONF/RESTCONF/OpenFlow/OpFlex southbound."],
