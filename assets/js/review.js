@@ -136,7 +136,7 @@ export function openReview() {
           <h2>${isExam ? "Review & Confirm Submission" : "Review Screen"}</h2>
           <p class="exam-review-sub">Inspect answered, pending, or flagged items below before submitting.</p>
         </div>
-        <button type="button" class="secondary" id="backToQuizFromReview">⬅️ Back to Quiz</button>
+        <button type="button" class="secondary" id="backToQuizFromReview"><span class="btn-full-text">⬅️ Back to Quiz</span><span class="btn-mobile-text"><svg class="m-dock-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg><span>Back to Quiz</span></span></button>
       </div>
 
       <div class="exam-review-metrics">
@@ -271,7 +271,7 @@ export function openReview() {
     const fullText = prevBtn.querySelector(".btn-full-text");
     const mobileText = prevBtn.querySelector(".btn-mobile-text");
     if (fullText) fullText.textContent = "⬅️ Back to Quiz";
-    if (mobileText) mobileText.textContent = "⬅️ Back";
+    if (mobileText) mobileText.innerHTML = `<svg class="m-dock-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg><span>Back</span>`;
   }
   if (markBtn) markBtn.style.display = "none";
   if (openReviewBtn) openReviewBtn.style.display = "none";
@@ -279,7 +279,7 @@ export function openReview() {
   if (submitSessionBtn) {
     submitSessionBtn.style.display = "";
     const fullLabel = s.mode === "exam" ? "Submit Exam" : "Submit Quiz";
-    submitSessionBtn.innerHTML = `<span class="btn-full-text">${fullLabel}</span><span class="btn-mobile-text">Submit</span>`;
+    submitSessionBtn.innerHTML = `<span class="btn-full-text">${fullLabel}</span><span class="btn-mobile-text"><span>Submit</span><svg class="m-dock-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>`;
   }
 }
 

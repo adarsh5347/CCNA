@@ -626,12 +626,19 @@ export function setPage(page, push = true, { isInitial = false } = {}) {
     document.addEventListener("keydown", handleEngineKeyDown);
   }
 
+  const prevActivePage = document.body.dataset.activePage;
   document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
   const targetPage = byId(page);
   if (targetPage) targetPage.classList.add("active");
   document.body.dataset.activePage = page;
   document.body.classList.remove("modal-open");
   document.body.classList.remove("mobile-labs-kbd-open");
+  if (page !== "engine") {
+    document.body.classList.remove("engine-results-view");
+    if (prevActivePage === "engine") {
+      document.querySelectorAll("#toastContainer .toast.toast-ok, #toastContainer .toast.toast-info").forEach((t) => t.remove());
+    }
+  }
   document.querySelector("header.topbar")?.classList.remove("mobile-header-hidden");
   _routeCleanupCallbacks.forEach((fn) => {
     try { fn(page); } catch {}

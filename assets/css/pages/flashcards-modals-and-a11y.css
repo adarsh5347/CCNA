@@ -31,7 +31,7 @@
 
 @media (max-width: 600px) {
   .row-compact {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: 1fr;
   }
   .stats {
     grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)) !important;
@@ -54,10 +54,10 @@
     height: 100% !important;
   }
   .row-compact {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: stretch !important;
-    gap: 12px !important;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
   }
   .row-compact > div {
     width: 100% !important;

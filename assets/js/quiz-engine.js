@@ -1148,6 +1148,8 @@ export function renderNavigator() {
 const MOBILE_DOCK_SVG = {
   prev: `<svg class="m-dock-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>`,
   next: `<svg class="m-dock-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>`,
+  up: `<svg class="m-dock-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>`,
+  down: `<svg class="m-dock-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>`,
   flag: `<svg class="m-dock-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>`,
   check: `<svg class="m-dock-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`,
   eye: `<svg class="m-dock-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`,
@@ -1241,6 +1243,15 @@ export function revealCurrentAnswer() {
   scrollToExplanationIfMobile();
 }
 
+function syncEngineFooterVisibility(show) {
+  const examFooter = byId("examFooter") || document.querySelector(".exam-footer");
+  if (examFooter) {
+    examFooter.style.display = show ? "flex" : "none";
+    examFooter.classList.toggle("hidden", !show);
+  }
+  document.body.classList.toggle("engine-results-view", !show);
+}
+
 export function jumpToSubmittedQuestion(idx) {
   const s = state.session;
   if (!s) return;
@@ -1248,8 +1259,7 @@ export function jumpToSubmittedQuestion(idx) {
   byId("resultArea")?.classList.add("hidden");
   byId("reviewArea")?.classList.add("hidden");
   byId("questionArea")?.classList.remove("hidden");
-  const examFooter = byId("examFooter") || document.querySelector(".exam-footer");
-  if (examFooter) examFooter.style.display = "flex";
+  syncEngineFooterVisibility(true);
   renderNavigator();
   renderQuestion();
   window.scrollTo(0, 0);
@@ -1259,8 +1269,7 @@ export function returnToResults() {
   byId("questionArea")?.classList.add("hidden");
   byId("reviewArea")?.classList.add("hidden");
   byId("resultArea")?.classList.remove("hidden");
-  const examFooter = byId("examFooter") || document.querySelector(".exam-footer");
-  if (examFooter) examFooter.style.display = "none";
+  syncEngineFooterVisibility(false);
   if (typeof window.syncSwipeCoachVisibility === "function") window.syncSwipeCoachVisibility();
   window.scrollTo(0, 0);
 }
@@ -1582,8 +1591,8 @@ export function renderQuestion() {
           <span class="drag-step-text">${md(step)}</span>
           ${renderOptStateBadge(stepState)}
           <div class="drag-controls">
-            <button type="button" class="secondary drag-move-btn" data-up="${i}" aria-label="Move step ${i + 1} up" ${inputsDisabled || i === 0 ? "disabled" : ""}>↑ Up</button>
-            <button type="button" class="secondary drag-move-btn" data-down="${i}" aria-label="Move step ${i + 1} down" ${inputsDisabled || i === order.length - 1 ? "disabled" : ""}>↓ Down</button>
+            <button type="button" class="secondary drag-move-btn" data-up="${i}" aria-label="Move step ${i + 1} up" ${inputsDisabled || i === 0 ? "disabled" : ""}><span class="btn-full-text">↑ Up</span><span class="btn-mobile-text">${MOBILE_DOCK_SVG.up}</span></button>
+            <button type="button" class="secondary drag-move-btn" data-down="${i}" aria-label="Move step ${i + 1} down" ${inputsDisabled || i === order.length - 1 ? "disabled" : ""}><span class="btn-full-text">↓ Down</span><span class="btn-mobile-text">${MOBILE_DOCK_SVG.down}</span></button>
           </div>
         </div>
       `;
@@ -1634,6 +1643,7 @@ export function renderQuestion() {
     qa.classList.toggle("is-paused", isPaused);
     qa.innerHTML = html;
   }
+  syncEngineFooterVisibility(true);
 
   const prevBtn = byId("prevQ");
   const markBtn = byId("toggleMark");
@@ -2273,8 +2283,7 @@ export function submitSession(force) {
   }
   byId("reviewArea")?.classList.add("hidden");
   byId("questionArea")?.classList.add("hidden");
-  const examFooter = byId("examFooter") || document.querySelector(".exam-footer");
-  if (examFooter) examFooter.style.display = "none";
+  syncEngineFooterVisibility(false);
   if (typeof window.syncSwipeCoachVisibility === "function") window.syncSwipeCoachVisibility();
 
   window.scrollTo(0, 0);

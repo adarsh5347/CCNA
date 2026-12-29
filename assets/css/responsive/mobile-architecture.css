@@ -104,7 +104,8 @@
     scroll-margin-bottom: 24px !important;
   }
 
-  /* STEP 8: Footer is fixed to the bottom of the viewport so it never disappears on mobile. */
+  /* STEP 8: Footer is fixed to the bottom of the viewport so it never disappears on mobile,
+     but must honor .hidden / display:none when post-submit results are active. */
   body[data-active-page="engine"] .exam-footer {
     position: fixed !important;
     bottom: 0 !important;
@@ -123,6 +124,20 @@
     flex-direction: row !important;
     gap: 6px !important;
     justify-content: space-between !important;
+  }
+
+  body[data-active-page="engine"] .exam-footer.hidden,
+  body[data-active-page="engine"] .exam-footer[style*="display: none"],
+  body[data-active-page="engine"] .exam-footer[style*="display:none"] {
+    display: none !important;
+  }
+
+  body.engine-results-view[data-active-page="engine"] .exam-shell > div > div:not(#examNavBackdrop) {
+    padding-bottom: 0 !important;
+  }
+
+  body.engine-results-view[data-active-page="engine"] .exam-header-progress {
+    display: none !important;
   }
 
   /* STEP 9 & 10: Compact mobile metadata pills & question heading */
@@ -175,11 +190,11 @@
 
 @media (max-width: 480px) {
   .modal-overlay {
-    padding: 12px !important;
+    padding: 0 !important;
   }
   .modal-overlay .card {
-    padding: 18px !important;
-    border-radius: 16px;
+    padding: 18px 16px calc(20px + var(--safe-bottom)) !important;
+    border-radius: 22px 22px 0 0;
   }
   #upgradeModal .card div[style*="grid-template-columns:1fr 1fr"],
   #upgradeModal .card div[style*="grid-template-columns: 1fr 1fr"] {
