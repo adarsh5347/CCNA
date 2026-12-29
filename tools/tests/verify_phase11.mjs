@@ -40,6 +40,11 @@ function startServer(rootDir) {
         res.end("Forbidden");
         return;
       }
+      if (relPath.startsWith("/_vercel/")) {
+        res.writeHead(200, { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "no-store" });
+        res.end("/* Vercel runtime analytics/speed-insights stub */");
+        return;
+      }
       if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
         filePath = path.join(filePath, "index.html");
       } else if (!fs.existsSync(filePath) && !path.extname(relPath)) {

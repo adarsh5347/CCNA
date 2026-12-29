@@ -96,7 +96,10 @@
     display: none !important;
   }
   .btn-mobile-text {
-    display: inline !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
   }
   
   /* Virtual Lab Center mobile layout */
@@ -370,7 +373,7 @@
     display: contents !important;
   }
   .exam-footer button {
-    flex: 1 !important;
+    flex: 1;
     margin: 0 !important;
     padding: 10px 8px !important;
     font-size: 11px !important;

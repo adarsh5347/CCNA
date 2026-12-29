@@ -1145,12 +1145,33 @@ export function renderNavigator() {
   }
 }
 
+const MOBILE_DOCK_SVG = {
+  prev: `<svg class="m-dock-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>`,
+  next: `<svg class="m-dock-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>`,
+  flag: `<svg class="m-dock-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>`,
+  check: `<svg class="m-dock-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`,
+  eye: `<svg class="m-dock-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`,
+  bookmark: `<svg class="m-dock-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`,
+  bookmarkFilled: `<svg class="m-dock-ic" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`,
+  pause: `<svg class="m-dock-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`,
+  play: `<svg class="m-dock-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>`
+};
+
+function triggerMobileHaptic(pattern = 8) {
+  try {
+    if (_QE_MOBILE_MQ.matches && !_QE_REDUCED_MQ.matches && typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+      navigator.vibrate(pattern);
+    }
+  } catch {}
+}
+
 export function markCurrent() {
   const s = state.session;
   if (!s || s.submitted || s.timerPaused) return;
   if (!s.flagged) s.flagged = {};
   const isFlagged = !s.flagged[s.idx];
   s.flagged[s.idx] = isFlagged;
+  triggerMobileHaptic(8);
   const markBtn = byId("toggleMark");
   if (markBtn) {
     markBtn.setAttribute("aria-pressed", isFlagged ? "true" : "false");
@@ -1158,7 +1179,7 @@ export function markCurrent() {
     const mFull = markBtn.querySelector(".btn-full-text");
     const mMobile = markBtn.querySelector(".btn-mobile-text");
     if (mFull) mFull.textContent = isFlagged ? "🚩 Unmark Review" : "🚩 Mark For Review";
-    if (mMobile) mMobile.textContent = isFlagged ? "🚩 Unmark" : "🚩 Mark";
+    if (mMobile) mMobile.innerHTML = `${MOBILE_DOCK_SVG.flag}<span>${isFlagged ? "Flagged" : "Flag"}</span>`;
   }
   const qFlagBadge = byId("qHeaderFlagBadge");
   if (qFlagBadge) qFlagBadge.classList.toggle("hidden", !isFlagged);
@@ -1422,12 +1443,12 @@ export function renderQuestion() {
     <div class="q-header-strip">
       <div class="q-header-badges">
         <span class="badge q-badge-num">Question ${s.idx + 1} of ${s.questions.length}</span>
-        <span class="badge badge-neutral">${safeHTML(formatLabel)}</span>
-        <span class="badge">${safeHTML(q.domain)}</span>
-        ${q.topic ? `<span class="badge badge-neutral">${safeHTML(q.topic)}</span>` : ""}
+        <span class="badge badge-neutral q-badge-format">${safeHTML(formatLabel)}</span>
+        <span class="badge q-badge-domain">${safeHTML(q.domain)}</span>
+        ${q.topic ? `<span class="badge badge-neutral q-badge-topic">${safeHTML(q.topic)}</span>` : ""}
         ${q.v2Obj ? `<span class="badge q-badge-v2">v2.0 · ${safeHTML(q.v2Obj)}</span>` : ""}
         ${chBadge}
-        <span id="qHeaderFlagBadge" class="badge badge-warning q-badge-flagged${isFlagged ? "" : " hidden"}">🚩 Flagged</span>
+        <span id="qHeaderFlagBadge" class="badge badge-warning q-badge-flagged${isFlagged ? "" : " hidden"}">Flagged</span>
       </div>
     </div>
     ${q.scenario ? `<section class="block exam-exhibit exam-exhibit-scenario"><div class="exam-exhibit-head">SCENARIO BRIEF</div><div class="exam-exhibit-body">${safeHTML(q.scenario)}</div></section>` : ""}
@@ -1488,7 +1509,7 @@ export function renderQuestion() {
     }).join("") + `</div>`;
   } else if (q.type === "single" || q.type === "scenario") {
     const v = s.answers[s.idx];
-    html += `<div class="q-format-instruction"><span>Choose the single best option (Keyboard <kbd>A</kbd>–<kbd>D</kbd> · Right-click to strike out).</span></div>`;
+    html += `<div class="q-format-instruction q-format-single"><span class="btn-full-text">Choose the single best option (Keyboard <kbd>A</kbd>–<kbd>D</kbd> · Right-click to strike out).</span><span class="btn-mobile-text">Tap answer · ✕ eliminates</span></div>`;
     html += `<div class="options-list" role="radiogroup" aria-label="Answer options">` + q.options.map((o, i) => {
       const letter = String.fromCharCode(65 + i);
       const isSelected = v === i;
@@ -1576,11 +1597,11 @@ export function renderQuestion() {
     html += `
       <div class="question-action-bar">
         ${needsCheckBtn ? `<button type="button" id="btnCheckAnswer" class="primary" ${isPaused ? "disabled" : ""}>Check Answer</button>` : ""}
-        ${!isExamMode && !isRevealed && !isChecked ? `<button type="button" id="showAnswerBtn" class="secondary" ${isPaused ? "disabled" : ""} aria-label="Show correct answer (marks question as revealed and excludes from score)">👁️ Show Answer</button>` : ""}
-        <button type="button" id="btnBookmarkQ" class="secondary btn-bookmark-q${isBookmarked ? " is-bookmarked" : ""}" aria-pressed="${isBookmarked ? "true" : "false"}" aria-label="${isBookmarked ? "Remove question bookmark (Shortcut S)" : "Bookmark question for review (Shortcut S)"}">${isBookmarked ? "★ Saved" : "☆ Save"}</button>
+        ${!isExamMode && !isRevealed && !isChecked ? `<button type="button" id="showAnswerBtn" class="secondary" ${isPaused ? "disabled" : ""} aria-label="Show correct answer (marks question as revealed and excludes from score)"><span class="btn-full-text">👁️ Show Answer</span><span class="btn-mobile-text">${MOBILE_DOCK_SVG.eye}<span>Answer</span></span></button>` : ""}
+        <button type="button" id="btnBookmarkQ" class="secondary btn-bookmark-q${isBookmarked ? " is-bookmarked" : ""}" aria-pressed="${isBookmarked ? "true" : "false"}" aria-label="${isBookmarked ? "Remove saved question bookmark (Shortcut S)" : "Save question bookmark for review (Shortcut S)"}"><span class="btn-full-text">${isBookmarked ? "★ Saved" : "☆ Save"}</span><span class="btn-mobile-text">${isBookmarked ? MOBILE_DOCK_SVG.bookmarkFilled : MOBILE_DOCK_SVG.bookmark}<span>${isBookmarked ? "Saved" : "Save"}</span></span></button>
         ${isExamMode ? `<span class="exam-lock-pill">Answer Key Locked Until Submission</span>` : ""}
         ${isRevealed ? `<span class="badge revealed-notice" role="status" aria-live="polite">Answer Revealed — Excluded from Score</span>` : ""}
-        <button type="button" id="pauseTimerBtn" class="secondary" aria-pressed="${isPaused ? "true" : "false"}" aria-label="${isPaused ? "Resume quiz timer (Shortcut P)" : "Pause quiz timer (Shortcut P)"}">${isPaused ? "▶️ Resume Timer" : "⏸️ Pause Timer"}</button>
+        <button type="button" id="pauseTimerBtn" class="secondary" aria-pressed="${isPaused ? "true" : "false"}" aria-label="${isPaused ? "Resume quiz timer (Shortcut P)" : "Pause quiz timer (Shortcut P)"}"><span class="btn-full-text">${isPaused ? "▶️ Resume Timer" : "⏸️ Pause Timer"}</span><span class="btn-mobile-text">${isPaused ? MOBILE_DOCK_SVG.play : MOBILE_DOCK_SVG.pause}<span>${isPaused ? "Resume" : "Pause"}</span></span></button>
       </div>
     `;
   }
@@ -1626,7 +1647,7 @@ export function renderQuestion() {
     const pFull = prevBtn.querySelector(".btn-full-text");
     const pMobile = prevBtn.querySelector(".btn-mobile-text");
     if (pFull) pFull.textContent = "⬅️ Previous";
-    if (pMobile) pMobile.textContent = "⬅️ Prev";
+    if (pMobile) pMobile.innerHTML = `${MOBILE_DOCK_SVG.prev}<span>Prev</span>`;
   }
 
   if (isSubmitted) {
@@ -1638,7 +1659,7 @@ export function renderQuestion() {
     }
     if (submitSessionBtn) {
       submitSessionBtn.style.display = "";
-      submitSessionBtn.innerHTML = `<span class="btn-full-text">⬅️ Back to Results</span><span class="btn-mobile-text">⬅️ Results</span>`;
+      submitSessionBtn.innerHTML = `<span class="btn-full-text">⬅️ Back to Results</span><span class="btn-mobile-text">${MOBILE_DOCK_SVG.prev}<span>Results</span></span>`;
     }
   } else {
     if (markBtn) {
@@ -1649,7 +1670,7 @@ export function renderQuestion() {
       const mFull = markBtn.querySelector(".btn-full-text");
       const mMobile = markBtn.querySelector(".btn-mobile-text");
       if (mFull) mFull.textContent = isFlagged ? "🚩 Unmark Review" : "🚩 Mark For Review";
-      if (mMobile) mMobile.textContent = isFlagged ? "🚩 Unmark" : "🚩 Mark";
+      if (mMobile) mMobile.innerHTML = `${MOBILE_DOCK_SVG.flag}<span>${isFlagged ? "Flagged" : "Flag"}</span>`;
     }
     if (openReviewBtn) {
       openReviewBtn.style.display = "";
@@ -1662,7 +1683,7 @@ export function renderQuestion() {
         submitSessionBtn.style.display = "";
         submitSessionBtn.disabled = isPaused;
         const fullLabel = s.mode === "exam" ? "Submit Exam" : "Submit Quiz";
-        submitSessionBtn.innerHTML = `<span class="btn-full-text">${fullLabel}</span><span class="btn-mobile-text">Submit</span>`;
+        submitSessionBtn.innerHTML = `<span class="btn-full-text">${fullLabel}</span><span class="btn-mobile-text"><span>Submit</span>${MOBILE_DOCK_SVG.check}</span>`;
       }
     } else {
       if (saveNextBtn) {
@@ -1683,9 +1704,9 @@ export function renderQuestion() {
     cancelExplanationScroll();
     qAreaEl.scrollTop = 0;
   }
+  if (typeof window.syncSwipeCoachVisibility === "function") window.syncSwipeCoachVisibility();
   requestAnimationFrame(() => {
     if (window.setupScrollCollapseHeader) window.setupScrollCollapseHeader();
-    if (typeof window.syncSwipeCoachVisibility === "function") window.syncSwipeCoachVisibility();
   });
 }
 
@@ -1710,6 +1731,7 @@ export function wireQuestionInputs() {
     el.addEventListener("change", (e) => {
       if (s.timerPaused || s.submitted || s.revealed?.[s.idx]) return;
       s.answers[s.idx] = Number(el.value);
+      triggerMobileHaptic(8);
       syncSelectedClasses();
       persistSession();
       instantStudyFeedback(e);
@@ -1720,6 +1742,7 @@ export function wireQuestionInputs() {
   qa.querySelectorAll("input[type='checkbox']").forEach((el) => {
     el.addEventListener("change", () => {
       if (s.timerPaused || s.submitted || s.revealed?.[s.idx]) return;
+      triggerMobileHaptic(8);
       const checked = [...qa.querySelectorAll("input[type='checkbox']:checked")].map((x) => Number(x.value));
       s.answers[s.idx] = checked;
       const counterEl = byId("multiSelectCounter");
@@ -1866,9 +1889,15 @@ export function wireQuestionInputs() {
     bookmarkBtn.addEventListener("click", () => {
       const qKey = getQuestionKey(q);
       const saved = toggleQuestionBookmark(qKey);
+      triggerMobileHaptic(8);
       bookmarkBtn.classList.toggle("is-bookmarked", saved);
       bookmarkBtn.setAttribute("aria-pressed", saved ? "true" : "false");
-      bookmarkBtn.textContent = saved ? "★ Saved" : "☆ Save";
+      bookmarkBtn.setAttribute("aria-label", saved ? "Remove saved question bookmark (Shortcut S)" : "Save question bookmark for review (Shortcut S)");
+      const bFull = bookmarkBtn.querySelector(".btn-full-text");
+      const bMob = bookmarkBtn.querySelector(".btn-mobile-text");
+      if (bFull) bFull.textContent = saved ? "★ Saved" : "☆ Save";
+      if (bMob) bMob.innerHTML = `${saved ? MOBILE_DOCK_SVG.bookmarkFilled : MOBILE_DOCK_SVG.bookmark}<span>${saved ? "Saved" : "Save"}</span>`;
+      if (!bFull && !bMob) bookmarkBtn.textContent = saved ? "★ Saved" : "☆ Save";
       playNetSound("click");
       showToast(saved ? "Question saved to your Bookmarks deck" : "Removed from Bookmarks", "info", 1800);
     });
@@ -1932,6 +1961,7 @@ export function instantStudyFeedback(e) {
   }
 
   if (ok) {
+    triggerMobileHaptic(12);
     syncMissedQuestion(q, false);
     if (firstEval) gainXP(10);
 
@@ -1949,6 +1979,7 @@ export function instantStudyFeedback(e) {
       window.triggerSuccessExplosion(x, y, "#10b981");
     }
   } else {
+    triggerMobileHaptic([14, 28, 14]);
     syncMissedQuestion(q, true);
   }
 

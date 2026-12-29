@@ -168,7 +168,7 @@ export function setupMobileErgonomics({
 
   // U1 & U7: Gesture arbitration (mobile <= 768px only) + persistent swipe coach mark (2 swipes)
   const SWIPE_EXCLUDE_SELECTOR =
-    "input, select, textarea, pre, code, .block.cli, .cli-box, table, .ios-quick-keys, .ios-autocomplete-row, #labCliOutput, .home-quick-access, .dd-item, .guide-flashcard-stage, .guide-toc-drawer, .videos-filter-list";
+    "input, select, textarea, pre, code, .block.cli, .cli-box, table, .ios-quick-keys, .ios-autocomplete-row, #labCliOutput, .home-quick-access, .q-header-badges, .dd-item, .guide-flashcard-stage, .guide-toc-drawer, .videos-filter-list";
   const SWIPE_COACH_KEY = "netops_mobile_swipe_coach_v1";
   const getSwipeCoachCount = () => {
     try {
@@ -608,6 +608,50 @@ export function setupMobileErgonomics({
       { passive: true }
     );
     guidePage.addEventListener("touchcancel", resetGuideSwipe, { passive: true });
+  }
+
+  // Native mobile convenience: tap timer pill to pause/resume & swipe-left to close Question Navigator drawer
+  const timerEl = byId("timer");
+  if (timerEl) {
+    timerEl.addEventListener("click", () => {
+      if (!isMobileViewport() || document.body.dataset.activePage !== "engine") return;
+      const s = state.session;
+      if (!s || s.submitted) return;
+      const trigger = s.timerPaused ? byId("resumeFromOverlayBtn") || byId("pauseTimerBtn") : byId("pauseTimerBtn");
+      trigger?.click();
+    });
+  }
+
+  const navDrawer = byId("examNavigator");
+  if (navDrawer) {
+    let navStartX = 0;
+    let navStartY = 0;
+    let navTrack = false;
+    navDrawer.addEventListener(
+      "touchstart",
+      (e) => {
+        if (!isMobileViewport() || !navDrawer.classList.contains("active") || !e.touches || e.touches.length !== 1) return;
+        navStartX = e.touches[0].clientX;
+        navStartY = e.touches[0].clientY;
+        navTrack = true;
+      },
+      { passive: true }
+    );
+    navDrawer.addEventListener(
+      "touchend",
+      (e) => {
+        if (!navTrack || !e.changedTouches || !e.changedTouches.length) return;
+        navTrack = false;
+        const dx = e.changedTouches[0].clientX - navStartX;
+        const dy = e.changedTouches[0].clientY - navStartY;
+        if (dx <= -56 && Math.abs(dx) > 1.3 * Math.abs(dy)) {
+          playNetSound("click");
+          byId("btnCloseSidebar")?.click();
+        }
+      },
+      { passive: true }
+    );
+    navDrawer.addEventListener("touchcancel", () => { navTrack = false; }, { passive: true });
   }
 
   // U11: Tap user avatar in topbar to open Account directly with explicit accessible name

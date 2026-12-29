@@ -225,30 +225,242 @@
     font-weight: 600;
   }
 
-  /* ─── 5. Native Mobile Quiz & Exam Engine Ergonomics ─────────────────── */
-  body[data-active-page="engine"] .exam-header {
-    padding: 6px 10px;
-    gap: 4px;
+  /* ─── 5. Native Mobile Quiz & Exam Engine Ergonomics (Decluttered) ──── */
+  /* Fill 100% height on tall modern phones (overrides desktop 820px max-height cap) */
+  body[data-active-page="engine"] #engine .exam-shell {
+    max-height: none;
+    min-height: 0;
+    height: 100%;
+    border-top-width: 2px;
   }
 
-  /* Larger, clearer, thumb-friendly answer options */
-  body[data-active-page="engine"] #questionArea h3 {
+  /* Sleek native top app bar: hide desktop keyboard toggle & verbose nav label */
+  body[data-active-page="engine"] .exam-header {
+    padding: calc(4px + var(--safe-top)) 10px 5px 10px;
+    gap: 4px 8px;
+    border-bottom: 1px solid var(--color-separator);
+  }
+
+  body[data-active-page="engine"] #btnToggleSidebar {
+    width: 44px;
+    min-width: 44px;
+    padding: 0;
+    border-radius: 11px;
+    border: 1px solid var(--color-separator);
+    background: var(--surface-2);
+    font-size: 16px;
+  }
+
+  body[data-active-page="engine"] #btnToggleSidebar .exam-nav-label {
+    display: none;
+  }
+
+  body[data-active-page="engine"] #modeTitle {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+  }
+
+  body[data-active-page="engine"] #timer.timer-circular {
+    padding: 3px 8px;
+    gap: 5px;
+    font-size: 12px;
+    min-height: 34px;
+    cursor: pointer;
+  }
+
+  body[data-active-page="engine"] #timer .timer-ring {
+    width: 20px;
+    height: 20px;
+  }
+
+  body[data-active-page="engine"] #exitSession {
+    border-radius: 11px;
+    font-weight: 600;
+    padding: 0 12px;
+    min-width: 48px;
+  }
+
+  /* Slim integrated progress row */
+  body[data-active-page="engine"] .exam-header-progress {
+    gap: 8px;
+    padding-inline: 2px;
+  }
+
+  body[data-active-page="engine"] .exam-header #qCounter {
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+
+  body[data-active-page="engine"] .exam-header .progress {
+    height: 4px;
+    border-radius: 999px;
+  }
+
+  body[data-active-page="engine"] .exam-header #progressPct {
+    font-size: 11px;
+    color: var(--color-secondary-label);
+  }
+
+  body[data-active-page="engine"] #sessionStreakPill {
+    font-size: 10.5px;
+    padding: 2px 7px;
+  }
+
+  /* Compact 1-line scrollable context chip strip (drops redundant Q# / format / chapter pills) */
+  body[data-active-page="engine"] .q-header-strip {
+    margin-bottom: 6px;
+  }
+
+  body[data-active-page="engine"] .q-header-badges {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  body[data-active-page="engine"] .q-header-badges::-webkit-scrollbar {
+    display: none;
+  }
+
+  body[data-active-page="engine"] .q-header-badges .q-badge-num,
+  body[data-active-page="engine"] .q-header-badges .q-badge-format,
+  body[data-active-page="engine"] .q-header-badges .q-badge-chapter {
+    display: none;
+  }
+
+  body[data-active-page="engine"] .q-header-badges .badge {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    line-height: 1.3;
+  }
+
+  /* Question heading + calm inline hairline metadata */
+  body[data-active-page="engine"] .q-prompt-heading,
+  body[data-active-page="engine"] #questionArea h2.q-prompt-heading {
     font-size: 16px;
     line-height: 1.48;
-    letter-spacing: -0.01em;
-    margin: 10px 0 14px;
+    letter-spacing: -0.012em;
+    margin: 4px 0 8px 0;
   }
 
-  body[data-active-page="engine"] .opt,
+  body[data-active-page="engine"] .exam-question-card .meta > div strong {
+    color: var(--color-secondary-label);
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  body[data-active-page="engine"] .exam-question-card .meta > div span {
+    color: var(--color-label);
+    font-weight: 600;
+  }
+
+  body[data-active-page="engine"] .exam-question-card .meta > div:first-child::after {
+    content: "·";
+    margin-left: 8px;
+    color: var(--color-tertiary-label);
+  }
+
+  /* Compact technical exhibits (CLI / Topology / PCAP / AI) */
+  body[data-active-page="engine"] .exam-exhibit {
+    margin: 8px 0 10px 0;
+    border-radius: 11px;
+  }
+
+  body[data-active-page="engine"] .exam-exhibit-head {
+    padding: 6px 11px;
+    font-size: 10px;
+  }
+
+  body[data-active-page="engine"] .exam-exhibit-body {
+    padding: 10px 12px;
+    font-size: 12px;
+    line-height: 1.48;
+  }
+
+  /* Crisp instruction line above options */
+  body[data-active-page="engine"] .q-format-instruction {
+    margin: 4px 0 8px 0;
+    font-size: 12px;
+    gap: 8px;
+  }
+
+  body[data-active-page="engine"] .q-format-instruction.q-format-single {
+    font-size: 11.5px;
+    color: var(--color-secondary-label);
+  }
+
+  /* FIXED 3-column single-row answer option cards (fixes ✕ dropping onto an empty 2nd row!) */
+  body[data-active-page="engine"] .options-list {
+    gap: 8px;
+    margin-top: 6px;
+  }
+
   body[data-active-page="engine"] label.opt {
-    padding: 13px 14px;
-    margin-top: 10px;
-    border-radius: 14px;
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 6px;
+    padding: 9px 6px 9px 12px;
+    margin-top: 0;
+    border-radius: 13px;
     font-size: 14.5px;
-    line-height: 1.45;
-    gap: 12px;
-    min-height: 52px;
+    line-height: 1.44;
+    min-height: 58px;
     transition: transform 120ms var(--easing-standard), border-color 140ms ease, background-color 140ms ease;
+  }
+
+  body[data-active-page="engine"] label.opt .opt-key {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: start;
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 8px;
+    margin-top: 2px;
+  }
+
+  body[data-active-page="engine"] label.opt .opt-text {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    padding: 2px 2px 2px 0;
+  }
+
+  body[data-active-page="engine"] label.opt .opt-elim-btn {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: center;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    margin: 0;
+    border-radius: 10px;
+    font-size: 13px;
+    color: #94a3b8;
+  }
+
+  body[data-active-page="engine"] label.opt .opt-status-tag {
+    grid-column: 2 / -1;
+    grid-row: 2;
+    justify-self: start;
+    margin-left: 0;
+    margin-top: 0;
   }
 
   body[data-active-page="engine"] .opt:active,
@@ -256,31 +468,169 @@
     transform: scale(0.985);
   }
 
-  body[data-active-page="engine"] .opt .opt-key {
-    width: 28px;
-    height: 28px;
-    min-width: 28px;
-    font-size: 12px;
-    font-weight: 700;
-    border-radius: 8px;
+  /* Zero-orphan horizontal utility bar below options */
+  body[data-active-page="engine"] .question-action-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 12px;
+    align-items: stretch;
   }
 
-  /* Thumb-zone Exam Footer: give Next/Save primary CTA extra width */
-  body[data-active-page="engine"] .exam-footer {
+  body[data-active-page="engine"] .question-action-bar #btnCheckAnswer,
+  body[data-active-page="engine"] .question-action-bar .exam-lock-pill,
+  body[data-active-page="engine"] .question-action-bar .revealed-notice {
+    flex: 1 0 100%;
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+    box-sizing: border-box;
+  }
+
+  body[data-active-page="engine"] .question-action-bar #btnCheckAnswer {
+    min-height: 46px;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 12px;
+  }
+
+  body[data-active-page="engine"] .question-action-bar button.secondary {
+    flex: 1 1 88px;
+    min-width: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 8px;
+    border-radius: 11px;
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  body[data-active-page="engine"] .btn-mobile-text {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  body[data-active-page="engine"] .m-dock-ic {
+    flex-shrink: 0;
+    display: block;
+  }
+
+  /* Clean scannable Explanation Panel on mobile */
+  body[data-active-page="engine"] .expl-panel {
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: 13px;
+  }
+
+  body[data-active-page="engine"] .expl-panel h3 {
+    font-size: 15px;
+    margin: 0;
+  }
+
+  body[data-active-page="engine"] .expl-why-lead,
+  body[data-active-page="engine"] .expl-distractors {
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+
+  body[data-active-page="engine"] .expl-resource-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
     gap: 8px;
+  }
+
+  body[data-active-page="engine"] .expl-resource-actions button {
+    min-height: 44px;
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Native Thumb-Zone Bottom Exam Dock */
+  body[data-active-page="engine"] .exam-footer {
+    gap: 6px;
     padding-inline: 10px;
   }
 
   body[data-active-page="engine"] .exam-footer button {
     border-radius: 12px;
     font-weight: 600;
-    font-size: 12.5px;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 120ms var(--easing-standard), background-color 140ms ease, border-color 140ms ease;
   }
 
-  body[data-active-page="engine"] .exam-footer #saveNext {
-    flex: 1.55;
+  body[data-active-page="engine"] .exam-footer button:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+
+  body[data-active-page="engine"] .exam-footer #prevQ {
+    flex: 0.85 1 0;
+    background: var(--surface-2);
+    border: 1px solid var(--color-separator);
+  }
+
+  body[data-active-page="engine"] .exam-footer #toggleMark {
+    flex: 0.9 1 0;
+    background: var(--surface-2);
+    border: 1px solid var(--color-separator);
+  }
+
+  body[data-active-page="engine"] .exam-footer #openReview {
+    flex: 1 1 0;
+    background: var(--surface-2);
+    border: 1px solid var(--color-separator);
+  }
+
+  body[data-active-page="engine"] .exam-footer #saveNext,
+  body[data-active-page="engine"] .exam-footer #submitSession {
+    flex: 1.45 1 0;
     font-weight: 700;
-    font-size: 13.5px;
+    font-size: 13px;
+  }
+
+  /* Light theme native mobile quiz contrast parity */
+  html[data-theme="light"] body[data-active-page="engine"] label.opt .opt-elim-btn {
+    color: #475569;
+  }
+
+  html[data-theme="light"] body[data-active-page="engine"] #questionArea .q-header-badges .badge.q-badge-v2 {
+    background: #d1fae5;
+    border-color: #10b981;
+    color: #065f46;
+  }
+
+  html[data-theme="light"] body[data-active-page="engine"] #btnToggleSidebar,
+  html[data-theme="light"] body[data-active-page="engine"] .exam-footer #prevQ,
+  html[data-theme="light"] body[data-active-page="engine"] .exam-footer #toggleMark:not(.is-flagged),
+  html[data-theme="light"] body[data-active-page="engine"] .exam-footer #openReview {
+    background: #f1f5f9;
+    border-color: rgba(15, 23, 42, 0.14);
+    color: #1e293b;
+  }
+
+  html[data-theme="light"] body[data-active-page="engine"] #examNavigator {
+    background: #ffffff;
+    border-right: 1px solid rgba(15, 23, 42, 0.14);
+    color: #0f172a;
+  }
+
+  html[data-theme="light"] body[data-active-page="engine"] #examNavigator .exam-drawer-desc,
+  html[data-theme="light"] body[data-active-page="engine"] #examNavigator .exam-nav-meta {
+    color: #475569;
+  }
+
+  html[data-theme="light"] body[data-active-page="engine"] #examNavigator .navigator-legend {
+    background: #f8fafc;
+    border-color: rgba(15, 23, 42, 0.12);
+    color: #334155;
   }
 
   /* Ensure swipe feedback transition is crisp */
@@ -397,10 +747,14 @@
     font-size: 16px;
   }
 
-  /* Top-floating pill toasts on non-engine pages (never cover bottom CTAs) */
+  /* Top-floating pill toasts on non-engine pages; above coach strip on engine */
   body:not([data-active-page="engine"]) #toastContainer {
     top: calc(var(--header-height, 64px) + 8px);
     bottom: auto;
+  }
+
+  body[data-active-page="engine"] #toastContainer {
+    bottom: calc(var(--bottom-nav-height, 64px) + var(--safe-bottom) + 34px);
   }
 
   /* Balanced signed-in avatar ring in mobile topbar */
@@ -602,22 +956,30 @@
     scroll-margin-top: var(--space-4);
   }
 
-  /* U7: Persistent swipe coach mark positioned cleanly above .exam-footer (never over footer) */
+  /* U7: Docked in-flow swipe coach strip (never covers options or footer!) */
   .mobile-swipe-coach {
-    position: fixed;
-    left: 50%;
-    bottom: calc(var(--bottom-nav-height, 64px) + var(--safe-bottom) + 8px);
-    transform: translateX(-50%);
-    z-index: 9900;
-    padding: 4px 12px;
-    border-radius: var(--radius-pill);
+    position: static;
+    transform: none;
+    flex-shrink: 0;
+    width: 100%;
+    padding: 5px 12px;
+    border-radius: 0;
     background: var(--surface-elevated);
-    border: 1px solid var(--color-separator-strong);
+    border-top: 1px solid var(--color-separator);
     color: var(--color-secondary-label);
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 600;
+    text-align: center;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     pointer-events: none;
+    box-sizing: border-box;
+  }
+
+  html[data-theme="light"] .mobile-swipe-coach {
+    background: #f1f5f9;
+    color: #475569;
   }
 
   /* U8: Reserve avatar & auth dimensions + lift #btnScrollTop clear of Labs bar */

@@ -42,7 +42,14 @@ function startServer() {
       const u = decodeURIComponent(req.url.split("?")[0]);
       let fp = path.join(DIST, u === "/" ? "index.html" : u);
       if (fs.existsSync(fp) && fs.statSync(fp).isDirectory()) fp = path.join(fp, "index.html");
-      if (!fs.existsSync(fp)) fp = path.join(DIST, "index.html");
+      if (!fs.existsSync(fp)) {
+        if (/\.(js|mjs|css|json|svg|png|ico|map)$/i.test(u)) {
+          res.writeHead(404);
+          res.end();
+          return;
+        }
+        fp = path.join(DIST, "index.html");
+      }
       res.writeHead(200, { "content-type": MIME[path.extname(fp)] || "application/octet-stream" });
       fs.createReadStream(fp).pipe(res);
     });

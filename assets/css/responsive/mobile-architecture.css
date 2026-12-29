@@ -60,13 +60,15 @@
     position: relative !important;
   }
 
-  /* STEP 5: Main column (holds scroll areas + footer) */
-  body[data-active-page="engine"] .exam-shell > div > div {
+  /* STEP 5: Main column (holds scroll areas + coach bar + clears fixed footer) */
+  body[data-active-page="engine"] .exam-shell > div > div:not(#examNavBackdrop) {
     flex: 1 !important;
     min-height: 0 !important;
     overflow: hidden !important;
     display: flex !important;
     flex-direction: column !important;
+    padding-bottom: calc(var(--bottom-nav-height) + var(--safe-bottom)) !important;
+    box-sizing: border-box !important;
   }
 
   /* STEP 6: Header must not grow — only take its intrinsic height */
@@ -75,30 +77,31 @@
   }
 
   /* STEP 7: THE SCROLL CONTAINER
-     vh fallback precedes dvh.
-     Dynamic bottom padding ensures the last option cards always clear the fixed footer. */
+     Pure flexbox sizing fills the exact viewport band between header and footer
+     with zero height-sync lag and zero overlap with docked coach/footer bars. */
   body[data-active-page="engine"] .scroll {
+    flex: 1 1 0 !important;
     min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
     -webkit-overflow-scrolling: touch !important;
-    height: calc(100vh - var(--header-height) - var(--bottom-nav-height) - var(--safe-bottom)) !important;
-    height: calc(100dvh - var(--header-height) - var(--bottom-nav-height) - var(--safe-bottom)) !important;
-    padding: 12px 14px calc(var(--bottom-nav-height) + var(--safe-bottom) + 52px) 14px !important;
-    scroll-padding-bottom: calc(var(--bottom-nav-height) + var(--safe-bottom) + 52px) !important;
+    padding: 10px 14px 28px 14px !important;
+    scroll-padding-bottom: 32px !important;
     box-sizing: border-box !important;
   }
 
-  /* Ensure options list and individual cards have sufficient bottom clearance */
+  /* Keep options snug above action bar — bottom clearance lives on .scroll, not between options and buttons */
   body[data-active-page="engine"] .options-list {
-    margin-bottom: calc(var(--bottom-nav-height) + var(--safe-bottom) + 24px) !important;
+    margin-bottom: 12px !important;
   }
   body[data-active-page="engine"] .options-list .opt {
-    scroll-margin-bottom: calc(var(--bottom-nav-height) + var(--safe-bottom) + 52px) !important;
+    scroll-margin-bottom: 24px !important;
   }
   body[data-active-page="engine"] .expl-block,
   body[data-active-page="engine"] #btnCheckAnswer {
-    scroll-margin-bottom: calc(var(--bottom-nav-height) + var(--safe-bottom) + 52px) !important;
+    scroll-margin-bottom: 24px !important;
   }
 
   /* STEP 8: Footer is fixed to the bottom of the viewport so it never disappears on mobile. */
@@ -1000,15 +1003,15 @@
     border-radius: 0 !important;
   }
 
-  /* Compact 2-Row CSS Grid Exam Header */
+  /* Compact 2-Row Native Exam Header */
   body[data-active-page="engine"] .exam-header {
     display: grid !important;
-    grid-template-columns: 1fr auto !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
     grid-template-areas:
       "left right"
       "progress progress" !important;
-    gap: 6px 8px !important;
-    padding: calc(8px + var(--safe-top)) 12px 8px 12px !important;
+    gap: 4px 8px !important;
+    padding: calc(6px + var(--safe-top)) 10px 6px 10px !important;
     align-items: center !important;
     flex-shrink: 0 !important;
   }
@@ -1018,7 +1021,7 @@
     width: auto !important;
     min-width: 0 !important;
     justify-content: flex-start !important;
-    gap: 8px !important;
+    gap: 6px !important;
   }
 
   body[data-active-page="engine"] .exam-header > div:nth-child(2) {
@@ -1036,7 +1039,8 @@
     gap: 6px !important;
   }
 
-  body[data-active-page="engine"] #btnToggleFullScreen {
+  body[data-active-page="engine"] #btnToggleFullScreen,
+  body[data-active-page="engine"] #btnToggleShortcuts {
     display: none !important;
   }
 
@@ -1044,18 +1048,19 @@
   body[data-active-page="engine"] #exitSession {
     min-height: 44px !important;
     height: 44px !important;
-    padding: 6px 10px !important;
+    padding: 0 10px !important;
     font-size: 12px !important;
   }
 
   body[data-active-page="engine"] .scroll {
+    flex: 1 1 0 !important;
     min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
     -webkit-overflow-scrolling: touch !important;
-    height: calc(100vh - var(--header-height) - var(--bottom-nav-height) - var(--safe-bottom)) !important;
-    height: calc(100dvh - var(--header-height) - var(--bottom-nav-height) - var(--safe-bottom)) !important;
-    padding: 12px 14px calc(var(--bottom-nav-height) + var(--safe-bottom) + 52px) 14px !important;
+    padding: 10px 14px 28px 14px !important;
     box-sizing: border-box !important;
   }
 
@@ -1065,28 +1070,32 @@
     font-size: 12px !important;
   }
 
-  /* Clean inline badge strip for question metadata */
+  /* Calm inline hairline caption for question metadata on mobile (zero box clutter) */
   body[data-active-page="engine"] .meta {
     display: flex !important;
     flex-wrap: wrap !important;
-    gap: 6px !important;
+    align-items: center !important;
+    gap: 4px 12px !important;
     justify-content: flex-start !important;
     text-align: left !important;
-    margin: 8px 0 10px 0 !important;
+    margin: 0 0 8px 0 !important;
+    padding: 0 !important;
   }
 
   body[data-active-page="engine"] .meta > div {
     display: inline-flex !important;
     align-items: center !important;
     gap: 4px !important;
-    padding: 3px 8px !important;
-    border-radius: 6px !important;
-    background: var(--surface-2) !important;
-    border: 1px solid var(--color-separator) !important;
-    font-size: 11px !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    font-size: 11.5px !important;
+    line-height: 1.35 !important;
   }
 
-  body[data-active-page="engine"] .meta > div:nth-child(3) {
+  body[data-active-page="engine"] .meta > div:nth-child(3),
+  body[data-active-page="engine"] .meta > div:nth-child(4) {
     display: none !important;
   }
 
@@ -1096,9 +1105,9 @@
   }
 
   body[data-active-page="engine"] .opt {
-    min-height: 48px !important;
-    padding: 12px 14px !important;
-    font-size: 14px !important;
+    min-height: 52px !important;
+    padding: 11px 6px 11px 12px !important;
+    font-size: 14.5px !important;
   }
 
   body[data-active-page="engine"] .opt button[data-move] {
@@ -1153,8 +1162,8 @@
     bottom: 0 !important;
     width: min(86vw, 320px) !important;
     z-index: 10001 !important;
-    background: #0b1326 !important;
-    box-shadow: 12px 0 32px rgba(0, 0, 0, 0.75) !important;
+    background: var(--surface-card) !important;
+    box-shadow: 12px 0 32px rgba(0, 0, 0, 0.55) !important;
     display: flex !important;
     flex-direction: column !important;
     padding: 12px !important;
@@ -1199,11 +1208,13 @@
     right: 0 !important;
     z-index: 9998 !important;
     height: calc(var(--bottom-nav-height) + var(--safe-bottom)) !important;
-    padding: 10px 10px calc(10px + var(--safe-bottom)) 10px !important;
+    padding: 8px 10px calc(8px + var(--safe-bottom)) 10px !important;
     background: var(--surface-chrome);
-    backdrop-filter: blur(16px) !important;
+    backdrop-filter: saturate(180%) blur(20px) !important;
+    -webkit-backdrop-filter: saturate(180%) blur(20px) !important;
     border-top: 1px solid var(--border-color) !important;
     display: flex !important;
+    align-items: center !important;
     gap: 6px !important;
   }
 
@@ -1212,12 +1223,12 @@
   }
 
   body[data-active-page="engine"] .exam-footer button {
-    flex: 1 1 0 !important;
+    flex: 1 1 0;
     min-width: 0 !important;
     min-height: 44px !important;
     height: 44px !important;
-    padding: 0 4px !important;
-    font-size: 11.5px !important;
+    padding: 0 6px !important;
+    font-size: 12px !important;
     margin: 0 !important;
     white-space: nowrap !important;
   }
