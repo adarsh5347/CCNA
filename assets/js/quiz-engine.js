@@ -317,7 +317,7 @@ export function renderHome() {
       heroStreak.innerHTML = streakInfo.html;
     }
   }
-  if (heroLabs) heroLabs.textContent = `${state.analytics.labsCompleted || 0} / 10`;
+  if (heroLabs) heroLabs.textContent = `${state.analytics.labsCompleted || 0} / 13`;
   
   renderResumeQuizBanner();
 

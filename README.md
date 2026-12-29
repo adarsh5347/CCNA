@@ -13,8 +13,8 @@ An independent, production-ready single-page web application for Cisco CCNA 200-
 - **Build Pipeline**: `esbuild`-powered static optimizer (`tools/build.mjs`) that bundles CSS partials, minifies all JS/CSS assets into `dist/`, and inlines critical minified CSS into `dist/index.html` for `0` render-blocking stylesheet requests and `0.0000` CLS.
 - **Hosting & Security**: Vercel static deployment (`vercel.json`) with `Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, and a scoped `Content-Security-Policy`.
 - **Cloud Auth & Persistence**: Lazy-loaded Firebase v10 SDK (`assets/js/firebase-lazy.js`, `assets/js/firebase.js`) for on-demand Google Sign-In and Cloud Firestore progress sync with multi-tab persistence (`firestore.rules`).
-- **Offline PWA**: Service Worker (`sw.js`, cache `ccna-prep-v98`) with Lie-Fi timeout network-first caching, query-string normalization, Study Guide precache, and SPA navigation fallback, plus `manifest.json`.
-- **Access Model**: 100% free and permanently unlocked across all 740 CCNA 200-301 v2.0 (Feb 3, 2027) & v1.1 questions, 48 Study Guide chapters, 126 video lessons, and 10 virtual IOS labs (`assets/js/subscription.js`).
+- **Offline PWA**: Service Worker (`sw.js`, cache `ccna-prep-v99`) with Lie-Fi timeout network-first caching, query-string normalization, Study Guide precache, and SPA navigation fallback, plus `manifest.json`.
+- **Access Model**: 100% free and permanently unlocked across all 740 CCNA 200-301 v2.0 (Feb 3, 2027) & v1.1 questions, 48 Study Guide chapters, 126 video lessons, and 13 virtual IOS labs (`assets/js/subscription.js`).
 
 ---
 
@@ -28,7 +28,7 @@ An independent, production-ready single-page web application for Cisco CCNA 200-
 3. **Curated Video Library** (`assets/js/videos.js`)
    - 126 structured CCNA lessons with domain filtering, search, modal player with keyboard navigation, and synced watch tracking.
 4. **Virtual IOS Lab Center** (`assets/js/labs.js`, `cli.js`)
-   - 10 guided Cisco IOS CLI configuration labs (VLANs, ROAS, OSPF, ACLs, DHCP, NAT Overload, STP, EtherChannel, WLC, VPN) across Guided, Challenge, and Exam modes.
+   - 13 guided Cisco IOS CLI configuration labs (VLANs, ROAS, OSPFv2, ACLs, DHCP, NAT Overload, STP, EtherChannel, WLC, VPN, plus 3 CCNA v2.0 labs: OSPFv3 for IPv6, TACACS+ AAA & Secure SCP, and Storm Control + IPv6 RA Guard) across Guided, Challenge, and Exam modes.
 5. **NOC Packet Traversal Simulator** (`assets/js/topology.js`)
    - Interactive topology inspector visualizing Layer 1–7 packet flow and Cisco IOS troubleshooting commands.
 6. **Subnetting Academy, VLSM Architect & Flashcards** (`assets/js/subnetting.js`)

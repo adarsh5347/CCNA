@@ -1,4 +1,4 @@
-// CCNA Virtual Lab Center Database (10 Interactive Configuration Labs)
+// CCNA Virtual Lab Center Database (13 Interactive Configuration Labs — including 3 CCNA v2.0 Feb 3 Labs)
 
 export const labs = [
   {
@@ -249,5 +249,95 @@ export const labs = [
       "show crypto ipsec sa"
     ],
     explanation: "IPSec VPN tunnels secure public WAN traffic via ISAKMP Phase 1 (establishing administrative security keys) and IPSec Phase 2 (defining transport encryption parameters via transform-sets)."
+  },
+  {
+    id: 11,
+    v2New: true,
+    title: "Single-Area OSPFv3 for IPv6 Routing (v2.0)",
+    domain: "IP Connectivity",
+    difficulty: "Medium",
+    scenario: "Configure single-area OSPFv3 on an IPv6-only router R-1 (CCNA v2.0 Objective 3.3). Enable IPv6 routing, assign a manual 32-bit Router ID, and activate Area 0 as a point-to-point link on GigabitEthernet0/0.",
+    objectives: [
+      "Enable IPv6 unicast packet forwarding globally on R-1",
+      "Start OSPFv3 process 1 and configure manual 32-bit Router ID 1.1.1.1",
+      "Configure global IPv6 address 2001:DB8:12::1/64 on GigabitEthernet0/0",
+      "Bind GigabitEthernet0/0 to OSPFv3 Area 0 as a point-to-point link"
+    ],
+    commands: [
+      { cmd: "ipv6 unicast-routing", desc: "Enable global IPv6 routing on the Cisco IOS-XE router" },
+      { cmd: "ipv6 router ospf 1", desc: "Create OSPFv3 routing process 1 for IPv6" },
+      { cmd: "router-id 1.1.1.1", desc: "Assign mandatory 32-bit Router ID on an IPv6-only router" },
+      { cmd: "exit", desc: "Return to global configuration mode" },
+      { cmd: "interface GigabitEthernet0/0", desc: "Enter WAN interface GigabitEthernet0/0" },
+      { cmd: "ipv6 address 2001:DB8:12::1/64", desc: "Assign IPv6 global unicast prefix to Gi0/0" },
+      { cmd: "ipv6 ospf 1 area 0", desc: "Activate OSPFv3 process 1 Area 0 directly on the interface" },
+      { cmd: "ipv6 ospf network point-to-point", desc: "Optimize convergence by bypassing Ethernet DR/BDR election" }
+    ],
+    verification: [
+      "show ipv6 ospf neighbor",
+      "show ipv6 ospf interface brief",
+      "show ipv6 route ospf"
+    ],
+    explanation: "CCNA 200-301 v2.0 adds single-area OSPFv3 for IPv6. Unlike OSPFv2, OSPFv3 uses per-interface activation (`ipv6 ospf <pid> area <area>`) with link-local next hops (`FE80::`) and IPv6 multicast `FF02::5`, and requires an explicit 32-bit `router-id` whenever no IPv4 addresses exist."
+  },
+  {
+    id: 12,
+    v2New: true,
+    title: "TACACS+ AAA Management & Secure SCP Server (v2.0)",
+    domain: "Security Fundamentals",
+    difficulty: "Hard",
+    scenario: "Harden device management on R-1 per CCNA v2.0 Objectives 4.1 & 4.2: create an emergency local account, configure TACACS+ AAA authentication with local fallback, and enable encrypted SCP file transfers.",
+    objectives: [
+      "Create local emergency fallback user 'breakglass' with privilege 15",
+      "Enable AAA globally and define TACACS+ server 'ISE-01' at 10.10.100.5",
+      "Bind default login authentication to TACACS+ with local fallback",
+      "Enable the IOS-XE Secure Copy Protocol (SCP) server over SSH TCP 22"
+    ],
+    commands: [
+      { cmd: "username breakglass privilege 15 secret NetOps99", desc: "Create local privilege-15 emergency fallback credentials" },
+      { cmd: "aaa new-model", desc: "Activate Cisco AAA authentication, authorization, and accounting" },
+      { cmd: "tacacs server ISE-01", desc: "Define named TACACS+ server object ISE-01" },
+      { cmd: "address ipv4 10.10.100.5", desc: "Set IPv4 address of the centralized TACACS+ server" },
+      { cmd: "key CiscoTacacs1", desc: "Configure shared encryption key for TCP port 49 TACACS+ traffic" },
+      { cmd: "exit", desc: "Return to global configuration mode" },
+      { cmd: "aaa authentication login default group tacacs+ local", desc: "Authenticate logins via TACACS+ with local fallback if unreachable" },
+      { cmd: "ip scp server enable", desc: "Enable encrypted SCP file transfers over SSH (TCP 22)" }
+    ],
+    verification: [
+      "show aaa servers",
+      "test aaa group tacacs+ breakglass NetOps99 legacy",
+      "show ip ssh"
+    ],
+    explanation: "TACACS+ uses TCP port 49 to encrypt the entire AAA payload and separates authentication, per-command authorization, and accounting. Pairing `group tacacs+ local` prevents lockouts only when ISE is unreachable, while `ip scp server enable` replaces cleartext TFTP with SSH-encrypted transfers."
+  },
+  {
+    id: 13,
+    v2New: true,
+    title: "L2 Hardening: Storm Control & IPv6 RA Guard (v2.0)",
+    domain: "Security Fundamentals",
+    difficulty: "Hard",
+    scenario: "Protect access switch SW-1 against rogue IPv6 default-gateway attacks and broadcast floods (CCNA v2.0 Objective 4.7) by applying an IPv6 RA Guard host policy and Broadcast Storm Control on GigabitEthernet1/0/10.",
+    objectives: [
+      "Create IPv6 ND RA Guard policy 'HOST_POL' with device-role host",
+      "Configure GigabitEthernet1/0/10 as an access port",
+      "Attach RA Guard policy 'HOST_POL' to drop spoofed Router Advertisements",
+      "Apply Broadcast Storm Control (10% rising / 5% falling) with SNMP trap action"
+    ],
+    commands: [
+      { cmd: "ipv6 nd raguard policy HOST_POL", desc: "Create IPv6 First-Hop Security RA Guard policy HOST_POL" },
+      { cmd: "device-role host", desc: "Block incoming ICMPv6 Type 134 Router Advertisements on endpoint ports" },
+      { cmd: "exit", desc: "Return to global configuration mode" },
+      { cmd: "interface GigabitEthernet1/0/10", desc: "Enter access port GigabitEthernet1/0/10" },
+      { cmd: "switchport mode access", desc: "Lock switchport unconditionally to Layer 2 access mode" },
+      { cmd: "ipv6 nd raguard attach-policy HOST_POL", desc: "Enforce IPv6 RA Guard policy on access port Gi1/0/10" },
+      { cmd: "storm-control broadcast level 10.00 5.00", desc: "Drop excess broadcasts above 10% until rate falls below 5%" },
+      { cmd: "storm-control action trap", desc: "Emit SNMP alert when broadcast storm threshold triggers" }
+    ],
+    verification: [
+      "show ipv6 nd raguard policy",
+      "show storm-control broadcast",
+      "show running-config interface Gi1/0/10"
+    ],
+    explanation: "IPv6 RA Guard prevents rogue laptops from advertising malicious ICMPv6 Router Advertisements (Type 134) as a spoofed IPv6 gateway, while Storm Control caps broadcast floods per 1-second interval and alerts operations via SNMP traps without needlessly err-disabling the port."
   }
 ];

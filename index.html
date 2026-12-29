@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>NetOps Command | Cisco CCNA 200-301 Engine</title>
-  <meta name="description" content="NetOps Command — Independent Cisco CCNA 200-301 v2.0 (Feb 3) study platform featuring 740 blueprint questions across 48 chapters, 126 video lectures, 10 virtual IOS CLI labs, packet simulator, and timed exam mode." />
+  <meta name="description" content="NetOps Command — Independent Cisco CCNA 200-301 v2.0 (Feb 3) study platform featuring 740 blueprint questions across 48 chapters, 126 video lectures, 13 virtual IOS CLI labs, packet simulator, and timed exam mode." />
   <meta name="keywords" content="NetOps Command, CCNA 200-301, CCNA v2.0, Cisco Certification Study Guide, OSPFv3, Agentic AI, Subnetting, VLSM, VLANs, Virtual IOS Labs, Network Simulation" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://netops-command.pages.dev/" />
   <meta property="og:title" content="NetOps Command | Cisco CCNA 200-301 Engine" />
-  <meta property="og:description" content="Independent Cisco CCNA 200-301 v2.0 study workspace with 740 blueprint questions, 48 chapters, 126 video lectures, and 10 virtual IOS CLI labs." />
+  <meta property="og:description" content="Independent Cisco CCNA 200-301 v2.0 study workspace with 740 blueprint questions, 48 chapters, 126 video lectures, and 13 virtual IOS CLI labs." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://netops-command.pages.dev/" />
   <meta property="og:image" content="https://netops-command.pages.dev/assets/og-image.png" />
@@ -18,7 +18,7 @@
   <meta property="og:image:alt" content="NetOps Command Cisco CCNA 200-301 preparation workspace preview" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="NetOps Command | Cisco CCNA 200-301 Engine" />
-  <meta name="twitter:description" content="Interactive CCNA 200-301 v2.0 preparation with 740 blueprint questions, 48 chapters, 126 video lectures, and 10 virtual IOS labs." />
+  <meta name="twitter:description" content="Interactive CCNA 200-301 v2.0 preparation with 740 blueprint questions, 48 chapters, 126 video lectures, and 13 virtual IOS labs." />
   <meta name="twitter:image" content="https://netops-command.pages.dev/assets/og-image.png" />
   <script type="application/ld+json">
   {
@@ -28,7 +28,7 @@
     "url": "https://netops-command.pages.dev/",
     "applicationCategory": "EducationalApplication",
     "operatingSystem": "Web",
-    "description": "Independent Cisco CCNA 200-301 v2.0 preparation platform featuring 740 blueprint questions, 48 chapters, 126 video lessons, 10 virtual IOS CLI labs, and timed exam mode.",
+    "description": "Independent Cisco CCNA 200-301 v2.0 preparation platform featuring 740 blueprint questions, 48 chapters, 126 video lessons, 13 virtual IOS CLI labs, and timed exam mode.",
     "offers": {
       "@type": "Offer",
       "price": "0",
@@ -158,7 +158,7 @@
   <div id="readingProgressBar" class="reading-progress-bar" aria-hidden="true"></div>
   <div id="offlineStatusBanner" class="offline-status-banner hidden" role="status" aria-live="polite">
     <span class="offline-dot" aria-hidden="true"></span>
-    <span>Offline Mode · All 740 questions, 48 chapters &amp; 10 labs work locally</span>
+    <span>Offline Mode · All 740 questions, 48 chapters &amp; 13 labs work locally</span>
   </div>
 
   <main id="mainContent" class="container" tabindex="-1">
@@ -319,15 +319,35 @@
 
       <!-- ─── 2. Quick Access Learning Pathway Bar ─── -->
       <nav class="home-quick-access" aria-label="Quick Access Navigation">
+        <button type="button" id="btnQuickV2Drill" class="quick-access-btn quick-access-v2" onclick="window.startV2DrillSession && window.startV2DrillSession(20);"><span class="qa-num">v2.0</span><svg class="qa-ico" viewBox="0 0 20 20" stroke-width="1.6" aria-hidden="true"><path d="M11 2L4 11h5l-1 7 8-10h-5l0-6z" stroke-linejoin="round"/></svg> Feb 3 Drill</button>
+        <button type="button" class="quick-access-btn" data-page="labs"><span class="qa-num">13</span><svg class="qa-ico" viewBox="0 0 20 20" stroke-width="1.6" aria-hidden="true"><path d="M7 3v6.5L3.5 16h13L13 9.5V3M7 3h6" stroke-linecap="round" stroke-linejoin="round"/></svg> Virtual Labs</button>
+        <button type="button" class="quick-access-btn" data-page="subnet"><span class="qa-num">IPv4</span><svg class="qa-ico" viewBox="0 0 20 20" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 3v14M3 10h14" stroke-linecap="round"/></svg> Subnetting</button>
         <button type="button" class="quick-access-btn" onclick="document.getElementById('startStudy')?.click();"><span class="qa-num">01</span><svg class="qa-ico" viewBox="0 0 20 20" stroke-width="1.6" aria-hidden="true"><path d="M11 2L4 11h5l-1 7 8-10h-5l0-6z" stroke-linejoin="round"/></svg> Study Mode</button>
+        <button type="button" class="quick-access-btn" data-page="guide"><span class="qa-num">48</span><svg class="qa-ico" viewBox="0 0 20 20" stroke-width="1.6" aria-hidden="true"><path d="M3 4.5A2.5 2.5 0 0 1 5.5 2H10v15H5.5A2.5 2.5 0 0 0 3 19.5V4.5zM17 4.5A2.5 2.5 0 0 0 14.5 2H10v15h4.5a2.5 2.5 0 0 1 2.5 2.5V4.5z" stroke-linecap="round" stroke-linejoin="round"/></svg> Cert Guide</button>
+        <button type="button" class="quick-access-btn" data-page="videos"><span class="qa-num">126</span><svg class="qa-ico" viewBox="0 0 20 20" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11" rx="2"/><polygon points="8.2,7.5 13,10 8.2,12.5" fill="currentColor" stroke="none"/></svg> Video Library</button>
         <button type="button" class="quick-access-btn" onclick="document.getElementById('practiceModulesHeading')?.scrollIntoView({behavior:'smooth'});"><span class="qa-num">02</span><svg class="qa-ico" viewBox="0 0 20 20" stroke-width="1.6" aria-hidden="true"><path d="M4 5h12M4 10h12M4 15h8" stroke-linecap="round"/></svg> Section Quiz</button>
-        <button type="button" class="quick-access-btn" onclick="document.getElementById('startExam')?.click();"><span class="qa-num">03</span><svg class="qa-ico" viewBox="0 0 20 20" stroke-width="1.6" aria-hidden="true"><path d="M10 3l6 2.8v4.5c0 3.7-2.5 6.4-6 7.5-3.5-1.1-6-3.8-6-7.5V5.8L10 3z" stroke-linejoin="round"/></svg> Real Exam</button>
-        <button type="button" class="quick-access-btn" data-page="labs"><span class="qa-num">04</span><svg class="qa-ico" viewBox="0 0 20 20" stroke-width="1.6" aria-hidden="true"><path d="M7 3v6.5L3.5 16h13L13 9.5V3M7 3h6" stroke-linecap="round" stroke-linejoin="round"/></svg> Virtual Labs</button>
-        <button type="button" class="quick-access-btn" data-page="subnet"><span class="qa-num">05</span><svg class="qa-ico" viewBox="0 0 20 20" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 3v14M3 10h14" stroke-linecap="round"/></svg> Subnetting</button>
-        <button type="button" class="quick-access-btn" data-page="videos"><span class="qa-num">06</span><svg class="qa-ico" viewBox="0 0 20 20" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11" rx="2"/><polygon points="8.2,7.5 13,10 8.2,12.5" fill="currentColor" stroke="none"/></svg> Video Library</button>
-        <button type="button" class="quick-access-btn" data-page="guide"><span class="qa-num">07</span><svg class="qa-ico" viewBox="0 0 20 20" stroke-width="1.6" aria-hidden="true"><path d="M3 4.5A2.5 2.5 0 0 1 5.5 2H10v15H5.5A2.5 2.5 0 0 0 3 19.5V4.5zM17 4.5A2.5 2.5 0 0 0 14.5 2H10v15h4.5a2.5 2.5 0 0 1 2.5 2.5V4.5z" stroke-linecap="round" stroke-linejoin="round"/></svg> Cert Guide</button>
+        <button type="button" class="quick-access-btn" onclick="document.getElementById('startExam')?.click();"><span class="qa-num">120Q</span><svg class="qa-ico" viewBox="0 0 20 20" stroke-width="1.6" aria-hidden="true"><path d="M10 3l6 2.8v4.5c0 3.7-2.5 6.4-6 7.5-3.5-1.1-6-3.8-6-7.5V5.8L10 3z" stroke-linejoin="round"/></svg> Real Exam</button>
         <button type="button" id="btnOpenCmdPaletteHome" class="quick-access-btn quick-access-search" aria-label="Open Quick Search (Ctrl+K)"><span class="qa-num">⌘K</span><svg class="qa-ico" viewBox="0 0 20 20" stroke-width="1.6" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13.5 13.5L17 17" stroke-linecap="round"/></svg> Quick Search</button>
       </nav>
+
+      <!-- ─── 2a. Zero-Friction Instant CCNA v2.0 Warmup Question ─── -->
+      <article id="homeQuickWarmup" class="card home-warmup-card" aria-labelledby="homeWarmupHeading">
+        <div class="warmup-head">
+          <div class="warmup-badges">
+            <span class="badge badge-accent">INSTANT WARMUP</span>
+            <span id="homeWarmupObj" class="badge q-badge-v2">v2.0 · 3.3 OSPFv3</span>
+          </div>
+          <span id="homeWarmupCount" class="warmup-counter">1 / 5</span>
+        </div>
+        <h2 id="homeWarmupHeading" class="warmup-stem">An IPv6-only router has zero IPv4 addresses configured. What must you set before single-area OSPFv3 will start?</h2>
+        <div id="homeWarmupOpts" class="warmup-options" role="group" aria-label="Instant warmup answer choices">
+          <button type="button" class="warmup-opt" data-warmup-opt="0"><span class="warmup-opt-key">A</span><span class="warmup-opt-txt">A 128-bit IPv6 address under router-id</span></button>
+          <button type="button" class="warmup-opt" data-warmup-opt="1"><span class="warmup-opt-key">B</span><span class="warmup-opt-txt">A manual 32-bit router-id (e.g., 1.1.1.1)</span></button>
+          <button type="button" class="warmup-opt" data-warmup-opt="2"><span class="warmup-opt-key">C</span><span class="warmup-opt-txt">A network 2001:DB8::/32 area 0 line</span></button>
+          <button type="button" class="warmup-opt" data-warmup-opt="3"><span class="warmup-opt-key">D</span><span class="warmup-opt-txt">OSPFv2 process 1 on Loopback0 first</span></button>
+        </div>
+        <div id="homeWarmupFeedback" class="warmup-feedback hidden" aria-live="polite"></div>
+      </article>
 
       <!-- ─── 2b. Daily 5-Question CCNA Challenge Strip ─── -->
       <article id="dailyChallengeCard" class="card daily-challenge-card" aria-labelledby="dailyChallengeHeading">
@@ -431,7 +451,7 @@
           </div>
           <div class="stat">
             <div class="k">Labs Completed</div>
-            <div class="v" id="heroLabs">0 / 10</div>
+            <div class="v" id="heroLabs">0 / 13</div>
             <div class="stat-meta">Guided Cisco IOS terminal labs</div>
           </div>
           <div class="stat">
@@ -713,8 +733,8 @@
           <div class="card explore-feature-card">
             <div>
               <div class="explore-card-badge">
-                <span class="badge badge-success">10 Guided Labs</span>
-                <span class="badge">Real Cisco CLI</span>
+                <span class="badge badge-success">13 Guided Labs</span>
+                <span class="badge">v2.0 Ready CLI</span>
               </div>
               <h3 class="explore-card-title"><span class="icon-badge" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span><span>Cisco Virtual IOS Lab Center</span></h3>
               <p class="explore-card-desc">Interactive terminal simulations with live command validation. Practice VLANs, Router-on-a-Stick, OSPFv2, and ACLs on authentic Cisco IOS syntax.</p>
@@ -1593,17 +1613,17 @@
           </div>
           <div class="labs-hero-actions">
             <button type="button" id="btnJumpToTerminal" class="primary">Open Active Terminal ↓</button>
-            <button type="button" id="btnToggleLabCatalogue" class="secondary" aria-expanded="true" aria-controls="labCatalogueSection">Browse 10-Lab Catalogue</button>
+            <button type="button" id="btnToggleLabCatalogue" class="secondary" aria-expanded="true" aria-controls="labCatalogueSection">Browse 13-Lab Catalogue</button>
           </div>
         </div>
         <div class="grid stats labs-stats-grouped">
           <div class="stat">
             <div class="k">Available Labs</div>
-            <div class="v" id="labStatAvailable">10 Scenarios</div>
+            <div class="v" id="labStatAvailable">13 Scenarios</div>
           </div>
           <div class="stat">
             <div class="k">Completed</div>
-            <div class="v" id="labStatCompleted">0 / 10</div>
+            <div class="v" id="labStatCompleted">0 / 13</div>
           </div>
           <div class="stat">
             <div class="k">Current XP</div>
@@ -2246,8 +2266,8 @@
             <p>740 blueprint questions across all 48 chapters + CCNA v2.0 (Feb 3) objectives, full 120-question exams, and SM-2 review.</p>
           </div>
           <div class="card card-grouped pricing-pillar-card">
-            <h2 class="pricing-pillar-title is-success">10 Virtual IOS Labs</h2>
-            <p>All guided CLI labs: VLANs, ROAS, OSPF, ACLs, DHCP, NAT Overload, STP, EtherChannel, WLC, and VPN.</p>
+            <h2 class="pricing-pillar-title is-success">13 Virtual IOS Labs</h2>
+            <p>All guided CLI labs including new CCNA v2.0 OSPFv3, TACACS+/SCP, Storm Control &amp; IPv6 RA Guard scenarios.</p>
           </div>
           <div class="card card-grouped pricing-pillar-card">
             <h2 class="pricing-pillar-title is-warn">126 Video Lessons</h2>
@@ -2297,7 +2317,7 @@
           <h2>Current Access Level</h2>
           <div id="accountPlanLabel" class="account-plan-label">Full Access (100% Free)</div>
           <div id="accountPlanDetails" class="account-plan-details">
-            <p class="account-access-ok">All Features Unlocked — 740 blueprint questions (CCNA v2.0 ready), 48 chapters, 10 virtual IOS CLI labs, and 126 video lessons require no subscription.</p>
+            <p class="account-access-ok">All Features Unlocked — 740 blueprint questions (CCNA v2.0 ready), 48 chapters, 13 virtual IOS CLI labs, and 126 video lessons require no subscription.</p>
             <p class="account-access-note">Status: Permanent Unrestricted Access</p>
           </div>
           <div id="accountUpgradeSection" class="hidden"></div>
@@ -2409,7 +2429,7 @@
             aria-autocomplete="list"
             autocomplete="off"
             spellcheck="false"
-            placeholder="Search 48 chapters, 324+ IOS commands, 436 terms, 126 videos, 10 labs..."
+            placeholder="Search 48 chapters, 324+ IOS commands, 436 terms, 126 videos, 13 labs..."
           />
           <button type="button" id="btnCloseCmdPalette" class="ghost cmd-palette-close" aria-label="Close command palette">Esc</button>
         </div>
@@ -2481,7 +2501,7 @@
         <div class="onboarding-modal-item">
           <span class="onboarding-modal-icon icon-badge" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span>
           <div>
-            <strong>10 Virtual IOS Labs</strong>
+            <strong>13 Virtual IOS Labs</strong>
             <p>Step-by-step, Challenge, and Exam configuration CLI environments.</p>
           </div>
         </div>

@@ -553,6 +553,48 @@ async function runBrowserTests() {
     assert(wave7Check.drillActive && wave7Check.hasV2Badge && wave7Check.hasAiExhibit && wave7Check.hasPcapExhibit && wave7Check.filteredSessionOk, `CCNA v2.0 drill/exhibit/filter check failed: ${JSON.stringify(wave7Check)}`);
     console.log("[browser] PASS: CCNA 200-301 v2.0 (Feb 3) 60-Q pack, 5-domain exam weighting (30/30/24/24/12), PCAP/AI exhibits & filters verified.");
 
+    // Test Wave 8: Zero-Friction Home Quick Warmup & 3 New CCNA v2.0 Virtual IOS Labs (Labs 11-13)
+    const wave8Check = await cdp.evaluate(`
+      (async () => {
+        window.setPage("home");
+        // 1. Instant warmup interaction on Home
+        const opt1 = document.querySelector('#homeWarmupOpts .warmup-opt[data-warmup-opt="1"]');
+        opt1?.click();
+        const fbVisible = !document.getElementById("homeWarmupFeedback")?.classList.contains("hidden");
+        const fbOk = document.getElementById("homeWarmupFeedback")?.classList.contains("is-ok");
+        document.getElementById("btnWarmupNext")?.click();
+        const advancedCount = document.getElementById("homeWarmupCount")?.textContent || "";
+
+        // 2. Verify Labs 11, 12, 13 load & execute IOS commands cleanly
+        window.setPage("labs");
+        const labsMod = await window.ensureLabsInit();
+        const cardCount = document.querySelectorAll("#labCatalogueGrid .lab-cat-card").length;
+        labsMod.loadLab(11);
+        const lab11Title = document.getElementById("labTitle")?.textContent || "";
+        const firstCmdBtn = document.querySelector('#labInteractiveInputs .btn-lab-cmd[data-cmd="ipv6 unicast-routing"]');
+        firstCmdBtn?.click();
+        const cliAfter11 = document.getElementById("labCliOutput")?.textContent || "";
+
+        labsMod.loadLab(13);
+        const lab13Prompt = document.getElementById("labCliPrompt")?.textContent || "";
+        const ragBtn = document.querySelector('#labInteractiveInputs .btn-lab-cmd[data-cmd="ipv6 nd raguard policy HOST_POL"]');
+        ragBtn?.click();
+        const lab13NextPrompt = document.getElementById("labCliPrompt")?.textContent || "";
+
+        return {
+          fbVisible,
+          fbOk,
+          advancedCount,
+          cardCount,
+          lab11Ok: lab11Title.includes("OSPFv3") && cliAfter11.includes("ipv6 unicast-routing"),
+          lab13PromptOk: lab13Prompt === "Switch(config)#" && lab13NextPrompt === "Switch(config-nd-raguard)#"
+        };
+      })()
+    `);
+    assert(wave8Check.fbVisible && wave8Check.fbOk && wave8Check.advancedCount === "2 / 5", `Home quick warmup check failed: ${JSON.stringify(wave8Check)}`);
+    assert(wave8Check.cardCount === 13 && wave8Check.lab11Ok && wave8Check.lab13PromptOk, `CCNA v2.0 Labs 11-13 check failed: ${JSON.stringify(wave8Check)}`);
+    console.log("[browser] PASS: Zero-friction Home Quick Warmup (5 Qs) & 13 Virtual IOS Labs (OSPFv3, TACACS+/SCP, RA Guard/Storm Control) verified.");
+
     assert(cdp.consoleErrors.length === 0, `Unexpected console errors: ${JSON.stringify(cdp.consoleErrors)}`);
     assert(cdp.pageExceptions.length === 0, `Unexpected page exceptions: ${JSON.stringify(cdp.pageExceptions)}`);
     console.log("[browser] PASS: 0 console errors, 0 uncaught exceptions.");

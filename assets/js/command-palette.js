@@ -106,7 +106,7 @@ async function ensureSearchIndex() {
       category: "actions",
       badge: "Action",
       title: "Open Virtual IOS Labs Workstation",
-      meta: "10 guided, challenge, and exam-mode Cisco IOS CLI labs",
+      meta: "13 guided, challenge, and exam-mode Cisco IOS CLI labs (including v2.0 OSPFv3, AAA & RA Guard)",
       keywords: "labs ios cli router switch packet simulator",
       run: () => _handlers.setPage?.("labs")
     },
@@ -139,7 +139,7 @@ async function ensureSearchIndex() {
     }
   ];
 
-  // 10 Virtual IOS Labs
+  // 13 Virtual IOS Labs
   labs.forEach((lab) => {
     built.push({
       id: `lab-${lab.id}`,

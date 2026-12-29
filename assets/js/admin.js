@@ -42,7 +42,7 @@ export async function renderAdminDashboard() {
   }
 
   const totalQuestions = (state.bank && state.bank.length) || 740;
-  const labsCount = 10;
+  const labsCount = 13;
   const videosCount = 126;
   const userXp = state.analytics ? (state.analytics.xp || 0) : 0;
   const userStreak = getDisplayStreak(state.analytics);
@@ -63,7 +63,7 @@ export async function renderAdminDashboard() {
         </div>
         <div class="stat">
           <div class="k">Virtual Labs</div>
-          <div class="v admin-val-success">${labsCount} / 10 Active</div>
+          <div class="v admin-val-success">${labsCount} / 13 Active</div>
         </div>
         <div class="stat">
           <div class="k">Video Lessons</div>
@@ -79,7 +79,7 @@ export async function renderAdminDashboard() {
         </div>
         <div class="stat">
           <div class="k">Labs Passed</div>
-          <div class="v admin-val-main">${userLabsCompleted} / 10</div>
+          <div class="v admin-val-main">${userLabsCompleted} / 13</div>
         </div>
         <div class="stat">
           <div class="k">Active Streak</div>

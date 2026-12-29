@@ -18,10 +18,19 @@ const distractorCommands = {
   7: ["spanning-tree vlan 10 priority 4000", "spanning-tree mode pvst", "no spanning-tree vlan 10", "spanning-tree root primary"],
   8: ["interface range GigabitEthernet0/1 - 2", "channel-group 1 mode passive", "channel-group 1 mode on", "no channel-group 1"],
   9: ["wlan Corporate_WiFi 1", "security wpa wpa2 key-mgmt wpa", "security wpa wpa2 akm psk set-key ascii WrongPassword", "wlan Corporate_WiFi 2 shutdown"],
-  10: ["crypto isakmp policy 1", "encryption aes 128", "crypto ipsec transform-set MY_SET esp-3des esp-sha-hmac", "crypto isakmp key WrongKey address 198.51.100.1"]
+  10: ["crypto isakmp policy 1", "encryption aes 128", "crypto ipsec transform-set MY_SET esp-3des esp-sha-hmac", "crypto isakmp key WrongKey address 198.51.100.1"],
+  11: ["router ospf 1", "ipv6 ospf 1 area 1", "network 2001:DB8:12::/64 area 0", "ipv6 ospf priority 0"],
+  12: ["radius server ISE-01", "aaa authentication login default local group tacacs+", "tftp-server flash:", "no aaa new-model"],
+  13: ["device-role router", "storm-control action shutdown", "ip arp inspection vlan 10", "switchport mode trunk"]
 };
 
 const LAB_CATALOGUE_GROUPS = [
+  {
+    key: "v2new",
+    title: "CCNA v2.0 (Feb 3) New Labs",
+    subtitle: "Single-area OSPFv3 IPv6 routing, TACACS+ AAA & SCP, Storm Control & IPv6 RA Guard",
+    labIds: [11, 12, 13]
+  },
   {
     key: "access",
     title: "Network Access & Switching",
@@ -60,7 +69,7 @@ function getLabMiniGraphicSvg(lab) {
       <circle cx="98" cy="22" r="7" fill="#0d111a" stroke="#38bdf8" stroke-width="1.5"/>
     </svg>`;
   }
-  if (lab.id === 4 || lab.id === 10) {
+  if (lab.id === 4 || lab.id === 10 || lab.id === 12 || lab.id === 13) {
     return `<svg class="lab-card-thumb" viewBox="0 0 120 44" aria-hidden="true">
       <line x1="20" y1="22" x2="60" y2="22" stroke="${accent}" stroke-width="1.5" stroke-opacity="0.6"/>
       <line x1="60" y1="22" x2="100" y2="22" stroke="#30d158" stroke-width="1.5" stroke-opacity="0.6"/>
@@ -122,7 +131,7 @@ export function renderLabCatalogue() {
             return `
               <button type="button" class="lab-cat-card${isCurrent ? " active" : ""}${isCompleted ? " is-completed" : ""}" data-lab-card="${l.id}" aria-pressed="${isCurrent ? "true" : "false"}">
                 <div class="lab-cat-card-top">
-                  <span class="lab-cat-num">LAB ${String(l.id).padStart(2, "0")}</span>
+                  <span class="lab-cat-num">LAB ${String(l.id).padStart(2, "0")}${l.v2New ? " · v2.0" : ""}</span>
                   <span class="lab-cat-status ${isCompleted ? "done" : "todo"}">${isCompleted ? "Completed" : safeHTML(l.difficulty)}</span>
                 </div>
                 ${getLabMiniGraphicSvg(l)}
@@ -170,7 +179,7 @@ export function initLabSelector() {
     toggleCatBtn.addEventListener("click", () => {
       const hidden = catSection.classList.toggle("is-collapsed");
       toggleCatBtn.setAttribute("aria-expanded", hidden ? "false" : "true");
-      toggleCatBtn.textContent = hidden ? "Show 10-Lab Catalogue" : "Hide Catalogue";
+      toggleCatBtn.textContent = hidden ? `Show ${labs.length}-Lab Catalogue` : "Hide Catalogue";
     });
   }
 
@@ -255,7 +264,10 @@ function drawLabTopology(lab) {
     7: { left: "SW-2", leftSub: "Priority 32768", mid: "SW-1 Root", midSub: "Rapid-PVST 4096", right: "VLAN 10", rightSub: "Primary Root" },
     8: { left: "R-Branch", leftSub: "Gi0/1 + Gi0/2", mid: "Po1 LACP", midSub: "Active Mode", right: "HQ-Core", rightSub: "Bundled Link" },
     9: { left: "Wireless Client", leftSub: "Corporate_WiFi", mid: "Campus WLC", midSub: "WLAN ID 2", right: "WPA2 AES-PSK", rightSub: "RADIUS/PSK" },
-    10: { left: "Branch LAN", leftSub: "AES-256 ISAKMP", mid: "R-Branch", midSub: "Policy 10", right: "198.51.100.1", rightSub: "IPSec VPN_SET" }
+    10: { left: "Branch LAN", leftSub: "AES-256 ISAKMP", mid: "R-Branch", midSub: "Policy 10", right: "198.51.100.1", rightSub: "IPSec VPN_SET" },
+    11: { left: "IPv6 Area 0", leftSub: "2001:DB8:12::/64", mid: "R-1 OSPFv3", midSub: "RID 1.1.1.1", right: "R-2 Peer", rightSub: "FF02::5 P2P" },
+    12: { left: "Admin SSH/SCP", leftSub: "TCP 22 Encrypted", mid: "R-1 AAA", midSub: "tacacs+ local", right: "ISE-01", rightSub: "10.10.100.5:49" },
+    13: { left: "Access Host", leftSub: "Gi1/0/10 Access", mid: "SW-1 FHS", midSub: "RA Guard + Storm", right: "Core Uplink", rightSub: "Protected L2" }
   };
   const t = topologies[lab.id] || topologies[1];
 
@@ -444,7 +456,7 @@ export function loadLab(labId) {
   state.lab.currentLabId = labId;
   state.lab.completedSteps = {};
   state.lab.userCommands = [];
-  state.lab.currentPrompt = (labId === 1 || labId === 7 || labId === 8) ? "Switch(config)#" : "Router(config)#";
+  state.lab.currentPrompt = (labId === 1 || labId === 7 || labId === 8 || labId === 13) ? "Switch(config)#" : "Router(config)#";
 
   const labTitleEl = byId("labTitle");
   const labScenarioEl = byId("labScenario");
@@ -477,7 +489,7 @@ export function loadLab(labId) {
     feedback.className = "lab-feedback-box";
   }
 
-  const initialHost = (labId === 1 || labId === 7 || labId === 8) ? "Switch" : "Router";
+  const initialHost = (labId === 1 || labId === 7 || labId === 8 || labId === 13) ? "Switch" : "Router";
 
   if (state.lab.mode === "step" || state.lab.mode === "challenge") {
     if (output) {
@@ -530,7 +542,7 @@ export function handleLabCommandClick(cmd, lab) {
     feedback.className = "lab-feedback-box";
   }
 
-  const currentHost = (lab.id === 1 || lab.id === 7 || lab.id === 8) ? "Switch" : "Router";
+  const currentHost = (lab.id === 1 || lab.id === 7 || lab.id === 8 || lab.id === 13) ? "Switch" : "Router";
 
   if (cmd === nextExpectedCmd) {
     playNetSound("hop");
@@ -540,6 +552,12 @@ export function handleLabCommandClick(cmd, lab) {
       state.lab.currentPrompt = `${currentHost}(config-if)#`;
     } else if (cmd.startsWith("router ospf") || cmd.startsWith("router rip")) {
       state.lab.currentPrompt = `${currentHost}(config-router)#`;
+    } else if (cmd.startsWith("ipv6 router ospf")) {
+      state.lab.currentPrompt = `${currentHost}(config-rtr)#`;
+    } else if (cmd.startsWith("tacacs server")) {
+      state.lab.currentPrompt = `${currentHost}(config-server-tacacs)#`;
+    } else if (cmd.startsWith("ipv6 nd raguard policy")) {
+      state.lab.currentPrompt = `${currentHost}(config-nd-raguard)#`;
     } else if (cmd.startsWith("vlan ")) {
       state.lab.currentPrompt = `${currentHost}(config-vlan)#`;
     } else if (cmd.startsWith("wlan ")) {
@@ -596,7 +614,7 @@ export function handleLabCommandClick(cmd, lab) {
       if (!state.analytics.completedLabIds.includes(lab.id)) {
         state.analytics.completedLabIds.push(lab.id);
       }
-      state.analytics.labsCompleted = Math.min(10, state.analytics.completedLabIds.length);
+      state.analytics.labsCompleted = Math.min(labs.length, state.analytics.completedLabIds.length);
       saveAnalytics();
       renderHome();
       renderLabCatalogue();
@@ -747,7 +765,7 @@ function renderExamMatchInterface(lab) {
         if (!state.analytics.completedLabIds.includes(lab.id)) {
           state.analytics.completedLabIds.push(lab.id);
         }
-        state.analytics.labsCompleted = Math.min(10, state.analytics.completedLabIds.length);
+        state.analytics.labsCompleted = Math.min(labs.length, state.analytics.completedLabIds.length);
         saveAnalytics();
         renderHome();
         renderLabCatalogue();

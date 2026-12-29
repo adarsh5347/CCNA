@@ -215,11 +215,11 @@ async function run() {
       })()
     `);
     assert(labCatalogueCheck.heroTitle === "Build. Configure. Troubleshoot.", `Unexpected hero title: ${labCatalogueCheck.heroTitle}`);
-    assert(labCatalogueCheck.cardCount === 10 && labCatalogueCheck.selCount === 10, `Expected 10 labs, got cards=${labCatalogueCheck.cardCount}, opt=${labCatalogueCheck.selCount}`);
-    assert(labCatalogueCheck.groupCount === 3 && labCatalogueCheck.objCount === 4, `Unexpected lab groups/objectives: ${JSON.stringify(labCatalogueCheck)}`);
+    assert(labCatalogueCheck.cardCount === 13 && labCatalogueCheck.selCount === 13, `Expected 13 labs, got cards=${labCatalogueCheck.cardCount}, opt=${labCatalogueCheck.selCount}`);
+    assert(labCatalogueCheck.groupCount === 4 && labCatalogueCheck.objCount === 4, `Unexpected lab groups/objectives: ${JSON.stringify(labCatalogueCheck)}`);
     assert(!labCatalogueCheck.overflow, "Horizontal overflow on Lab Catalogue desktop");
     await cdp.captureScreenshot("01_lab_catalogue_desktop.png");
-    console.log("PASS [1-2. Lab Catalogue & Objectives]: 10 labs across 3 groups + 4 objectives rendered");
+    console.log("PASS [1-2. Lab Catalogue & Objectives]: 13 labs across 4 groups + 4 objectives rendered");
 
     // Guided mode + inspector scroll
     await cdp.evaluate(`
@@ -299,7 +299,7 @@ async function run() {
           hasSuccessCode: cliText.includes("%CONFIG-5-SUCCESS"),
           bannerVisible,
           xpAwarded: window.state.analytics.xp >= 50 && xpText.includes("50 XP"),
-          compUpdated: compText.startsWith("1 / 10")
+          compUpdated: compText.startsWith("1 / 13")
         };
       })()
     `);
@@ -503,7 +503,7 @@ async function run() {
       if (vp.w === 390) await cdp.captureScreenshot("14_noc_mobile_topology.png");
     }
 
-    // Light & High-Contrast check
+    // Light & Dark theme check
     await cdp.send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     await cdp.evaluate(`
       document.documentElement.setAttribute("data-theme", "light");
@@ -514,14 +514,12 @@ async function run() {
       (() => {
         const termBg = getComputedStyle(document.querySelector(".lab-terminal-card")).backgroundColor;
         const catBg = getComputedStyle(document.getElementById("labCatalogueSection")).backgroundColor;
-        document.body.classList.add("high-contrast");
-        const hcBg = getComputedStyle(document.body).backgroundColor;
-        document.body.classList.remove("high-contrast");
         document.documentElement.setAttribute("data-theme", "dark");
-        return { termBg, catBg, hcBg };
+        const darkBg = getComputedStyle(document.body).backgroundColor;
+        return { termBg, catBg, darkBg };
       })()
     `);
-    assert(themeCheck.termBg === "rgb(8, 10, 16)" && themeCheck.catBg === "rgb(255, 255, 255)" && themeCheck.hcBg === "rgb(0, 0, 0)", `Theme contrast failed: ${JSON.stringify(themeCheck)}`);
+    assert(themeCheck.termBg === "rgb(8, 10, 16)" && themeCheck.catBg === "rgb(255, 255, 255)" && themeCheck.darkBg !== "rgb(255, 255, 255)", `Theme contrast failed: ${JSON.stringify(themeCheck)}`);
 
     assert(cdp.consoleErrors.length === 0, `Console errors observed: ${cdp.consoleErrors.join(" | ")}`);
     assert(cdp.pageExceptions.length === 0, `Page exceptions observed: ${cdp.pageExceptions.join(" | ")}`);

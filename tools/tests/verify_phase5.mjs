@@ -244,7 +244,7 @@ async function runPhase5Verification() {
     assert(statsInfo.rBar?.includes("width: 0%"), `Expected #heroReadinessBar to have 'width: 0%', got '${statsInfo.rBar}'`);
     assert(statsInfo.qVal === "0", `Expected #heroQuestions to be '0', got '${statsInfo.qVal}'`);
     assert(statsInfo.sVal?.includes("0 Days"), `Expected #heroStreak to include '0 Days', got '${statsInfo.sVal}'`);
-    assert(statsInfo.lVal?.includes("0 / 10"), `Expected #heroLabs to include '0 / 10', got '${statsInfo.lVal}'`);
+    assert(statsInfo.lVal?.includes("0 / 13"), `Expected #heroLabs to include '0 / 13', got '${statsInfo.lVal}'`);
     assert(statsInfo.qzVal === "0", `Expected #heroQuizzes to be '0', got '${statsInfo.qzVal}'`);
     console.log("  ✔ Pre-hydrated KPI stats (0%, width: 0%, 0, 🔥 0 Days, 0 / 10, 0) verified.");
     checksPassed++;

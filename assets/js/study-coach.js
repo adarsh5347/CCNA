@@ -283,9 +283,9 @@ export function computeNextBestAction() {
 
   // Priority 5: Virtual IOS Labs fluency
   const completedLabs = Array.isArray(state.analytics?.completedLabIds) ? state.analytics.completedLabIds : [];
-  if (completedLabs.length < 10) {
+  if (completedLabs.length < 13) {
     let nextLabId = 1;
-    for (let id = 1; id <= 10; id++) {
+    for (let id = 1; id <= 13; id++) {
       if (!completedLabs.includes(id)) {
         nextLabId = id;
         break;
@@ -294,7 +294,7 @@ export function computeNextBestAction() {
     return {
       badge: "HANDS-ON CLI",
       title: `Configure Virtual IOS Lab #${nextLabId}`,
-      reason: `${completedLabs.length}/10 Cisco IOS labs completed — build command muscle memory.`,
+      reason: `${completedLabs.length}/13 Cisco IOS labs completed — build command muscle memory.`,
       ctaLabel: `Open Lab #${nextLabId} →`,
       action: "labs",
       meta: nextLabId
@@ -473,7 +473,7 @@ export function wireStudyCoachEvents(handlers = {}) {
         _coachHandlers.setPage?.("labs");
         const labMod = await _coachHandlers.ensureLabsInit?.();
         const targetId = Number(meta);
-        if (labMod && targetId >= 1 && targetId <= 10) {
+        if (labMod && targetId >= 1 && targetId <= 13) {
           labMod.loadLab(targetId);
         }
       } else {
@@ -536,6 +536,161 @@ export function wireStudyCoachEvents(handlers = {}) {
       } else {
         showToast("Please pick a valid target exam date.", "warn", 2600);
       }
+    }
+  });
+
+  initHomeQuickWarmup();
+}
+
+// ─── Zero-Friction Instant CCNA v2.0 Warmup Card (#homeQuickWarmup) ───────────
+// Self-contained 5-question micro-quiz so mobile visitors can test themselves in
+// 3 seconds without eagerly loading the 1 MiB question bank on initial Home boot.
+const WARMUP_QUESTIONS = [
+  {
+    obj: "v2.0 · 3.3 OSPFv3",
+    stem: "An IPv6-only router has zero IPv4 addresses configured. What must you set before single-area OSPFv3 will start?",
+    opts: [
+      "A 128-bit IPv6 address under router-id",
+      "A manual 32-bit router-id (e.g., 1.1.1.1)",
+      "A network 2001:DB8::/32 area 0 line",
+      "OSPFv2 process 1 on Loopback0 first"
+    ],
+    ans: 1,
+    why: "OSPFv3 routes IPv6 natively but still requires a 32-bit dotted-decimal Router ID. Without any IPv4 interface IPs, you must configure router-id manually under ipv6 router ospf."
+  },
+  {
+    obj: "v2.0 · 1.6 Client Triage",
+    stem: "A Windows PC shows IP 169.254.48.119 and a blank Default Gateway in ipconfig. What does this immediately indicate?",
+    opts: [
+      "The workstation failed to receive a DHCP lease (APIPA)",
+      "The DNS server returned NXDOMAIN for the gateway",
+      "The Ethernet cable is physically unplugged",
+      "An IPv6 SLAAC router advertisement took precedence"
+    ],
+    ans: 0,
+    why: "169.254.0.0/16 is RFC 3927 APIPA. It appears when Layer 1/2 link is up but no DHCP server responded — check VLAN assignment, DHCP Snooping trust, or ip helper-address."
+  },
+  {
+    obj: "v2.0 · 4.2 Secure Transfer",
+    stem: "Which two file-transfer protocols encrypt Cisco IOS-XE image and config backups over SSH TCP port 22?",
+    opts: [
+      "TFTP (UDP 69) and passive FTP (TCP 21)",
+      "SFTP and SCP running over SSH TCP port 22",
+      "HTTP GET (TCP 80) and SNMPv2c traps",
+      "Telnet (TCP 23) and Syslog (UDP 514)"
+    ],
+    ans: 1,
+    why: "CCNA v2.0 emphasizes SFTP and SCP over SSH (TCP 22) for authenticated, encrypted configuration and software image transfers instead of cleartext TFTP or FTP."
+  },
+  {
+    obj: "v2.0 · 5.1 AI Output Audit",
+    stem: "A digital network assistant suggests 'network 10.40.20.0 255.255.255.0 area 0' under router ospf 1. What error must you catch?",
+    opts: [
+      "OSPF process ID 1 is invalid for Area 0",
+      "It omitted no auto-summary for classless OSPF",
+      "It used a subnet mask instead of wildcard 0.0.0.255",
+      "OSPF network statements require a /32 mask only"
+    ],
+    ans: 2,
+    why: "Always verify AI-generated CLI snippets: Cisco OSPF network statements expect a wildcard mask (0.0.0.255 for /24), not a standard subnet mask (255.255.255.0)."
+  },
+  {
+    obj: "v2.0 · 4.7 L2 Hardening",
+    stem: "Which Layer 2 switch feature stops a rogue laptop from sending spoofed ICMPv6 Router Advertisements to hijack IPv6 traffic?",
+    opts: [
+      "Dynamic ARP Inspection (DAI)",
+      "STP Root Guard on access ports",
+      "IPv4 DHCP Snooping rate limiting",
+      "IPv6 RA Guard (device-role host)"
+    ],
+    ans: 3,
+    why: "IPv6 does not use ARP. Attaching an IPv6 RA Guard policy with device-role host to untrusted access ports drops spoofed ICMPv6 Type 134 Router Advertisements at Layer 2."
+  }
+];
+
+let _warmupIdx = 0;
+let _warmupBound = false;
+
+function renderHomeQuickWarmup() {
+  const card = byId("homeQuickWarmup");
+  if (!card) return;
+  const q = WARMUP_QUESTIONS[_warmupIdx] || WARMUP_QUESTIONS[0];
+  const objEl = byId("homeWarmupObj");
+  const cntEl = byId("homeWarmupCount");
+  const stemEl = byId("homeWarmupHeading");
+  const optsEl = byId("homeWarmupOpts");
+  const fbEl = byId("homeWarmupFeedback");
+  if (objEl) objEl.textContent = q.obj;
+  if (cntEl) cntEl.textContent = `${_warmupIdx + 1} / ${WARMUP_QUESTIONS.length}`;
+  if (stemEl) stemEl.textContent = q.stem;
+  if (optsEl) {
+    const letters = ["A", "B", "C", "D"];
+    optsEl.innerHTML = q.opts
+      .map(
+        (txt, i) =>
+          `<button type="button" class="warmup-opt" data-warmup-opt="${i}"><span class="warmup-opt-key">${letters[i]}</span><span class="warmup-opt-txt">${safeHTML(txt)}</span></button>`
+      )
+      .join("");
+  }
+  if (fbEl) {
+    fbEl.classList.add("hidden");
+    fbEl.classList.remove("is-ok", "is-bad");
+    fbEl.innerHTML = "";
+  }
+}
+
+export function initHomeQuickWarmup() {
+  if (_warmupBound) return;
+  const card = byId("homeQuickWarmup");
+  if (!card) return;
+  _warmupBound = true;
+
+  card.addEventListener("click", (e) => {
+    const nextBtn = e.target.closest("#btnWarmupNext");
+    if (nextBtn) {
+      playNetSound("click");
+      _warmupIdx = (_warmupIdx + 1) % WARMUP_QUESTIONS.length;
+      renderHomeQuickWarmup();
+      return;
+    }
+
+    const launchBtn = e.target.closest("#btnWarmupLaunchV2");
+    if (launchBtn) {
+      playNetSound("click");
+      if (typeof _coachHandlers.startV2DrillSession === "function") {
+        _coachHandlers.startV2DrillSession(20);
+      } else if (typeof window.startV2DrillSession === "function") {
+        window.startV2DrillSession(20);
+      }
+      return;
+    }
+
+    const optBtn = e.target.closest(".warmup-opt");
+    if (!optBtn || optBtn.disabled) return;
+    const picked = Number(optBtn.dataset.warmupOpt);
+    const q = WARMUP_QUESTIONS[_warmupIdx] || WARMUP_QUESTIONS[0];
+    const ok = picked === q.ans;
+    playNetSound(ok ? "success" : "block");
+
+    const allBtns = [...card.querySelectorAll(".warmup-opt")];
+    allBtns.forEach((b, idx) => {
+      b.disabled = true;
+      if (idx === q.ans) b.classList.add("is-correct");
+      else if (idx === picked && !ok) b.classList.add("is-wrong");
+    });
+
+    const fbEl = byId("homeWarmupFeedback");
+    if (fbEl) {
+      const letters = ["A", "B", "C", "D"];
+      fbEl.className = `warmup-feedback ${ok ? "is-ok" : "is-bad"}`;
+      fbEl.innerHTML = `
+        <div class="warmup-fb-status">${ok ? "✓ Correct!" : `✕ Incorrect — Correct answer is ${letters[q.ans]}`}</div>
+        <p class="warmup-fb-why">${safeHTML(q.why)}</p>
+        <div class="warmup-fb-actions">
+          <button type="button" id="btnWarmupNext" class="btn btn-secondary btn-sm">Next Warmup (${((_warmupIdx + 1) % WARMUP_QUESTIONS.length) + 1}/${WARMUP_QUESTIONS.length}) →</button>
+          <button type="button" id="btnWarmupLaunchV2" class="btn btn-primary btn-sm">Launch Full v2.0 Drill →</button>
+        </div>
+      `;
     }
   });
 }

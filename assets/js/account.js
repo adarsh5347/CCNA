@@ -136,12 +136,12 @@ function renderAccountSyncAndStats() {
   if (statsEl) {
     const xp = Number(a.xp || 0);
     const totalQ = Number(a.totalQ || 0);
-    const labsDone = Math.min(10, Number(a.labsCompleted || (a.completedLabIds || []).length || 0));
+    const labsDone = Math.min(13, Number(a.labsCompleted || (a.completedLabIds || []).length || 0));
     const videosDone = Array.isArray(a.watchedVideos) ? a.watchedVideos.length : 0;
     statsEl.innerHTML = `
       <div class="stat"><div class="k">Total XP</div><div class="v">${safeHTML(String(xp))}</div></div>
       <div class="stat"><div class="k">Questions Answered</div><div class="v">${safeHTML(String(totalQ))}</div></div>
-      <div class="stat"><div class="k">Virtual Labs</div><div class="v">${safeHTML(String(labsDone))} / 10</div></div>
+      <div class="stat"><div class="k">Virtual Labs</div><div class="v">${safeHTML(String(labsDone))} / 13</div></div>
       <div class="stat"><div class="k">Videos Watched</div><div class="v">${safeHTML(String(videosDone))} / 126</div></div>
     `;
   }
@@ -156,7 +156,7 @@ function renderCurrentPlan() {
 
   if (planDetailsEl) {
     planDetailsEl.innerHTML = `
-      <p class="account-access-ok">All Features Unlocked — 740 blueprint questions (CCNA v2.0 ready), 48 chapters, 10 virtual IOS CLI labs, and 126 video lessons require no subscription.</p>
+      <p class="account-access-ok">All Features Unlocked — 740 blueprint questions (CCNA v2.0 ready), 48 chapters, 13 virtual IOS CLI labs, and 126 video lessons require no subscription.</p>
       <p class="account-access-note">Status: Permanent Unrestricted Access</p>
     `;
   }
